@@ -117,13 +117,6 @@ struct PaceRow: View {
                         .foregroundStyle(pace == selected ? onText : Color.ink)
                         .padding(.horizontal, 10).padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: 66)
-                        .background {
-                            if pace == selected {
-                                RoundedRectangle(cornerRadius: corner).fill(onColor)
-                                    .matchedGeometryEffect(id: "pace", in: pill)
-                            }
-                        }
-                        .background(.white, in: .rect(cornerRadius: corner))
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityAddTraits(pace == selected ? .isSelected : [])
@@ -131,6 +124,20 @@ struct PaceRow: View {
                 .accessibilityIdentifier(pace.title)
             }
         }
+        .background {
+            ZStack {
+                layout {
+                    ForEach(Pace.allCases, id: \.self) { pace in
+                        RoundedRectangle(cornerRadius: corner).fill(.white)
+                            .matchedGeometryEffect(id: pace, in: pill)
+                    }
+                }
+                RoundedRectangle(cornerRadius: corner).fill(onColor)
+                    .matchedGeometryEffect(id: selected, in: pill, isSource: false)
+            }
+        }
+        .animation(reduceMotion ? nil : .glide, value: selected)
+        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
