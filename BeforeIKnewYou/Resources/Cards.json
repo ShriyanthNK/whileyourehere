@@ -328,7 +328,7 @@
   "deck": "beforeYouExisted",
   "level": "real",
   "icon": "guitar",
-  "mission": "Find out what {name} wanted to be before {sub} {v:was|were} your parent.",
+  "mission": "Find out what {name} wanted to be before {sub} {v:was|were} your {role}.",
   "shortTitle": "What {sub} wanted to be",
   "opener": "Random, but what did you want to be when you were my age?",
   "followUp": "What happened to that idea?",

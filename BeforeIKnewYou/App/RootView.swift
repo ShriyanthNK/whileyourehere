@@ -1,0 +1,112 @@
+import StoreKit
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.requestReview) private var requestReview
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                screen
+                if model.sheet == .switcher { SwitchSheet() }
+                if model.sheet == .help { HelpSheet() }
+            }
+            .environment(\.hasBottomInset, proxy.safeAreaInsets.bottom > 0)
+        }
+        .onChange(of: model.shouldAskReview) { _, ask in
+            guard ask else { return }
+            model.shouldAskReview = false
+            requestReview()
+        }
+    }
+
+    @ViewBuilder private var screen: some View {
+        if model.state.setup.step != .done {
+            SetupFlow()
+        } else if let overlay = model.overlay {
+            switch overlay {
+            case .find(let id): OneFindScreen(findID: id)
+            case .editFind(let id): EditFindScreen(findID: id).id(id)
+            case .person(let id): EditPersonScreen(personID: id)
+            case .answers: AnswersScreen()
+            }
+        } else {
+            switch model.state.route {
+            case .tabs: MainTabs()
+            case .pick(let id, let deck):
+                if let person = model.state.person(id) { PickCardScreen(person: person, deck: deck) } else { MainTabs() }
+            case .mission: MissionScreen()
+            case .sent: SentScreen()
+            case .save(let id): SaveFindScreen(findID: id).id(id)
+            case .itsUp(let id): ItsUpScreen(findID: id).id(id)
+            case .remind: RemindScreen()
+            case .seasonDone(let id): SeasonDoneScreen(personID: id)
+            }
+        }
+    }
+}
+
+struct MainTabs: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                switch model.tab {
+                case .home: HomeScreen()
+                case .collection: CollectionScreen()
+                case .settings: SettingsScreen()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { TabBar() }
+    }
+}
+
+struct TabBar: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.hasBottomInset) private var hasBottomInset
+
+    var body: some View {
+        // Settings is always teal; the other tabs take the person's world.
+        let person = model.tab == .collection
+            ? model.state.person(model.collectionPerson) ?? model.currentPerson
+            : model.currentPerson
+        let world = model.tab == .settings ? .fridge : person?.world ?? .fridge
+        HStack(spacing: 0) {
+            tab("Home", .home, world)
+            tab("Collection", .collection, world)
+            tab("Settings", .settings, world)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, hasBottomInset ? 0 : 10)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26)
+                .fill(world.tabBar).ignoresSafeArea(edges: .bottom)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func tab(_ title: String, _ value: AppTab, _ world: World) -> some View {
+        let selected = model.tab == value
+        return Button {
+            model.tab = value
+            if value == .home {
+                model.collectionPerson = nil
+                model.celebrateIfNeeded()
+            }
+        } label: {
+            Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(selected ? (world == .fridge ? Color.ink : .brown) : world.tabText)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(selected ? world.tabSelected : .clear, in: .rect(cornerRadius: 20))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("tab \(title)")
+    }
+}

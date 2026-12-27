@@ -1,0 +1,179 @@
+import SwiftUI
+
+/// The find drops onto the fridge or wall, then the new dot fills.
+struct ItsUpScreen: View {
+    let findID: UUID
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var stuck = false
+    @State private var popped = false
+    @State private var burst = false
+    @State private var message: String?
+    @State private var drop: Task<Void, Never>?
+
+    var body: some View {
+        if let find = model.state.find(findID), let person = model.state.person(find.personID),
+           let item = model.displays(for: person.id).first(where: { $0.id == findID }) {
+            content(find: find, person: person, item: item)
+                .texting($message)
+                .onAppear { play(quiet: find.isBlank) }
+                .onDisappear { drop?.cancel() }
+        }
+    }
+
+    private func play(quiet: Bool) {
+        // Skipping is quiet: no drop, no confetti.
+        if quiet || reduceMotion {
+            stuck = true
+            popped = true
+            return
+        }
+        drop = Task {
+            try? await Task.sleep(for: .seconds(0.1))
+            withAnimation(.spring(duration: 0.45, bounce: 0.35)) { stuck = true }
+            try? await Task.sleep(for: .seconds(0.3))
+            guard !Task.isCancelled else { return }
+            Haptics.soft()
+            burst = true
+            try? await Task.sleep(for: .seconds(0.3))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(duration: 0.35, bounce: 0.45)) { popped = true }
+            Haptics.success()
+        }
+    }
+
+    private func finish() {
+        guard !popped else { return }
+        drop?.cancel()
+        stuck = true
+        popped = true
+    }
+
+    private func content(find: Find, person: Person, item: FindDisplay) -> some View {
+        let world = person.world
+        let done = person.finishedThisSeason + 1
+        let length = model.game.dealer.seasonLength(person, model.state)
+        // A finished season that already rolled over still shows as finished here.
+        let total = find.season == person.season ? length + 1 : done
+        let left = max(0, total - done)
+        let progress = left == 0 ? "Season \(find.season) is done."
+            : left == 1 ? "One more finishes Season \(find.season)."
+            : "\(done) of \(total). \(CardText.counted(left).capitalized) more finish Season \(find.season)."
+        let count = model.state.streak.count
+        let pill = model.state.finds.count == 1 ? "First one’s up" : "\(count) in a row"
+        let title = find.isBlank ? "It counts." : world == .fridge ? "It’s on the fridge!" : "It’s on the wall!"
+
+        return Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+            Heading(text: title, size: 43, world: world, centered: true).padding(.top, 18)
+            StuckFind(person: person, item: item)
+                .frame(width: 270)
+                .rotationEffect(.degrees(stuck ? -3 : 4))
+                .scaleEffect(stuck ? 1 : 1.18)
+                .offset(y: stuck ? 0 : -70)
+                .padding(.top, 34)
+            Pill(text: pill, fill: world.ink, ink: .white)
+                .scaleEffect(popped ? 1 : 0.7)
+                .opacity(popped ? 1 : 0)
+                .padding(.top, 26)
+            SeasonDots(season: find.season, done: done, total: total, size: total > 6 ? 20 : 26,
+                       ink: world.ink, emptyFill: world == .garage ? .white : .white.opacity(0.6),
+                       showNewest: popped)
+                .padding(.top, 20)
+            BodyText(text: progress, size: 17, heavy: true, centered: true).padding(.top, 9)
+            Spacer(minLength: 16)
+        } footer: {
+            if !find.isBlank {
+                VStack(alignment: .leading, spacing: 3) {
+                    BodyText(text: "Text \(person.name) after")
+                    BodyText(text: "“\(CardText.thanks)”", size: 18, heavy: true)
+                }
+                .foregroundStyle(Color.ink)
+                .padding(.horizontal, 18).padding(.vertical, 14)
+                .background(.white, in: .rect(cornerRadius: 24))
+                .padding(.bottom, 12)
+                .accessibilityElement(children: .combine)
+            }
+            HStack(spacing: 11) {
+                if !find.isBlank {
+                    BigButton(title: "Send it", fill: .white, text: .ink, height: 60) { message = CardText.thanks }
+                }
+                BigButton(title: "Done", fill: world.button, text: world.onButton, height: 60) {
+                    model.doneWithFind(findID)
+                }
+            }
+        }
+        .simultaneousGesture(TapGesture().onEnded(finish))
+        .overlay { if burst && !reduceMotion { Confetti() } }
+    }
+}
+
+struct StuckFind: View {
+    let person: Person
+    let item: FindDisplay
+
+    var body: some View {
+        if person.world == .garage {
+            WallTool(item: item, artHeight: 180, showCaption: true)
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                Art(name: item.icon, width: 120, height: 94)
+                Spacer(minLength: 0)
+                Heading(text: item.title, size: 26, isHeader: false)
+                Text("\(person.name), \(item.find.day.short)").font(.body())
+            }
+            .foregroundStyle(Color.ink)
+            .padding(22)
+            .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
+            .frame(maxHeight: 286)
+            .background(item.find.isBlank ? .white : item.color)
+            .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(14) } }
+            .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.2)).offset(y: 8) }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// One burst, then gone.
+struct Confetti: View {
+    private struct Piece: Identifiable {
+        let id: Int
+        let x, y, angle: Double
+        let width: CGFloat
+        let color: Color
+    }
+
+    private let pieces: [Piece] = {
+        var random = SeededGenerator(seed: 7)
+        let colors: [Color] = [.yellow, .blue, .purple, .white, .pink]
+        return (0..<60).map { i in
+            Piece(id: i, x: .random(in: 0.03...0.97, using: &random), y: .random(in: 0.14...0.48, using: &random),
+                  angle: .random(in: 0...90, using: &random), width: i % 2 == 0 ? 14 : 9,
+                  color: colors[i % colors.count])
+        }
+    }()
+
+    @State private var fallen = false
+    @State private var gone = false
+
+    var body: some View {
+        GeometryReader { space in
+            ForEach(pieces) { piece in
+                RoundedRectangle(cornerRadius: 3).fill(piece.color)
+                    .frame(width: piece.width, height: 14)
+                    .rotationEffect(.degrees(piece.angle))
+                    .position(x: piece.x * space.size.width,
+                              y: piece.y * space.size.height + (fallen ? 0 : -120) + (gone ? 80 : 0))
+                    .opacity(gone || !fallen ? 0 : 1)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .ignoresSafeArea()
+        .task {
+            withAnimation(.easeOut(duration: 0.55)) { fallen = true }
+            try? await Task.sleep(for: .seconds(0.9))
+            withAnimation(.easeIn(duration: 0.3)) { gone = true }
+        }
+    }
+}

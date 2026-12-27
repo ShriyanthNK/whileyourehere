@@ -1,0 +1,350 @@
+import SwiftUI
+
+extension EnvironmentValues {
+    /// True on phones with a home indicator, which already gives the tab bar its bottom space.
+    @Entry var hasBottomInset = true
+}
+
+struct Heading: View {
+    let text: String
+    var size: CGFloat = 33
+    var world: World = .fridge
+    var centered = false
+    var isHeader = true
+
+    var body: some View {
+        // One view per word, so lines can sit tight and break evenly.
+        BalancedLines(space: size * 0.24, pitch: world == .fridge ? 0.68 : 0.94, centered: centered) {
+            ForEach(Array(text.split(separator: " ").enumerated()), id: \.offset) { _, word in
+                Text(word).font(.head(size, world)).lineLimit(1).minimumScaleFactor(0.5)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(isHeader ? .isHeader : [])
+    }
+}
+
+/// Lays words out in as few lines as fit, then evens the lines up so no word is left alone.
+struct BalancedLines: Layout {
+    var space: CGFloat
+    /// Distance between lines as a share of the font's own line height.
+    var pitch: CGFloat
+    var centered: Bool
+
+    private func sizes(_ subviews: Subviews, width: CGFloat) -> [CGSize] {
+        subviews.map { view in
+            let ideal = view.sizeThatFits(.unspecified)
+            return ideal.width <= width ? ideal : view.sizeThatFits(.init(width: width, height: nil))
+        }
+    }
+
+    private func wrap(_ sizes: [CGSize], width: CGFloat) -> [Range<Int>] {
+        var lines: [Range<Int>] = []
+        var start = 0
+        var used: CGFloat = 0
+        for (i, size) in sizes.enumerated() {
+            let next = used == 0 ? size.width : used + space + size.width
+            if next > width, i > start {
+                lines.append(start..<i)
+                start = i
+                used = size.width
+            } else {
+                used = next
+            }
+        }
+        if start < sizes.count { lines.append(start..<sizes.count) }
+        return lines
+    }
+
+    private func balanced(_ sizes: [CGSize], width: CGFloat) -> [Range<Int>] {
+        let count = wrap(sizes, width: width).count
+        guard count > 1 else { return wrap(sizes, width: width) }
+        var low = sizes.map(\.width).max() ?? 0
+        var high = width
+        while high - low > 1 {
+            let middle = (low + high) / 2
+            if wrap(sizes, width: middle).count > count { low = middle } else { high = middle }
+        }
+        return wrap(sizes, width: high)
+    }
+
+    private func lineWidth(_ line: Range<Int>, _ sizes: [CGSize]) -> CGFloat {
+        sizes[line].map(\.width).reduce(0, +) + space * CGFloat(line.count - 1)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let sizes = sizes(subviews, width: width)
+        let lines = balanced(sizes, width: width)
+        let line = sizes.map(\.height).max() ?? 0
+        let widest = lines.map { lineWidth($0, sizes) }.max() ?? 0
+        // A little room above and below for the tall strokes.
+        return CGSize(width: widest, height: line * pitch * CGFloat(lines.count) + line * 0.1)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // A point of slack, or rounding can push a word onto a line that wasn't measured.
+        let width = bounds.width + 1
+        let sizes = sizes(subviews, width: width)
+        let line = sizes.map(\.height).max() ?? 0
+        for (row, words) in balanced(sizes, width: width).enumerated() {
+            var x = bounds.minX + (centered ? (bounds.width - lineWidth(words, sizes)) / 2 : 0)
+            let y = bounds.minY + line * pitch * (CGFloat(row) + 0.5) + line * 0.05
+            for i in words {
+                subviews[i].place(at: CGPoint(x: x, y: y), anchor: .leading, proposal: .init(sizes[i]))
+                x += sizes[i].width + space
+            }
+        }
+    }
+}
+
+struct BodyText: View {
+    let text: String
+    var size: CGFloat = 16
+    var heavy = false
+    var centered = false
+
+    var body: some View {
+        Text(CardText.balanced(text))
+            .font(.body(size, heavy: heavy))
+            .multilineTextAlignment(centered ? .center : .leading)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A screen that fills the phone, scrolls when text is large, and keeps its buttons in reach.
+struct Page<Content: View, Footer: View>: View {
+    var background: Color
+    var ink: Color = .ink
+    var pegboard = false
+    @ViewBuilder var content: Content
+    @ViewBuilder var footer: Footer
+
+    var body: some View {
+        VStack(spacing: 0) {
+            GeometryReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) { content }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+                        .padding(.bottom, 8)
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+            }
+            VStack(spacing: 0) { footer }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+        .foregroundStyle(ink)
+        .font(.body())
+        .background { PageBackground(color: background, pegboard: pegboard) }
+    }
+}
+
+struct PageBackground: View {
+    let color: Color
+    var pegboard = false
+
+    var body: some View {
+        ZStack {
+            color
+            if pegboard {
+                Canvas { context, size in
+                    for x in stride(from: 13.0, to: size.width, by: 26) {
+                        for y in stride(from: 13.0, to: size.height, by: 26) {
+                            context.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)),
+                                         with: .color(.pegDot))
+                        }
+                    }
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// Art from the asset catalog, sized to fit and hidden from VoiceOver.
+struct Art: View {
+    let name: String
+    var width: CGFloat
+    var height: CGFloat
+
+    var body: some View {
+        Image(name).resizable().scaledToFit().frame(width: width, height: height).accessibilityHidden(true)
+    }
+}
+
+struct SeasonDots: View {
+    let season: Int
+    let done: Int
+    let total: Int
+    var size: CGFloat = 26
+    var ink: Color = .ink
+    var emptyFill = Color.white.opacity(0.6)
+    /// Holds the newest dot back until the find has landed.
+    var showNewest = true
+
+    var body: some View {
+        HStack(spacing: size > 20 ? 9 : 6) {
+            ForEach(0..<total, id: \.self) { i in
+                let filled = i < done && (showNewest || i < done - 1)
+                Circle()
+                    .fill(filled ? Color.dotColors[i % Color.dotColors.count] : emptyFill)
+                    .overlay { Circle().strokeBorder(ink, lineWidth: 3) }
+                    .frame(width: size, height: size)
+                    .scaleEffect(filled || i != done - 1 ? 1 : 0.7)
+            }
+        }
+        .minimumScaleFactor(0.5)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Season \(season), \(done) of \(total) done")
+    }
+}
+
+/// A card lying face down.
+struct CardBack: View {
+    let world: World
+    var width: CGFloat = 116
+    var height: CGFloat = 158
+    var border: CGFloat = 7
+    var radius: CGFloat = 16
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius)
+            .fill(world.cardBack)
+            .overlay { Image(world.cardArt).resizable().scaledToFit().padding(border) }
+            .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(.white, lineWidth: border) }
+            .frame(width: width, height: height)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The striped "Top secret" card on the garage wall.
+struct SecretCard: View {
+    var body: some View {
+        ZStack {
+            Color.mustard
+            Canvas { context, size in
+                for x in stride(from: -size.height, to: size.width + size.height, by: 45.25) {
+                    var stripe = Path()
+                    stripe.move(to: CGPoint(x: x, y: size.height))
+                    stripe.addLine(to: CGPoint(x: x + size.height, y: 0))
+                    context.stroke(stripe, with: .color(.brown), lineWidth: 16)
+                }
+            }
+            Text("Top\nsecret")
+                .font(.custom("LilitaOne", fixedSize: 18))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Color.brown)
+                .padding(8)
+                .background(.white, in: .rect(cornerRadius: 8))
+        }
+        .clipShape(.rect(cornerRadius: 16))
+        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
+        .frame(width: 116, height: 158)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The overlapping pair on Welcome and setup.
+struct CardPair: View {
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            CardBack(world: .fridge).rotationEffect(.degrees(-9)).offset(x: 10)
+            CardBack(world: .garage).rotationEffect(.degrees(8)).offset(x: 108)
+        }
+        .frame(width: 232, height: 168, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+}
+
+struct Pill: View {
+    let text: String
+    var fill: Color = .white
+    var ink: Color = .ink
+
+    var body: some View {
+        Text(text).font(.body(16, heavy: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(ink)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(fill, in: .capsule)
+    }
+}
+
+struct Tag: View {
+    let text: String
+    let fill: Color
+
+    var body: some View {
+        Text(text).font(.body(15, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 14).padding(.vertical, 5)
+            .background(fill, in: .capsule)
+    }
+}
+
+/// The person's name at the top. Opens the switch sheet.
+struct PersonPill: View {
+    let name: String
+    let world: World
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text(name).font(.head(27, world)).lineLimit(1).truncationMode(.tail)
+                Image(systemName: "chevron.down").font(.system(size: 16, weight: .black))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 50)
+            .background(world.ink, in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityLabel("\(name), switch person")
+        .accessibilityIdentifier("switch person")
+    }
+}
+
+/// A sheet that rises from the bottom in 0.28 seconds.
+struct BottomSheet<Content: View>: View {
+    let close: () -> Void
+    @ViewBuilder var content: Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var up = false
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color(hex: 0x0C2426, opacity: 0.6).ignoresSafeArea()
+                .onTapGesture(perform: close)
+                .accessibilityHidden(true)
+                .opacity(up ? 1 : 0)
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 10) { content }.padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 12)
+                ScrollView { VStack(spacing: 10) { content }.padding(20) }
+            }
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(Color.ink)
+            .background {
+                UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32)
+                    .fill(.white).ignoresSafeArea(edges: .bottom)
+            }
+            .padding(.top, 40)
+            .offset(y: up || reduceMotion ? 0 : 500)
+            .opacity(up ? 1 : 0)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape, close)
+        }
+        .onAppear { withAnimation(.easeOut(duration: 0.28)) { up = true } }
+    }
+}

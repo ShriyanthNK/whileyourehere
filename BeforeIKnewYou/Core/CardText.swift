@@ -25,6 +25,8 @@ enum CardText {
             text = text.replacing(token, with: value)
         }
         text = text.replacing("{day}", with: day)
+        // "your mom" or "your dad" when that's what they're called, "your parent" otherwise.
+        text = text.replacing("{role}", with: ["mom", "dad"].contains(name.lowercased()) ? name.lowercased() : "parent")
         // Capitalise before the name goes in, so a typed name keeps its own casing.
         if let first = text.first, first != "{" { text = first.uppercased() + text.dropFirst() }
         return text.replacing("{name}", with: name)

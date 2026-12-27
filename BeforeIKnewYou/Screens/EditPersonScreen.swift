@@ -1,0 +1,101 @@
+import SwiftUI
+
+/// Edit someone, or add someone new.
+struct EditPersonScreen: View {
+    let personID: UUID?
+    @Environment(AppModel.self) private var model
+    @State private var kind = PersonKind.other
+    @State private var name = ""
+    @State private var world = World.fridge
+    @State private var pronoun = Pronoun.they
+    @State private var confirmingRemove = false
+    @State private var loaded = false
+
+    private var person: Person? { model.state.person(personID) }
+
+    /// Mom and Dad can each be added once.
+    private var kinds: [PersonKind] {
+        let taken = Set(model.state.activePeople.map(\.kind))
+        return [.mom, .dad].filter { !taken.contains($0) } + [.other]
+    }
+
+    var body: some View {
+        let object = pronoun.object
+        Page(background: .teal) {
+            HStack {
+                CircleButton(kind: .back, label: "Back to settings") { model.closeOverlay() }
+                Spacer()
+                Heading(text: person.map { "Edit \($0.name)" } ?? "Add someone", size: 28, centered: true)
+                Spacer()
+                Color.clear.frame(width: 46, height: 46)
+            }
+            if person == nil, kinds.count > 1 {
+                HStack(spacing: 9) {
+                    ForEach(kinds, id: \.self) { value in
+                        ChoiceChip(title: value == .mom ? "Mom" : value == .dad ? "Dad" : "Someone else",
+                                   selected: kind == value) { choose(value) }
+                    }
+                }
+                .padding(.top, 24)
+            }
+            NameField(label: "What do you call \(object)?", prompt: "Their name", text: $name)
+                .padding(.top, person == nil ? 20 : 30)
+            BodyText(text: "Mama, Amma, Linda. Whatever you actually say.").padding(.top, 8)
+            if kind == .other {
+                PronounPicker(pronoun: $pronoun).padding(.top, 16)
+            }
+            Heading(text: "Pick a place for \(pronoun.possessive) finds", size: 22).padding(.top, 26)
+            PlacePicker(world: $world).padding(.top, 12)
+            BodyText(text: "Any place works for anyone.").padding(.top, 14)
+            Spacer(minLength: 16)
+        } footer: {
+            BigButton(title: "Save", height: 62) { save() }
+                .disabled(name.trimmed.isEmpty)
+                .opacity(name.trimmed.isEmpty ? 0.4 : 1)
+            if let person, !person.removed {
+                LinkButton(title: "Remove \(person.name)") { confirmingRemove = true }.padding(.top, 6)
+                BodyText(text: "Everything you saved stays.", centered: true)
+            }
+        }
+        .confirmationDialog("Remove \(person?.name ?? "")?", isPresented: $confirmingRemove, titleVisibility: .visible) {
+            Button("Remove \(person?.name ?? "")", role: .destructive) {
+                if let personID { model.change { $0.removePerson(personID) } }
+                model.closeOverlay()
+            }
+        } message: {
+            Text("Everything you saved stays.")
+        }
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        if let person {
+            kind = person.kind
+            name = person.name
+            world = person.world
+            pronoun = person.pronoun
+        } else {
+            choose(kinds.first ?? .other)
+        }
+    }
+
+    private func choose(_ value: PersonKind) {
+        kind = value
+        name = value == .mom ? "Mom" : value == .dad ? "Dad" : ""
+        world = value == .dad ? .garage : .fridge
+        pronoun = value == .mom ? .she : value == .dad ? .he : .they
+    }
+
+    private func save() {
+        if let personID {
+            model.change { $0.updatePerson(personID, name: name, world: world, pronoun: pronoun) }
+        } else {
+            let id = model.change { $0.addPerson(kind: kind, name: name.trimmed, world: world, pronoun: pronoun) }
+            model.show(id)
+            model.tab = .home
+        }
+        model.closeOverlay()
+    }
+}

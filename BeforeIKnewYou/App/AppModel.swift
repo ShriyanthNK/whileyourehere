@@ -1,0 +1,162 @@
+import Observation
+import SwiftUI
+
+enum AppTab: Hashable { case home, collection, settings }
+
+/// Pages that open over the tabs.
+enum Overlay: Hashable {
+    case find(UUID)
+    case editFind(UUID)
+    case person(UUID?)
+    case answers
+}
+
+enum BottomSheetKind: Hashable { case switcher, help }
+
+@MainActor @Observable
+final class AppModel {
+    private(set) var game: Game
+    @ObservationIgnored let store: Store
+    @ObservationIgnored let media = MediaStore()
+
+    var tab: AppTab = .home
+    var overlay: Overlay?
+    var sheet: BottomSheetKind?
+    var collectionPerson: UUID?
+    var shouldAskReview = false
+    var homeBlinks = 0
+
+    var state: GameState { game.state }
+
+    init(store: Store, clock: AppClock = .system, random: RandomSource = RandomSource()) {
+        self.store = store
+        game = Game(state: store.load(), cards: CardLibrary.load(), clock: clock, random: random)
+        wake()
+    }
+
+    /// Run on launch and whenever the app comes back.
+    func wake() {
+        change { game in
+            game.refresh()
+            // Closing the app mid-flip lands on the card that was already saved.
+            if case .pick = game.state.route, game.state.open != nil { game.state.route = .mission }
+            if game.state.route == .mission || game.state.route == .sent, game.state.open == nil {
+                game.state.route = .tabs
+            }
+            if let person = game.openingPerson { game.state.lastViewed = person.id }
+        }
+        if state.route == .tabs, state.setup.step == .done { celebrateIfNeeded() }
+        homeBlinks += 1
+    }
+
+    /// Every change goes through here so it is saved at once.
+    @discardableResult
+    func change<T>(_ work: (inout Game) -> T) -> T {
+        let result = work(&game)
+        store.save(game.state)
+        Reminders.sync(ReminderBuilder.plan(game), zone: game.clock.zone())
+        return result
+    }
+
+    func go(_ route: Route) { change { $0.state.route = route } }
+
+    var currentPerson: Person? {
+        state.activePeople.first { $0.id == state.lastViewed } ?? game.openingPerson
+    }
+
+    func show(_ id: UUID) {
+        change { $0.state.lastViewed = id }
+    }
+
+    /// Moves to the neighbouring person, wrapping around.
+    func swipe(_ step: Int) {
+        let people = state.activePeople
+        guard people.count > 1, let current = currentPerson,
+              let i = people.firstIndex(where: { $0.id == current.id }) else { return }
+        show(people[(i + step + people.count) % people.count].id)
+    }
+
+    // MARK: The card loop
+
+    func startPick(_ person: Person, deck: Deck? = nil) {
+        guard let deck = deck ?? game.randomOpenDeck(person) else { return }
+        change { game in
+            game.state.lastViewed = person.id
+            game.state.route = .pick(person: person.id, deck: deck)
+        }
+    }
+
+    func weTalked() {
+        change { game in
+            if let find = game.finishOpenCard() { game.state.route = .save(find: find.id) }
+        }
+    }
+
+    func redraw() {
+        sheet = nil
+        change { game in
+            if let pending = game.redraw() {
+                game.state.route = .pick(person: pending.personID, deck: pending.deck)
+            }
+        }
+    }
+
+    func updateFind(_ id: UUID, _ work: (inout Find) -> Void) {
+        change { game in
+            guard let i = game.state.finds.firstIndex(where: { $0.id == id }) else { return }
+            work(&game.state.finds[i])
+        }
+    }
+
+    /// "Done" on the screen where the find goes up.
+    func doneWithFind(_ id: UUID) {
+        change { $0.state.reviewCandidate = id }
+        if state.finds.count == 1, state.reminderScreenDay == nil {
+            change { game in
+                game.state.reminderScreenDay = game.today
+                game.state.route = .remind
+            }
+        } else {
+            finishFlow()
+        }
+    }
+
+    func finishFlow() {
+        tab = .home
+        overlay = nil
+        change { $0.state.route = .tabs }
+        if !celebrateIfNeeded() { landedOnHome() }
+    }
+
+    @discardableResult
+    func celebrateIfNeeded() -> Bool {
+        guard let person = game.seasonToCelebrate else { return false }
+        go(.seasonDone(person: person.id))
+        return true
+    }
+
+    func landedOnHome() {
+        if change({ $0.takeReviewRequest() }) { shouldAskReview = true }
+    }
+
+    func leaveSeasonDone(_ person: UUID, keepGoing: Bool, switchTo: UUID? = nil, addSomeone: Bool = false) {
+        change { game in
+            game.markCelebrated(person)
+            if keepGoing { game.startNextSeason(person) }
+            if let switchTo { game.state.lastViewed = switchTo }
+        }
+        finishFlow()
+        if addSomeone { overlay = .person(nil) }
+    }
+
+    func closeOverlay() {
+        overlay = nil
+        celebrateIfNeeded()
+    }
+
+    #if DEBUG
+    func replace(_ state: GameState) {
+        change { $0.state = state }
+    }
+    #endif
+}

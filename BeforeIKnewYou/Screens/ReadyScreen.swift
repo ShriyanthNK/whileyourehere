@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// Shows only the answers that changed something.
+struct ReadyScreen: View {
+    @Environment(AppModel.self) private var model
+
+    private struct Change: Identifiable {
+        var id: String
+        var effect: String
+    }
+
+    private var draft: SetupDraft { model.state.setup }
+
+    private var lead: (name: String, world: World, pronoun: Pronoun) {
+        switch draft.who ?? .mom {
+        case .mom, .both: (draft.momName.trimmed.isEmpty ? "Mom" : draft.momName.trimmed, .fridge, .she)
+        case .dad: (draft.dadName.trimmed.isEmpty ? "Dad" : draft.dadName.trimmed, .garage, .he)
+        case .other: (draft.otherName.trimmed, draft.otherWorld, draft.otherPronoun)
+        }
+    }
+
+    private var changes: [Change] {
+        var list: [Change] = []
+        let they = lead.pronoun
+        switch draft.obstacle {
+        case .awkward: list.append(.init(id: Obstacle.awkward.title, effect: "Your first card is one text. No call needed."))
+        case .unsure: list.append(.init(id: Obstacle.unsure.title, effect: "Your first card gives you the exact words."))
+        case .busy: list.append(.init(id: Obstacle.busy.title, effect: "Your first card is one text \(they.subject) can answer whenever."))
+        case .distant: list.append(.init(id: Obstacle.distant.title, effect: "Your first card is a light one, with a warm-up text first."))
+        case .curious, nil: break
+        }
+        switch draft.living {
+        case .no: list.append(.init(id: "You don’t live together", effect: "No cards that need you in the same room."))
+        case .yes: list.append(.init(id: "You live together", effect: "Some cards can happen in the same room."))
+        case .sometimes: list.append(.init(id: "You’re sometimes under one roof", effect: "Some cards can happen in the same room."))
+        case nil: break
+        }
+        if let age = draft.age {
+            let label = age == .older ? "You’re 30 or older" : "You’re \(age.title)"
+            list.append(.init(id: label, effect: "Cards about who \(they.subject) \(they == .they ? "were" : "was") at your age."))
+        }
+        if draft.who == .both && draft.couple {
+            list.append(.init(id: "Cards about them as a couple", effect: "Some cards ask about the two of them."))
+        }
+        return list
+    }
+
+    var body: some View {
+        let lead = lead
+        Page(background: lead.world.background, ink: lead.world.ink, pegboard: lead.world == .garage) {
+            HStack {
+                CircleButton(kind: .back, label: "Back") { model.change { $0.state.setup.step = .obstacle } }
+                Spacer()
+            }
+            Art(name: lead.world.placeName, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
+            Heading(text: "\(lead.name)’s \(lead.world.placeName) is ready", size: 38, world: lead.world, centered: true)
+                .padding(.top, 14)
+            SeasonDots(season: 1, done: 1, total: 5, ink: lead.world.ink).padding(.top, 14)
+            BodyText(text: "Setup counts. You’re already 1 of 5 in.", size: 17, heavy: true, centered: true)
+                .padding(.top, 9)
+            VStack(spacing: 9) {
+                ForEach(changes) { change in
+                    VStack(alignment: .leading, spacing: 2) {
+                        BodyText(text: change.id)
+                        BodyText(text: change.effect, size: 18, heavy: true)
+                    }
+                    .foregroundStyle(Color.ink)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 13)
+                    .background(.white, in: .rect(cornerRadius: 22))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 18)
+            Spacer(minLength: 12)
+        } footer: {
+            BigButton(title: "Flip my first card", fill: lead.world.ink) {
+                model.change { $0.finishSetup() }
+                if let person = model.currentPerson { model.startPick(person) }
+            }
+        }
+    }
+}

@@ -1,0 +1,537 @@
+import SwiftUI
+
+struct HomeScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if let person = model.currentPerson {
+            HomePage(person: person)
+                .id(person.id)
+                .contentShape(.rect)
+                .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
+                    guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }
+                    model.swipe(drag.translation.width < 0 ? 1 : -1)
+                })
+        } else {
+            NobodyHome()
+        }
+    }
+}
+
+/// Everyone has been removed.
+struct NobodyHome: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Page(background: .teal) {
+            Spacer()
+            Art(name: "face-surprised", width: 90, height: 90)
+            Heading(text: "Nobody here yet", centered: true).padding(.top, 16)
+            BodyText(text: "Everything you saved is still in Collection.", centered: true).padding(.top, 8)
+            Spacer()
+        } footer: {
+            BigButton(title: "Add someone") { model.overlay = .person(nil) }
+        }
+    }
+}
+
+struct HomePage: View {
+    let person: Person
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let world = person.world
+        let out = model.game.isOut(person)
+        let people = model.state.activePeople
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    HomeHeader(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 4 : 12)
+                    HomePanel(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 10 : 18)
+                    if model.state.paceOfferShowing { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
+                    HStack(alignment: .top, spacing: 0) {
+                        let index = people.firstIndex { $0.id == person.id } ?? 0
+                        // With two people the second one's neighbour sits on the left.
+                        let stripLeft = people.count == 2 && index == 1
+                        if stripLeft { SideStrip(person: people[0], leading: true) }
+                        HomeWorld(person: person, compact: compact(proxy))
+                            .padding(.leading, stripLeft ? 14 : 12)
+                            .padding(.trailing, stripLeft || people.count < 2 ? 12 : 12)
+                        if people.count > 1, !stripLeft {
+                            SideStrip(person: people[(index + 1) % people.count], leading: false)
+                        }
+                    }
+                    .padding(.top, compact(proxy) ? 10 : 16)
+                    .frame(maxHeight: .infinity)
+                    if !out {
+                        DeckShelf(person: person).padding(.top, compact(proxy) ? 8 : 16)
+                    } else {
+                        Color.clear.frame(height: 16)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .foregroundStyle(world.ink)
+        .font(.body())
+        .background { PageBackground(color: world.background, pegboard: world == .garage) }
+    }
+}
+
+extension HomePage {
+    private func compact(_ proxy: GeometryProxy) -> Bool { proxy.size.height < 700 }
+}
+
+struct HomeHeader: View {
+    let person: Person
+    @Environment(AppModel.self) private var model
+
+    private var status: String {
+        let streak = model.state.streak
+        if streak.count > 0 { return streak.paused ? "Paused at \(streak.count)" : "\(streak.count) in a row" }
+        let total = model.game.dealer.seasonLength(person, model.state) + 1
+        return "\(person.finishedThisSeason + 1) of \(total) done"
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            PersonPill(name: person.name, world: person.world) { model.sheet = .switcher }
+            Spacer(minLength: 0)
+            Pill(text: status).accessibilityIdentifier("status")
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+}
+
+/// The card panel: what there is to do right now.
+struct HomePanel: View {
+    let person: Person
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private enum Mode {
+        case out, open(Card, missed: Bool), openElsewhere(Person), redraw, redrawElsewhere(Person), tomorrow, first, mystery
+    }
+
+    private var mode: Mode {
+        let state = model.state
+        if let open = state.open {
+            if open.personID == person.id, let card = model.game.dealer.card(open.cardID) {
+                return .open(card, missed: model.game.openCardIsMissed)
+            }
+            if let other = state.person(open.personID) { return .openElsewhere(other) }
+        }
+        if model.game.isOut(person) { return .out }
+        if let redraw = state.pendingRedraw {
+            if redraw.personID == person.id { return .redraw }
+            if let other = state.person(redraw.personID) { return .redrawElsewhere(other) }
+        }
+        if model.game.finishedToday { return .tomorrow }
+        if person.deals.isEmpty { return .first }
+        return .mystery
+    }
+
+    private var due: String? {
+        guard let due = model.state.schedule.nextDue else { return nil }
+        let away = due - model.game.today
+        if away == 0 { return "Due today" }
+        return away > 0 && away < 7 ? "Due \(due.weekdayName)" : "Due \(due.short)"
+    }
+
+    var body: some View {
+        let world = person.world
+        let ink: Color = world == .fridge ? .white : .brown
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 22))
+        layout {
+            picture
+            VStack(alignment: .leading, spacing: 8) { words }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(ink)
+        .padding(.leading, 24).padding([.vertical, .trailing], 18)
+        .frame(maxWidth: .infinity, minHeight: 182)
+        .background(world == .fridge ? Color.ink : .white, in: .rect(cornerRadius: 26))
+    }
+
+    @ViewBuilder private var picture: some View {
+        switch mode {
+        case .open(let card, _):
+            VStack(spacing: 8) {
+                Art(name: card.icon, width: 56, height: 44)
+                Heading(text: CardText.fill(card.shortTitle, name: person.name, pronoun: person.pronoun),
+                        size: 15, world: person.world, centered: true, isHeader: false)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.large)
+            .foregroundStyle(Color.ink)
+            .padding(10)
+            .frame(width: 116, height: 158)
+            .background(.white, in: .rect(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(person.world.cardBack, lineWidth: 7) }
+            .rotationEffect(.degrees(-5))
+            .accessibilityHidden(true)
+        case .out:
+            Art(name: "face-smile", width: 100, height: 100)
+        default:
+            if person.world == .garage {
+                SecretCard().rotationEffect(.degrees(-5))
+            } else {
+                BlinkingCard().rotationEffect(.degrees(-5))
+            }
+        }
+    }
+
+    private func title(_ text: String) -> some View {
+        Heading(text: text, size: 25, world: person.world)
+    }
+
+    private func button(_ text: String, action: @escaping () -> Void) -> some View {
+        BigButton(title: text, fill: person.world.button, text: person.world.onButton, height: 48, size: 18, action: action)
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+    }
+
+    @ViewBuilder private var words: some View {
+        switch mode {
+        case .out:
+            title("You’ve asked \(person.name) everything we’ve got")
+        case .open(_, let missed):
+            title(missed ? "Still got this one" : "Your card is open")
+            if let due, !missed { Text(due) }
+            button("See it") { model.go(.mission) }
+        case .openElsewhere(let other):
+            title("\(other.name)’s card is still open")
+            button("See it") {
+                model.show(other.id)
+                model.go(.mission)
+            }
+        case .redraw:
+            title("Pick your new card")
+            if let due { Text(due) }
+            button("Flip it") { model.startPick(person) }
+        case .redrawElsewhere(let other):
+            title("\(other.name)’s new card is waiting")
+            button("See it") {
+                model.show(other.id)
+                if let other = model.currentPerson { model.startPick(other) }
+            }
+        case .tomorrow:
+            title("Next card tomorrow")
+            if let due { Text(due) }
+        case .first:
+            title("Your first card")
+            Text("It’s an easy one")
+            button("Flip it") { model.startPick(person) }
+        case .mystery:
+            title(person.world == .garage ? "Get \(person.name) talking" : "\(person.name)’s mystery card")
+            if let due { Text(due) }
+            button("Flip it") { model.startPick(person) }
+        }
+    }
+}
+
+/// The face-down card blinks once when Home opens.
+struct BlinkingCard: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shut = false
+
+    var body: some View {
+        CardBack(world: .fridge)
+            .overlay {
+                // Lids over the two eyes of the drawing.
+                HStack(spacing: 15) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        Capsule().fill(.white).frame(width: 9, height: 9)
+                            .overlay { Capsule().fill(Color.ink).frame(height: 2) }
+                    }
+                }
+                .offset(y: -4.5)
+                .opacity(shut ? 1 : 0)
+            }
+            .task {
+                guard !reduceMotion else { return }
+                try? await Task.sleep(for: .seconds(0.9))
+                shut = true
+                try? await Task.sleep(for: .seconds(0.2))
+                shut = false
+            }
+    }
+}
+
+struct PaceOffer: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            BodyText(text: "Want a slower pace?", size: 18, heavy: true)
+            BodyText(text: "Fewer cards, same streak. Change it anytime.")
+            HStack(spacing: 11) {
+                BigButton(title: "Slow it down", fill: .ink, height: 56, size: 17) {
+                    model.change { $0.answerPaceOffer(slowDown: true) }
+                }
+                BigButton(title: "Keep it as is", fill: .paleTeal, text: .ink, height: 56, size: 17) {
+                    model.change { $0.answerPaceOffer(slowDown: false) }
+                }
+            }
+        }
+        .foregroundStyle(Color.ink)
+        .padding(16)
+        .background(.white, in: .rect(cornerRadius: 22))
+    }
+}
+
+/// The other world peeking in at the edge.
+struct SideStrip: View {
+    let person: Person
+    let leading: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var nudge: CGFloat = 0
+
+    private var label: String {
+        var text = "\(person.name)’s \(person.world.placeName)"
+        if let weeks = model.game.quietWeeks(person) { text += ", quiet \(weeks) week\(weeks == 1 ? "" : "s")" }
+        return text
+    }
+
+    var body: some View {
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: leading ? 0 : 26, bottomLeadingRadius: leading ? 0 : 26,
+            bottomTrailingRadius: leading ? 26 : 0, topTrailingRadius: leading ? 26 : 0)
+        Button { model.swipe(leading ? -1 : 1) } label: {
+            VStack(spacing: 10) {
+                Image(systemName: leading ? "chevron.left" : "chevron.right").font(.system(size: 19, weight: .black))
+                Spacer(minLength: 0)
+                Color.clear.overlay {
+                    GeometryReader { space in
+                        Text(label)
+                            .font(.custom("Nunito-ExtraBold", fixedSize: 15))
+                            .lineLimit(1).truncationMode(.tail)
+                            .frame(width: space.size.height)
+                            .rotationEffect(.degrees(leading ? -90 : 90))
+                            .position(x: space.size.width / 2, y: space.size.height / 2)
+                    }
+                }
+                Spacer(minLength: 0)
+                if leading { Art(name: "car", width: 34, height: 29) }
+            }
+            .padding(.vertical, 14)
+            .frame(width: 46)
+            .frame(minHeight: 250, maxHeight: 306)
+            .foregroundStyle(person.world.ink)
+            .background(person.world.background, in: shape)
+            .overlay { if person.world == model.currentPerson?.world { shape.stroke(person.world.ink, lineWidth: 2) } }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .offset(x: nudge)
+        .accessibilityLabel("Go to \(label)")
+        .accessibilityIdentifier("side strip")
+        .task {
+            // Nudges out on the first three visits, to hint at swiping.
+            guard model.state.stripVisits < 3 else { return }
+            model.change { $0.state.stripVisits += 1 }
+            guard !reduceMotion else { return }
+            try? await Task.sleep(for: .seconds(0.6))
+            withAnimation(.easeOut(duration: 0.2)) { nudge = leading ? 9 : -9 }
+            try? await Task.sleep(for: .seconds(0.2))
+            withAnimation(.easeOut(duration: 0.3)) { nudge = 0 }
+        }
+    }
+}
+
+/// The fridge door or the garage wall with the newest finds.
+struct HomeWorld: View {
+    let person: Person
+    var compact = false
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let items = model.displays(for: person.id)
+        VStack(alignment: .leading, spacing: compact ? 10 : 14) {
+            header
+            if person.world == .fridge { fridge(items) } else { garage(items) }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, person.world == .fridge ? 10 : 0)
+        .padding(.top, person.world == .fridge ? (compact ? 10 : 14) : 4)
+        .padding(.bottom, person.world == .fridge ? (compact ? 12 : 20) : 0)
+        .frame(maxWidth: .infinity, minHeight: compact ? 236 : 306, maxHeight: .infinity, alignment: .top)
+        .background {
+            if person.world == .fridge {
+                RoundedRectangle(cornerRadius: 24).fill(Color.tealEdge)
+                    .overlay(alignment: .top) {
+                        RoundedRectangle(cornerRadius: 24).fill(Color.paleTeal).padding(.bottom, 7)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        Capsule().fill(Color.ink).frame(width: 9, height: 120)
+                            .padding(.trailing, 10).padding(.top, 48)
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var header: some View {
+        let title = "On \(person.name)’s \(person.world == .fridge ? "fridge" : "wall")"
+        let dots = SeasonDots(
+            season: person.season, done: person.finishedThisSeason + 1,
+            total: model.game.dealer.seasonLength(person, model.state) + 1,
+            size: person.season == 1 ? 18 : 12, ink: person.world.ink,
+            emptyFill: person.world == .garage ? .white : .white.opacity(0.6))
+        let name = Text(title).font(.head(person.world == .fridge ? 21 : 20, person.world)).lineLimit(2)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { styled(name).fixedSize(); Spacer(minLength: 0); dots.fixedSize() }
+            VStack(alignment: .leading, spacing: 8) { styled(name); dots }
+        }
+        .padding(.leading, 4)
+        .padding(.trailing, person.world == .fridge ? 8 : 0)
+    }
+
+    @ViewBuilder private func styled(_ text: some View) -> some View {
+        if person.world == .garage {
+            text.foregroundStyle(.white).padding(.horizontal, 14).padding(.vertical, 7)
+                .background(Color.red, in: .rect(cornerRadius: 9)).rotationEffect(.degrees(-1.5))
+        } else {
+            text
+        }
+    }
+
+    private func open(_ item: FindDisplay) {
+        model.overlay = item.find.isBlank ? .editFind(item.id) : .find(item.id)
+    }
+
+    @ViewBuilder private func fridge(_ items: [FindDisplay]) -> some View {
+        if items.isEmpty {
+            VStack(spacing: compact ? 6 : 10) {
+                Art(name: "face-surprised", width: compact ? 56 : 74, height: compact ? 56 : 74)
+                Text("Nothing up here yet").font(.head(21))
+                BodyText(text: "Setup counted. Your first card goes here.", centered: true).padding(.horizontal, 18)
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: compact ? 172 : 226)
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(Color.tealLine, style: StrokeStyle(lineWidth: 4, dash: [10, 8]))
+            }
+            .padding(.trailing, 20)
+        } else {
+            let tilts = [-2.0, 2, 1, 1.5]
+            let shown = Array(items.prefix(person.world == .fridge && items.count >= 4 && items[0].find.isBlank ? 4 : 3))
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 14) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
+                    // A blank note sits last, waiting to be filled in.
+                    Button { open(item) } label: { PaperNote(item: item, height: compact ? 96 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
+                }
+                if shown.count < 4 { EmptySlot(text: "Next one\ngoes here", height: compact ? 96 : 112) }
+            }
+            .padding(.trailing, 12)
+        }
+    }
+
+    @ViewBuilder private func garage(_ items: [FindDisplay]) -> some View {
+        if items.isEmpty {
+            VStack(spacing: 10) {
+                Art(name: "face-surprised", width: 74, height: 74)
+                Text("Nothing up here yet").font(.head(21, .garage))
+                BodyText(text: "Setup counted. Your first card goes here.", centered: true)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, minHeight: 210)
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(Color.brown, style: StrokeStyle(lineWidth: 4, dash: [10, 8]))
+            }
+        } else {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3)) {
+                ForEach(items.prefix(3)) { item in
+                    Button { open(item) } label: { WallTool(item: item) }.buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+/// The three decks, or the lock when it isn't time to pick.
+struct DeckShelf: View {
+    let person: Person
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Group {
+            if model.game.canFlip(person) {
+                if person.world == .garage { toolbox } else { decks.padding(.horizontal, 20).padding(.bottom, 14) }
+            } else {
+                locked.padding(.horizontal, 20).padding(.bottom, 14)
+            }
+        }
+    }
+
+    private var locked: some View {
+        let tomorrow = model.state.open == nil && model.game.finishedToday
+        return HStack(spacing: 16) {
+            Art(name: "lock", width: 44, height: 52)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Decks are locked").font(.head(20, person.world))
+                Text(CardText.balanced(tomorrow ? "Pick your next one tomorrow."
+                                       : "Finish this card and pick your next one tomorrow."))
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(person.world.ink)
+        .padding(.horizontal, 20).padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: 104)
+        .background(.white, in: .rect(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var decks: some View {
+        let open = model.game.dealer.openDecks(person, model.state)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Or pick a deck").font(.head(20, person.world)).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                ForEach(Deck.allCases, id: \.self) { deck in
+                    let available = open.contains(deck)
+                    Button { model.startPick(person, deck: deck) } label: {
+                        VStack(spacing: 4) {
+                            if !available { Image(systemName: "lock.fill") }
+                            Heading(text: deck.title, size: 16, world: person.world, centered: true, isHeader: false)
+                        }
+                    }
+                    .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
+                                                   radius: 16, minHeight: 74))
+                    .disabled(!available)
+                    .opacity(available ? 1 : 0.45)
+                    .accessibilityLabel(available ? deck.title : "\(deck.title), locked")
+                    .accessibilityIdentifier(deck.title)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    /// The decks sit in a red toolbox on the garage floor.
+    private var toolbox: some View {
+        VStack(spacing: 0) {
+            UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16)
+                .strokeBorder(Color.brown, lineWidth: 9)
+                .frame(width: 110, height: 34)
+                .mask(alignment: .top) { Rectangle().frame(height: 26) }
+                .frame(height: 26, alignment: .top)
+                .accessibilityHidden(true)
+            decks
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.top, 22).padding(.bottom, 20)
+                .background(alignment: .top) {
+                    UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22)
+                        .fill(Color.redShine)
+                        .overlay {
+                            UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22)
+                                .fill(Color.red).padding(.top, 8)
+                        }
+                }
+                .padding(.horizontal, 8)
+        }
+    }
+}

@@ -1,0 +1,79 @@
+import SwiftUI
+
+struct SeasonDoneScreen: View {
+    let personID: UUID
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var landed = 0
+
+    var body: some View {
+        if let person = model.state.person(personID) {
+            content(person)
+        }
+    }
+
+    private func content(_ person: Person) -> some View {
+        let finds = model.displays(for: person.id).filter { $0.find.season == person.season }.reversed()
+        let items = Array(finds)
+        let number = items.count
+        let left = model.game.dealer.remaining(person, model.state).count
+        let next = min(Dealer.laterSeasonCards, left)
+        let others = model.state.activePeople.filter { $0.id != person.id }
+        let other = others.first
+        let tilts = [-3.0, 2, 2, -2]
+
+        return Page(background: .purple, ink: .white) {
+            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 22)
+            BodyText(text: "\(CardText.counted(number).capitalized) \(number == 1 ? "thing" : "things") you never knew about \(person.name).",
+                     size: 18, centered: true)
+                .padding(.top, 12)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 20) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                    PaperNote(item: item, height: items.count > 4 ? 100 : 128, tilt: tilts[i % 4])
+                        .offset(y: i < landed || reduceMotion ? 0 : -22)
+                        .opacity(i < landed || reduceMotion ? 1 : 0)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 34)
+            Spacer(minLength: 20)
+        } footer: {
+            if next > 0 {
+                BodyText(text: "\(next) card\(next == 1 ? "" : "s") next. Who’s it about?", size: 22, heavy: true, centered: true)
+                    .padding(.bottom, 14)
+                BigButton(title: "Keep going with \(person.name)", fill: person.world.background, text: person.world.ink, height: 62) {
+                    model.leaveSeasonDone(personID, keepGoing: true)
+                }
+            } else {
+                BodyText(text: "You’ve asked \(person.name) everything we’ve got.", size: 18, heavy: true, centered: true)
+                    .padding(.bottom, 14)
+                if other == nil {
+                    BigButton(title: "Back home", fill: person.world.background, text: person.world.ink, height: 62) {
+                        model.leaveSeasonDone(personID, keepGoing: false)
+                    }
+                }
+            }
+            if let other {
+                BigButton(title: "\(other.name)’s turn", fill: other.world.background, text: other.world.ink, height: 62) {
+                    model.leaveSeasonDone(personID, keepGoing: false, switchTo: other.id)
+                }
+                .padding(.top, 11)
+            }
+            LinkButton(title: "Someone new", color: .white) {
+                model.leaveSeasonDone(personID, keepGoing: false, addSomeone: true)
+            }
+            .padding(.top, 4)
+        }
+        .task {
+            guard !reduceMotion, !items.isEmpty else { return }
+            // All the finds land inside 0.7 seconds.
+            let gap = 0.45 / Double(items.count)
+            for i in 1...items.count {
+                withAnimation(.spring(duration: 0.25, bounce: 0.3)) { landed = i }
+                Haptics.light()
+                try? await Task.sleep(for: .seconds(gap))
+            }
+        }
+    }
+}
