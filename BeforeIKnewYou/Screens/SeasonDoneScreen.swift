@@ -25,8 +25,8 @@ struct SeasonDoneScreen: View {
         let tilts = [-3.0, 2, 2, -2]
 
         return Page(background: .purple, ink: .white) {
-            SmileyFace(world: person.world, reaction: .wink, size: 60, delay: 0.5).padding(.top, 8)
-            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 10)
+            SmileyFace(world: person.world, reaction: .wink, size: 48, delay: 0.5)
+            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 6)
             BodyText(text: "\(CardText.counted(number).capitalized) \(number == 1 ? "thing" : "things") you never knew about \(person.name).",
                      size: 18, centered: true)
                 .padding(.top, 12)
@@ -38,13 +38,13 @@ struct SeasonDoneScreen: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 34)
+            .padding(.top, 14)
             if !SeasonShare.included(items.map(\.find)).isEmpty {
                 QuietButton(title: "Share it", color: .white) { sharing = true }
                     .frame(maxWidth: 200)
-                    .padding(.top, 22)
+                    .padding(.top, 10)
             }
-            Spacer(minLength: 20)
+            Spacer(minLength: 0)
         } footer: {
             if next > 0 {
                 BodyText(text: "\(next) card\(next == 1 ? "" : "s") next. Who’s it about?", size: 22, heavy: true, centered: true)
