@@ -24,10 +24,14 @@ final class AppModel {
     @ObservationIgnored let media = MediaStore()
 
     var tab: AppTab = .home
-    var overlay: Overlay?
+    var overlay: Overlay? {
+        willSet { turnPage(from: PageID.of(state, overlay: overlay), to: PageID.of(state, overlay: newValue)) }
+    }
     var sheet: BottomSheetKind?
     var collectionPerson: UUID?
     var shouldAskReview = false
+    /// The page on its way out.
+    var leaving: Leaving?
     /// Which way the last sideways swipe went, so the page can slide to match.
     @ObservationIgnored var swipeStep = 0
     /// Set only while the "Reminder drop" has a page to play over.
@@ -61,10 +65,20 @@ final class AppModel {
     /// Every change goes through here so it is saved at once.
     @discardableResult
     func change<T>(_ work: (inout Game) -> T) -> T {
+        let before = PageID.of(state, overlay: overlay)
         let result = work(&game)
+        turnPage(from: before, to: PageID.of(state, overlay: overlay))
         store.save(game.state)
         Reminders.sync(ReminderBuilder.plan(game), zone: game.clock.zone())
         return result
+    }
+
+    /// The screen hasn't redrawn yet, so a picture taken now is still the page being left.
+    private func turnPage(from: PageID, to: PageID) {
+        // The first reminder screen has its own way in.
+        guard from.name != to.name, dropFrom == nil, !UIAccessibility.isVoiceOverRunning,
+              let image = Screenshot.ofWindow() else { return }
+        leaving = Leaving(image: image, forward: to.depth >= from.depth)
     }
 
     func go(_ route: Route) { change { $0.state.route = route } }

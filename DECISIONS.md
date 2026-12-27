@@ -88,3 +88,4 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The app is called "While You’re Here" everywhere a person sees it. Folder, scheme and target names stay.
 - Swiping only goes toward someone who peeks in from that side; it no longer wraps around.
 - Opening your card ("See it") turns it over onto the page.
+- Every button that moves to another page slides the old page away (Design/PageTurn.swift); tabs rise in under the bar; setup, person switches and the reminder drop keep their own.

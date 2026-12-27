@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
+        ZStack {
         GeometryReader { proxy in
             screen
                 .sheet(item: Binding(get: { model.sheet }, set: { if $0 == nil { closeSheet() } })) { kind in
@@ -18,6 +19,13 @@ struct RootView: View {
                     }
                 }
                 .environment(\.hasBottomInset, proxy.safeAreaInsets.bottom > 0)
+        }
+        // Above everything that changes, so the page on its way out isn't swept away with it.
+        if let leaving = model.leaving {
+            LeavingPage(leaving: leaving) { if model.leaving?.id == leaving.id { model.leaving = nil } }
+                .id(leaving.id)
+                .zIndex(1)
+        }
         }
         .onChange(of: model.shouldAskReview) { _, ask in
             guard ask else { return }
@@ -71,7 +79,11 @@ struct MainTabs: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .id(model.tab)
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 16)), removal: .identity))
         }
+        .background((model.currentPerson?.world ?? .fridge).background.ignoresSafeArea())
+        .animation(.snappy(duration: 0.28), value: model.tab)
         .safeAreaInset(edge: .bottom, spacing: 0) { TabBar() }
     }
 }
