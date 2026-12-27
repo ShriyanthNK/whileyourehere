@@ -9,7 +9,7 @@ final class FlowTests: XCTestCase {
     }
 
     private func launch(reset: Bool) {
-        app.launchArguments = ["-noOpening"] + (reset ? ["-reset"] : [])
+        app.launchArguments = ["-noOpening", "-paid"] + (reset ? ["-reset"] : [])
         app.launch()
     }
 

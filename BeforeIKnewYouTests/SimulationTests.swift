@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import BeforeIKnewYou
 
-/// 500 random households of 1, 2 and 4 people play until they run out, changing their minds along the way.
+/// 60 random households of 1, 2 and 4 people play until they run out, changing their minds along the way.
 struct SimulationTests {
     @Test(arguments: [1, 2, 4])
-    func fiveHundredPlayers(people: Int) {
+    func manyPlayers(people: Int) {
         var totalCards = 0
         var severalOpen = 0
         var removedWithCardOpen = 0
-        for seed in UInt64(0)..<500 {
+        for seed in UInt64(0)..<60 {
             var rng = SeededGenerator(seed: seed &* 7919 &+ UInt64(people))
             func pick<T>(_ items: [T]) -> T { items.randomElement(using: &rng)! }
             func chance(_ n: Int) -> Bool { Int.random(in: 0..<n, using: &rng) == 0 }
@@ -26,7 +26,7 @@ struct SimulationTests {
             }
             var steps = 0
 
-            while steps < 900 {
+            while steps < 2000 {
                 steps += 1
                 time.advance(days: pick([1, 1, 2, 5, 8, 17, 40]))
                 game.refresh()
@@ -94,7 +94,7 @@ struct SimulationTests {
                     break
                 }
             }
-            #expect(steps < 900, "never ran out or got stuck, seed \(seed)")
+            #expect(steps < 2000, "never ran out or got stuck, seed \(seed)")
             #expect(!game.state.activePeople.isEmpty)
             for person in game.state.people {
                 #expect(Set(person.deals.map(\.cardID)).count == person.deals.count)

@@ -30,7 +30,7 @@ struct NobodyHome: View {
             BodyText(text: "Everything you saved is still in Collection.", centered: true).padding(.top, 8)
             Spacer()
         } footer: {
-            BigButton(title: "Add someone") { model.overlay = .person(nil) }
+            BigButton(title: "Add someone") { model.addSomeone() }
         }
     }
 }
@@ -57,7 +57,11 @@ struct HomePage: View {
                         }
                         .padding(.horizontal, 20).padding(.top, 10)
                     }
-                    if model.state.paceOfferShowing { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
+                    if let notice = model.trialNotice {
+                        TipLine(text: notice) { model.closeTrialNotice() }
+                            .padding(.horizontal, 20).padding(.top, 10)
+                    }
+                    if model.state.paceOfferShowing && model.plan.entitled { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
                     HStack(alignment: .top, spacing: 0) {
                         // Whoever is on each side peeks in from that side, and only then can you swipe to them.
                         let index = people.firstIndex { $0.id == person.id } ?? 0

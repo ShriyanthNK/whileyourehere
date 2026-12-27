@@ -15,7 +15,7 @@ final class ScreenTests: XCTestCase {
     }
 
     private func setUpWith(who: String, name: String? = nil) {
-        app.launchArguments = ["-noOpening", "-reset"]
+        app.launchArguments = ["-noOpening", "-reset", "-paid"]
         app.launch()
         tap("Let’s go")
         tap("Skip")

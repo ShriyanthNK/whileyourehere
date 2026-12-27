@@ -17,7 +17,7 @@ People get taught how to handle friendships and dating, but not how to know thei
 
 ## How V1 works
 
-Everything in V1 is free, works for one person alone, and needs no account.
+The first card in V1 is free and the rest needs a subscription. It works for one person alone and needs no account.
 
 ### Onboarding
 
@@ -329,13 +329,12 @@ No app with this same mix turned up in a short search in December 2026, but that
 
 ### Monetization
 
-V1 has no paywall. Once Season 1 is proven, the plan is a subscription at **$4.99 a month or $29.99 a year**, with the first 4 cards free.
+V1 ships with the subscription:
 
-- The subscription comes with a 2-week free trial.
-- The paywall comes right after card 4, next to everything they’ve found out.
-- Paying unlocks every season, every person and a new deck each month.
+- The first card is free, one in total, through to saving the answer.
+- **$39.99 a year** with a 2-week free trial, or **$7.99 a month** with no trial.
+- The paywall shows after the first card is sent (or they say they’ll ask later), once more when the first answer is saved, and then only on locked things.
 - Saved memories are never locked, even after someone cancels.
-- It needs about 60 good cards first, since a weekly user goes through 52 a year.
 
 ### Paywall ideas
 

@@ -292,6 +292,15 @@ struct GameState: Codable, Hashable {
     var seenSwipeTip = false
     var seenRedrawTip = false
     var stripVisits = 0
+    /// The paywall after the first card, and after the first answer, each show once.
+    var paywallCardShown: Bool?
+    var paywallAnswerShown: Bool?
+    /// The pace screen was held back so it doesn't sit next to the paywall.
+    var remindWaits: Bool?
+    /// Notifications were asked for when the trial started, so nothing asks again.
+    var trialAsked: Bool?
+    /// The trial end date whose in-app notice has been closed.
+    var trialNoticeClosed: Date?
 
     var openCards: [OpenCard] {
         get { flipped ?? [] }

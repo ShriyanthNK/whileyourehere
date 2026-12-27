@@ -8,7 +8,8 @@ struct PlannedReminder: Equatable {
 
 enum ReminderBuilder {
     /// The one reminder for a due date, never one per person.
-    static func plan(_ game: Game) -> PlannedReminder? {
+    /// `locked` means new cards need a plan, so only a card already open is worth a nudge.
+    static func plan(_ game: Game, locked: Bool = false) -> PlannedReminder? {
         let state = game.state
         guard state.reminders, state.setup.step == .done, let due = game.reminderDue,
               let fire = ReminderPlan.fireDate(due: due, pace: state.schedule.pace,
@@ -24,7 +25,7 @@ enum ReminderBuilder {
             let body = card.level == .deep ? "" : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
             return PlannedReminder(title: title, body: body, fireDate: fire)
         }
-        guard let person = upcoming(game) else { return nil }
+        guard !locked, let person = upcoming(game) else { return nil }
         return PlannedReminder(title: title, body: "\(person.name)’s mystery card is waiting.", fireDate: fire)
     }
 
@@ -38,6 +39,25 @@ enum ReminderBuilder {
 
 enum Reminders {
     private static let id = "card"
+    private static let trialID = "trial"
+
+    /// The warning before the trial charges. Passing nil takes it away, as after cancelling.
+    static func syncTrial(_ notice: (body: String, fireDate: Date)?, zone: TimeZone, now: Date) {
+        let center = UNUserNotificationCenter.current()
+        guard let notice else {
+            center.removePendingNotificationRequests(withIdentifiers: [trialID])
+            return
+        }
+        // Once its time has passed it has either fired or been replaced by the notice in the app.
+        guard notice.fireDate > now else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Your free trial ends in 2 days"
+        content.body = notice.body
+        content.sound = .default
+        let parts = LocalDay.calendar(zone).dateComponents([.year, .month, .day, .hour, .minute], from: notice.fireDate)
+        center.add(UNNotificationRequest(identifier: trialID, content: content,
+                                         trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+    }
 
     static func sync(_ plan: PlannedReminder?, zone: TimeZone) {
         let center = UNUserNotificationCenter.current()

@@ -908,7 +908,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "awkward"
+  ]
  },
  {
   "id": "gu-school",
@@ -930,7 +932,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "unsure"
+  ]
  },
  {
   "id": "gu-saying",
@@ -1040,7 +1044,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "awkward"
+  ],
   "from": "elder"
  },
  {
@@ -1132,7 +1138,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "awkward"
+  ]
  },
  {
   "id": "fj-cost",
@@ -1154,7 +1162,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "unsure"
+  ]
  },
  {
   "id": "fj-boss",
@@ -1264,7 +1274,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "awkward"
+  ]
  },
  {
   "id": "fs-hated",
@@ -1286,7 +1298,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "unsure"
+  ]
  },
  {
   "id": "fs-teacher",
@@ -1396,7 +1410,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "awkward"
+  ],
   "from": "elder"
  },
  {
@@ -1419,7 +1435,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "unsure"
+  ],
   "from": "elder"
  },
  {
@@ -1511,7 +1529,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "awkward"
+  ]
  },
  {
   "id": "rn-week",
@@ -1995,7 +2015,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "busy"
+  ]
  },
  {
   "id": "gu-tv",
@@ -2017,7 +2039,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "distant"
+  ]
  },
  {
   "id": "gu-summer",
@@ -2282,7 +2306,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "unsure"
+  ],
   "from": "elder"
  },
  {
@@ -2305,7 +2331,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "busy"
+  ],
   "from": "elder"
  },
  {
@@ -2328,7 +2356,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "distant"
+  ],
   "from": "elder"
  },
  {
@@ -2627,7 +2657,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "busy"
+  ]
  },
  {
   "id": "fj-uniform",
@@ -2649,7 +2681,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "distant"
+  ]
  },
  {
   "id": "fj-lunch",
@@ -2913,7 +2947,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "busy"
+  ]
  },
  {
   "id": "fs-school",
@@ -2935,7 +2971,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "distant"
+  ]
  },
  {
   "id": "fs-first",
@@ -3200,7 +3238,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "busy"
+  ],
   "from": "elder"
  },
  {
@@ -3223,7 +3263,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": [],
+  "firstCardFor": [
+   "distant"
+  ],
   "from": "elder"
  },
  {
@@ -3522,7 +3564,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "unsure"
+  ]
  },
  {
   "id": "rn-watch",
@@ -3544,7 +3588,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "busy"
+  ]
  },
  {
   "id": "rn-laugh",
@@ -3566,7 +3612,9 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [
+   "distant"
+  ]
  },
  {
   "id": "rn-eat",

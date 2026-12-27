@@ -29,6 +29,7 @@ struct RemindScreen: View {
     @Environment(\.hasBottomInset) private var hasBottomInset
     /// Home-button phones are short, so everything closes up to keep the whole page in view.
     private var short: Bool { !hasBottomInset }
+    private var asked: Bool { model.state.trialAsked == true }
 
     var body: some View {
         let schedule = model.state.schedule
@@ -65,7 +66,11 @@ struct RemindScreen: View {
                 .id(DropPart.box)
             Spacer(minLength: short ? 0 : 12)
         } footer: {
-            BigButton(title: "Set it and remind me", height: short ? 54 : 64) {
+            BigButton(title: asked ? "Set it" : "Set it and remind me", height: short ? 54 : 64) {
+                guard !asked else {
+                    model.finishFlow()
+                    return
+                }
                 Task {
                     // Apple's pop-up only shows after this tap.
                     let granted = await Reminders.requestPermission()
@@ -75,11 +80,13 @@ struct RemindScreen: View {
             }
             .popped(DropTimeline.button(0, dropTime))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.footer, $0) }
-            LinkButton(title: "Set it, no reminders") {
-                model.change { $0.state.remindersDeclined = true }
-                model.finishFlow()
-            }.padding(.top, 4)
-                .popped(DropTimeline.button(1, dropTime))
+            if !asked {
+                LinkButton(title: "Set it, no reminders") {
+                    model.change { $0.state.remindersDeclined = true }
+                    model.finishFlow()
+                }.padding(.top, 4)
+                    .popped(DropTimeline.button(1, dropTime))
+            }
             BodyText(text: "Change it anytime in Settings.", centered: true)
                 .popped(DropTimeline.button(2, dropTime))
         }

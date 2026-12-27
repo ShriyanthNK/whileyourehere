@@ -13,6 +13,7 @@ struct MissionScreen: View {
                     guard sendingOpener else { return }
                     model.change { $0.markTexted(person.id) }
                     model.go(.sent)
+                    model.offerFirstPaywall(for: person.id)
                 }
         }
     }
@@ -84,7 +85,13 @@ struct MissionScreen: View {
             }
             .padding(.top, short ? 8 : 12)
             .popIn(0.28)
-            if open.missed != true {
+            if open.isFirst && model.firstPaywallWaiting {
+                LinkButton(title: "I’ll ask in person or later", color: world.ink) {
+                    model.go(.tabs)
+                    model.offerFirstPaywall(for: person.id)
+                }
+                .padding(.top, short ? 0 : 6)
+            } else if open.missed != true {
                 BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, short ? 6 : 12)
             }
             Spacer(minLength: short ? 0 : 14)

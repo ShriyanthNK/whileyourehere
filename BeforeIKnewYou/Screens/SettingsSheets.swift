@@ -66,8 +66,9 @@ struct PrivacySheet: View {
     @Environment(AppModel.self) private var model
 
     private let parts: [(String, String)] = [
-        ("Nothing is collected", "There’s no account, no server of ours, no tracking and no ads. The app doesn’t connect to the internet by itself."),
+        ("Nothing is collected", "There’s no account, no server of ours, no tracking and no ads. It only goes online to talk to Apple about subscriptions."),
         ("It stays on your iPhone", "Names, places, your setup answers, notes, photos and voice clips are kept on your phone. We can’t see any of it. An iPhone backup may include it."),
+        ("Buying", "Apple handles payment. We never see your card or your name."),
         ("Camera and microphone", "Used only when you add a photo or record a clip. Ask first before you record someone."),
         ("Only you send things", "A text, a shared picture, a saved copy or an email leaves your phone only when you send it."),
         ("Erasing it", "Delete the app and what it kept on your phone is gone. Removing a person keeps their finds."),

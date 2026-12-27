@@ -138,7 +138,11 @@ struct Dealer {
 
     func openDecks(_ person: Person, _ state: GameState) -> [Deck] {
         let redraw = state.pendingRedraw?.personID == person.id
-        let withCards = Deck.allCases.filter { !dealable(person, state, deck: $0, neverDeep: redraw).isEmpty }
+        // Counted once for all the decks, not once per deck.
+        let next = rolledOver(person, state)
+        let deep = !redraw && deepAllowed(next, state)
+        let ready = Set(unused(next, state).filter { $0.level != .deep || deep }.map(\.deck))
+        let withCards = Deck.allCases.filter { ready.contains($0) }
         let unlocked = withCards.filter { !person.lockedDecks.contains($0) }
         return unlocked.isEmpty ? withCards : unlocked
     }
@@ -147,7 +151,8 @@ struct Dealer {
     func locks(after deck: Deck, _ person: Person, _ state: GameState) -> [Deck] {
         var locked = person.lockedDecks
         if !locked.contains(deck) { locked.append(deck) }
-        let withCards = Deck.allCases.filter { d in remaining(person, state).contains { $0.deck == d } }
+        let left = Set(remaining(person, state).map(\.deck))
+        let withCards = Deck.allCases.filter { left.contains($0) }
         // Once every deck has had a turn, only the one just used stays locked.
         // Never more than two locked, however many decks there are.
         return withCards.allSatisfy(locked.contains) || locked.count >= 3 ? [deck] : locked

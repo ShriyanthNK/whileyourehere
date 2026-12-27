@@ -30,6 +30,29 @@ enum DebugLaunch {
         }
     }
 
+    /// `-paid` and `-free` skip Apple. `-fakeOffers`, `-noTrial` and `-noOffers` choose what the paywall shows.
+    /// With none of them, the app asks StoreKit, which works when run from Xcode.
+    @MainActor private static func plan(screen: String?, now: @escaping () -> Date) -> Subscriptions {
+        let all = ProcessInfo.processInfo.arguments
+        let override: Bool? = all.contains("-free") || screen?.hasPrefix("paywall") == true ? false
+            : all.contains("-paid") || screen != nil ? true : nil
+        var offers: [Offer]?
+        if screen != nil || all.contains("-fakeOffers") || all.contains("-noOffers") {
+            let trial = !all.contains("-noTrial")
+            offers = all.contains("-noOffers") ? [] : [
+                Offer(id: Subscriptions.yearlyID, kind: .yearly, price: 39.99, displayPrice: "$39.99", perMonth: "$3.33",
+                      trialDays: trial ? 14 : nil, trialWords: trial ? "2 free weeks" : nil),
+                Offer(id: Subscriptions.monthlyID, kind: .monthly, price: 7.99, displayPrice: "$7.99"),
+            ]
+        }
+        // A made-up trial near its end, to look at the in-app notice.
+        let status = screen == "trial-notice" ? PlanStatus(kind: .yearly, trial: true,
+                                                           expires: now().addingTimeInterval(86_400),
+                                                           renewPrice: "$39.99") : nil
+        return Subscriptions(override: screen == "trial-notice" ? true : override, fixedOffers: offers,
+                             status: status, now: now)
+    }
+
     @MainActor static func model() -> AppModel {
         if ProcessInfo.processInfo.arguments.contains("-exportLaunchCard") { exportLaunchCard() }
         let screen = argument("-screen")
@@ -46,7 +69,8 @@ enum DebugLaunch {
             MediaStore().deleteAll()
         }
         let model = AppModel(store: store, clock: clock,
-                             random: screen == nil ? RandomSource() : RandomSource(SeededGenerator(seed: 1)))
+                             random: screen == nil ? RandomSource() : RandomSource(SeededGenerator(seed: 1)),
+                             plan: plan(screen: screen, now: clock.now))
         if let screen {
             let examples = Examples(model: model)
             examples.show(screen)
@@ -184,6 +208,11 @@ struct Examples {
                 game.state.finds.append(find)
             }
         }
+    }
+
+    private func paywall(_ reason: PaywallVisit.Reason) {
+        guard let person = model.currentPerson else { return }
+        model.paywall = PaywallVisit(reason: reason, personID: person.id)
     }
 
     func show(_ name: String) {
@@ -426,6 +455,30 @@ struct Examples {
             s.people = [linda]
             s.lastViewed = linda.id
             state = s
+        case "paywall":
+            state = openState("dd-haircut", first: true, route: .sent, filled: false)
+            after = { paywall(.firstCard) }
+        case "paywall-answer":
+            var (s, mom, _) = family(momCount: 0, dadCount: 0)
+            var owner = mom
+            add([("dd-haircut", "Cut her own bangs the night before prom", day(12, 24), "")], to: &owner, in: &s)
+            s.people[0] = owner
+            state = s
+            after = { paywall(.firstAnswer) }
+        case "paywall-locked", "paywall-long":
+            var s = family().0
+            if name == "paywall-long" { s.people[0].name = "Grandma Bernadette Oluwaseun" }
+            state = s
+            after = { paywall(.locked) }
+        case "trial-notice":
+            state = family().0
+            // Launch looks the real setting up, so this goes in after it.
+            after = {
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    model.notificationsOff = true
+                }
+            }
         default:
             return
         }

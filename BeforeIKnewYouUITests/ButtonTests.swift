@@ -51,7 +51,7 @@ final class ButtonTests: XCTestCase {
     // MARK: Setup
 
     func testSetupButtons() {
-        app.launchArguments = ["-noOpening", "-reset"]
+        app.launchArguments = ["-noOpening", "-reset", "-paid"]
         app.launch()
         tap("Let’s go")
         see("How old are you?")
@@ -193,7 +193,7 @@ final class ButtonTests: XCTestCase {
         open("sent")
         tap("I’ll come back"); see("See it")
         open("sent")
-        tap("She answered!"); see("In a few words")
+        tap("Mom answered!"); see("In a few words")
     }
 
     func testWarmUpText() {

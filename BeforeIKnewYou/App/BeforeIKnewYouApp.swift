@@ -37,7 +37,11 @@ struct BeforeIKnewYouApp: App {
                 .tint(.ink)
                 .onChange(of: scenePhase) { old, new in
                     if new != .active { model.cancelReviewWait() }
-                    if new == .active && old == .background { model.wake() }
+                    if new == .background { model.paywallThisVisit = false }
+                    if new == .active && old == .background {
+                        model.wake()
+                        Task { await model.plan.refresh() }
+                    }
                 }
         }
     }

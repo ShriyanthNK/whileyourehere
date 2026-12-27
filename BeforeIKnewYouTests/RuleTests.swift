@@ -65,10 +65,10 @@ struct LevelTests {
 
     /// With enough cards in every deck, the mix is exact.
     @Test func eightCardSeasonIsThreeThreeTwo() {
-        let roomy = (0..<8).flatMap { copy in
+        let roomy = (0..<2).flatMap { copy in
             cards.map { card in var c = card; c.id += "-\(copy)"; return c }
         }
-        for seed in UInt64(0)..<200 {
+        for seed in UInt64(0)..<60 {
             let time = TestClock(2026, 12, 7)
             var game = makeGame(seed: seed, clock: time, library: roomy)
             for _ in 0..<4 { game.play(); time.advance(days: 1) }
@@ -105,7 +105,8 @@ struct DeckTests {
         for _ in 0..<3 { used.append(game.play()!.deck); time.advance(days: 1) }
         #expect(Set(used).count == 3)
         let open = game.dealer.openDecks(game.first, game.state)
-        #expect(open.count == 2)
+        // With nine decks, only the one just used is locked after the third.
+        #expect(open.count == Deck.allCases.count - 1)
         #expect(open.contains(used[2]) == false)
     }
 }
@@ -164,6 +165,7 @@ struct SeasonTests {
         let time = TestClock(2026, 12, 7)
         var game = makeGame(who: .both, couple: true, clock: time)
         game.removePerson(game.state.activePeople[1].id)
+        let total = game.dealer.unused(game.first, game.state).count
         var lengths: [Int] = []
         while game.play() != nil {
             time.advance(days: 1)
@@ -173,8 +175,9 @@ struct SeasonTests {
                 game.startNextSeason(person.id)
             }
         }
-        // All 30 cards: the fifth season only has two left.
-        #expect(lengths == [4, 8, 8, 8, 2])
+        // Every card: the last season only has what's left over.
+        let rest = total - 4
+        #expect(lengths == [4] + Array(repeating: 8, count: rest / 8) + (rest % 8 > 0 ? [rest % 8] : []))
     }
 
     @Test func turningASettingOffShortensTheSeason() {

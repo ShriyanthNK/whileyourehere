@@ -41,7 +41,7 @@ struct SwitchSheet: View {
             }
             Button {
                 model.sheet = nil
-                model.overlay = .person(nil)
+                model.addSomeone()
             } label: {
                 Text("Add someone else").font(.body(18, heavy: true)).frame(maxWidth: .infinity, minHeight: 60)
                     .overlay {

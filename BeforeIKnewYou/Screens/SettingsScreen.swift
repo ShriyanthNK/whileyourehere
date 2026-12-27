@@ -27,7 +27,7 @@ struct SettingsScreen: View {
                         ForEach(state.activePeople) { person in
                             PersonRow(person: person) { model.overlay = .person(person.id) }
                         }
-                        Button { model.overlay = .person(nil) } label: {
+                        Button { model.addSomeone() } label: {
                             Text("Add someone").font(.body(17, heavy: true))
                                 .frame(maxWidth: .infinity, minHeight: 46)
                                 .foregroundStyle(world.theme.onAccent).background(world.theme.accent)
@@ -61,6 +61,7 @@ struct SettingsScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Day we usually talk")
                     }
+                    section(world: world, "Your plan") { PlanRows() }
                     section(world: world, "Cards and memories") {
                         if both {
                             SwitchRow(title: CoupleTitle.text(

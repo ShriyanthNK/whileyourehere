@@ -16,13 +16,14 @@ struct RunningOutTests {
                                             obstacle: obstacles[mixes % obstacles.count],
                                             seed: UInt64(mixes), clock: time)
                         var turns = 0
-                        while turns < 200, let person = game.state.activePeople.first(where: { !game.isOut($0) }) {
+                        // Two people with 171 cards each is the most there can be.
+                        while turns < 400, let person = game.state.activePeople.first(where: { !game.isOut($0) }) {
                             turns += 1
                             time.advance(days: 1)
                             game.refresh()
                             #expect(game.play(person.id) != nil, "stuck: \(who) \(String(describing: age)) \(String(describing: living)) \(couple)")
                         }
-                        #expect(turns < 200)
+                        #expect(turns < 400)
                         #expect(game.state.activePeople.allSatisfy { game.isOut($0) })
                         #expect(game.state.openCards.isEmpty)
                         #expect(game.state.schedule.nextDue == nil, "no due date once everyone is out")

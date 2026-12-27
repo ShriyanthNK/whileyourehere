@@ -13,7 +13,7 @@ final class AskTests: XCTestCase {
 
     private func launch(_ day: String, reset: Bool = false) {
         app.terminate()
-        app.launchArguments = ["-noOpening", "-now", day] + (reset ? ["-reset"] : [])
+        app.launchArguments = ["-noOpening", "-paid", "-now", day] + (reset ? ["-reset"] : [])
         app.launch()
     }
 

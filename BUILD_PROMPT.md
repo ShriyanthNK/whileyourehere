@@ -26,7 +26,7 @@ If they disagree, this file wins, then `designs/`, then `PRD.md`.
 
 ## Not in V1
 
-No paywall, prices, trial or subscription. No sibling plan. No sharing image, friend streak rescue or parent-side features. No accounts, server, cloud sync, analytics or ads. No sound effects. No iPad layout, no Android. No cards that unlock follow-up cards. Don't leave buttons, "coming soon" labels or empty code for any of these.
+(Updated December 2026: V1 now has a subscription and paywall, see DECISIONS.md.) No sibling plan. No sharing image, friend streak rescue or parent-side features. No accounts, server, cloud sync, analytics or ads. No sound effects. No iPad layout, no Android. No cards that unlock follow-up cards. Don't leave buttons, "coming soon" labels or empty code for any of these.
 
 ## Tech
 

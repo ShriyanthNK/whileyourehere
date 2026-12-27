@@ -18,6 +18,13 @@ enum BottomSheetKind: Hashable, Identifiable {
     var id: Self { self }
 }
 
+/// Why the paywall is up, which decides the picture on it.
+struct PaywallVisit: Equatable {
+    enum Reason { case firstCard, firstAnswer, locked }
+    var reason: Reason
+    var personID: UUID
+}
+
 @MainActor @Observable
 final class AppModel {
     private(set) var game: Game
@@ -39,13 +46,21 @@ final class AppModel {
     var dropFrom: UIImage?
     @ObservationIgnored private var reviewWait: Task<Void, Never>?
     var homeBlinks = 0
+    let plan: Subscriptions
+    var paywall: PaywallVisit?
+    /// Set once the paywall has shown, so nothing else asks for anything until the app is left.
+    @ObservationIgnored var paywallThisVisit = false
+    var notificationsOff = false
 
     var state: GameState { game.state }
 
-    init(store: Store, clock: AppClock = .system, random: RandomSource = RandomSource()) {
+    init(store: Store, clock: AppClock = .system, random: RandomSource = RandomSource(), plan: Subscriptions? = nil) {
         self.store = store
+        self.plan = plan ?? Subscriptions(now: clock.now)
         game = Game(state: store.load(), cards: CardLibrary.load(), clock: clock, random: random)
+        self.plan.changed = { [weak self] in self?.planChanged() }
         wake()
+        self.plan.start()
     }
 
     /// Run on launch and whenever the app comes back.
@@ -63,8 +78,24 @@ final class AppModel {
             }
             if game.state.route == .tabs, let person = game.openingPerson { game.state.lastViewed = person.id }
         }
-        if state.route == .tabs, state.setup.step == .done { celebrateIfNeeded() }
+        // A flip left waiting when the plan ran out goes no further.
+        if case .pick(let person, _) = state.route, game.needsPlan(forCardFor: person, entitled: plan.entitled) {
+            change { $0.state.route = .tabs }
+        }
+        if state.route == .tabs, state.setup.step == .done {
+            // The pace screen held back after the paywall shows now.
+            if state.remindWaits == true, !paywallThisVisit, paywall == nil {
+                change {
+                    $0.state.remindWaits = false
+                    $0.state.reminderScreenDay = $0.today
+                    $0.state.route = .remind
+                }
+            } else {
+                celebrateIfNeeded()
+            }
+        }
         homeBlinks += 1
+        Task { notificationsOff = await Reminders.isBlocked() }
     }
 
     /// Every change goes through here so it is saved at once.
@@ -74,7 +105,7 @@ final class AppModel {
         let result = work(&game)
         turnPage(from: before, to: PageID.of(state, overlay: overlay))
         store.save(game.state)
-        Reminders.sync(ReminderBuilder.plan(game), zone: game.clock.zone())
+        Reminders.sync(ReminderBuilder.plan(game, locked: !plan.entitled && game.state.usedFreeCard), zone: game.clock.zone())
         return result
     }
 
@@ -117,6 +148,10 @@ final class AppModel {
     // MARK: The card loop
 
     func startPick(_ person: Person, deck: Deck? = nil) {
+        if game.needsPlan(forCardFor: person.id, entitled: plan.entitled) {
+            showPaywall(.locked, for: person.id)
+            return
+        }
         guard let deck = deck ?? game.randomOpenDeck(person) else { return }
         change { game in
             game.state.lastViewed = person.id
@@ -159,7 +194,17 @@ final class AppModel {
 
     /// Leaving a find that was just made. The very first one asks about pace on the way out.
     func leaveFind() {
-        if state.finds.count == 1, state.reminderScreenDay == nil {
+        if state.finds.count == 1, state.reminderScreenDay == nil, !plan.entitled, state.paywallAnswerShown != true,
+           let person = state.finds.first?.personID {
+            // The paywall takes this spot, so the pace screen waits for the next visit.
+            change {
+                $0.state.paywallAnswerShown = true
+                $0.state.remindWaits = true
+            }
+            paywallThisVisit = true
+            finishFlow()
+            showPaywall(.firstAnswer, for: person)
+        } else if state.finds.count == 1, state.reminderScreenDay == nil, state.remindWaits != true {
             // A picture of the page being left, for the reminder to drop over. VoiceOver skips the show.
             if !UIAccessibility.isVoiceOverRunning { dropFrom = Screenshot.ofWindow() }
             change { game in
@@ -195,6 +240,8 @@ final class AppModel {
     }
 
     func landedOnHome() {
+        // Never right after the paywall.
+        guard !paywallThisVisit else { return }
         if change({ $0.takeReviewChance() }) {
             askForReviewSoon()
         } else {
@@ -223,7 +270,7 @@ final class AppModel {
 
     /// Shows our own small screen once more, a beat after the find has landed.
     private func offerRemindersAgain() {
-        guard game.secondReminderAskIsDue else { return }
+        guard game.secondReminderAskIsDue, state.trialAsked != true else { return }
         Task {
             // Nothing to offer if Apple's pop-up has already been answered.
             guard await Reminders.isUndecided() else { return }
@@ -241,7 +288,7 @@ final class AppModel {
             if let switchTo { game.state.lastViewed = switchTo }
         }
         finishFlow()
-        if addSomeone { overlay = .person(nil) }
+        if addSomeone { self.addSomeone() }
     }
 
     func closeOverlay() {
@@ -264,6 +311,82 @@ extension AppModel {
     }
 }
 
+// MARK: The plan
+
+extension AppModel {
+    func showPaywall(_ reason: PaywallVisit.Reason, for person: UUID? = nil) {
+        // Never before they've flipped a real card.
+        guard state.usedFreeCard, !plan.entitled, let person = person ?? currentPerson?.id else { return }
+        cancelReviewWait()
+        sheet = nil
+        paywallThisVisit = true
+        paywall = PaywallVisit(reason: reason, personID: person)
+    }
+
+    /// Whether the first card can still lead to the paywall.
+    var firstPaywallWaiting: Bool {
+        !plan.entitled && state.finds.isEmpty && state.paywallCardShown != true
+    }
+
+    /// Right after the first card is texted, or they say they'll ask another way. Once.
+    func offerFirstPaywall(for person: UUID) {
+        guard firstPaywallWaiting else { return }
+        change { $0.state.paywallCardShown = true }
+        showPaywall(.firstCard, for: person)
+    }
+
+    func addSomeone() {
+        if game.needsPlanToAddSomeone(entitled: plan.entitled) {
+            showPaywall(.locked)
+        } else {
+            overlay = .person(nil)
+        }
+    }
+
+    /// Closes the paywall after a purchase. A new trial asks for notifications, once.
+    func planStarted(trial: Bool) {
+        paywall = nil
+        planChanged()
+        guard trial, state.trialAsked != true else { return }
+        change { $0.state.trialAsked = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            let granted = await Reminders.requestPermission()
+            notificationsOff = !granted
+            change {
+                $0.state.reminders = granted
+                if !granted { $0.state.remindersDeclined = true }
+            }
+            planChanged()
+        }
+    }
+
+    /// Keeps the trial warning in step with the plan: set while it will charge, gone once cancelled.
+    func planChanged() {
+        let zone = game.clock.zone()
+        let notice: (body: String, fireDate: Date)? = plan.status.flatMap { status in
+            guard status.trial, status.willRenew, let expires = status.expires else { return nil }
+            return (TrialNotice.line(status, zone: zone), TrialNotice.date(expires: expires, zone: zone))
+        }
+        Reminders.syncTrial(notice, zone: zone, now: game.clock.now())
+        // Card reminders depend on whether new cards are open to them.
+        change { _ in }
+    }
+
+    /// The warning shown inside the app when notifications are off.
+    var trialNotice: String? {
+        guard notificationsOff, let status = plan.status, status.trial, status.willRenew,
+              let expires = status.expires, state.trialNoticeClosed != expires,
+              game.clock.now() >= TrialNotice.date(expires: expires, zone: game.clock.zone()) else { return nil }
+        return TrialNotice.line(status, zone: game.clock.zone())
+    }
+
+    func closeTrialNotice() {
+        let expires = plan.status?.expires
+        change { $0.state.trialNoticeClosed = expires }
+    }
+}
+
 extension AppModel {
     /// Back to where this card was left: waiting for an answer, or the card itself.
     func showCard() {
@@ -273,6 +396,7 @@ extension AppModel {
     /// A tapped reminder goes to the card it was about, or Home when there are none or several.
     func openFromReminder() {
         guard state.setup.step == .done else { return }
+        paywall = nil
         sheet = nil
         overlay = nil
         tab = .home

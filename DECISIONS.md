@@ -127,3 +127,10 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The App Store name is “While You’re Here: Family”, because the shorter one was taken. The name on the phone stays While You’re Here.
 - Every deck holds 19 cards (171 total).
 - Phones under 700 points tall (iPhone SE) get tighter sizes; two notes on Home instead of three, no drawing on a warm-up card.
+- Subscription in V1: one free card in total; $39.99 a year with a 2-week trial, $7.99 a month; StoreKit 2 only; Family Sharing off.
+- The first card has a link "I'll ask in person or later", which shows the first paywall and then goes Home.
+- After the first answer the paywall shows on the way out, and the pace screen waits for the next visit.
+- The monthly redraw stays free on the first card: a painful question is never behind money.
+- Without a plan there is no "slow down" offer, and only a card already open gets a reminder.
+- A plan Apple can't be asked about is trusted for 7 days past its date; a cancelled one ends on its date.
+- Each new deck has one light, textable first card per obstacle, like the older decks.

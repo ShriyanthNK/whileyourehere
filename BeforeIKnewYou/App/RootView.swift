@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.requestReview) private var requestReview
+    @State private var shortScreen = false
 
     var body: some View {
         ZStack {
@@ -28,7 +29,17 @@ struct RootView: View {
                 .id(leaving.id)
                 .zIndex(1)
         }
+        if let visit = model.paywall {
+            PaywallScreen(visit: visit)
+                .id(visit.personID)
+                .environment(\.shortScreen, shortScreen)
+                .transition(.move(edge: .bottom))
+                .zIndex(2)
+                .accessibilityAddTraits(.isModal)
         }
+        }
+        .animation(.snappy(duration: 0.3), value: model.paywall)
+        .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { shortScreen = $0 }
         .onChange(of: model.shouldAskReview) { _, ask in
             guard ask else { return }
             model.shouldAskReview = false
