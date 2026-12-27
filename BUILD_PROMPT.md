@@ -36,7 +36,7 @@ No paywall, prices, trial or subscription. No sibling plan. No sharing image, fr
 - Apple frameworks only, no packages.
 - Hand-write a small `.xcodeproj` that uses Xcode's file-system-synchronized folders, so new files don't need project edits. If that gets stuck, use XcodeGen if it's already installed.
 - Name the project and scheme `BeforeIKnewYou`. "Before I Knew You" is a working title, so keep the display name in one build setting and one Swift constant.
-- Bundle ID: `com.shriyanth.beforeiknewyou`. Leave the signing team empty and make sure the simulator build works without it.
+- Bundle ID: `com.shriyanth.whileyourehere`. Leave the signing team empty and make sure the simulator build works without it.
 - Put the SVGs in the asset catalog with "preserve vector data" on. Register the fonts in Info.plist. Their real names are `Baloo2-Bold`, `Baloo2-ExtraBold`, `LilitaOne`, `Nunito-Bold` and `Nunito-ExtraBold`.
 - Info.plist: plain reasons for camera and microphone. Add a privacy manifest that says no data is collected, no tracking, and lists the required-reason APIs you actually use.
 
