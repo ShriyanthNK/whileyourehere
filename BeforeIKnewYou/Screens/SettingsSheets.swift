@@ -47,7 +47,7 @@ struct ReminderSheet: View {
                 .padding(.top, 8)
                 .accessibilityElement(children: .combine)
             }
-            BigButton(title: "Remind me", fill: world.ink) {
+            BigButton(title: "Remind me", fill: world.strong) {
                 Task {
                     let granted = await Reminders.requestPermission()
                     model.change { $0.state.reminders = granted }
@@ -56,6 +56,37 @@ struct ReminderSheet: View {
             }
             .padding(.top, 12)
             LinkButton(title: again ? "No thanks" : "Not now") { model.sheet = nil }
+        }
+    }
+}
+
+/// The privacy policy in plain words. It's in the app, so it reads with no connection.
+/// Keep it saying the same as AppStore/privacy-policy.md.
+struct PrivacySheet: View {
+    @Environment(AppModel.self) private var model
+
+    private let parts: [(String, String)] = [
+        ("Nothing is collected", "There’s no account, no server of ours, no tracking and no ads. The app doesn’t connect to the internet by itself."),
+        ("It stays on your iPhone", "Names, places, your setup answers, notes, photos and voice clips are kept on your phone. We can’t see any of it. An iPhone backup may include it."),
+        ("Camera and microphone", "Used only when you add a photo or record a clip. Ask first before you record someone."),
+        ("Only you send things", "A text, a shared picture, a saved copy or an email leaves your phone only when you send it."),
+        ("Erasing it", "Delete the app and what it kept on your phone is gone. Removing a person keeps their finds."),
+    ]
+
+    var body: some View {
+        BottomSheet(close: { model.sheet = nil }) {
+            HStack {
+                Heading(text: "Your privacy", size: 28)
+                CircleButton(kind: .close, label: "Close", fill: Color(hex: 0xE4F4F1)) { model.sheet = nil }
+            }
+            ForEach(parts, id: \.0) { part in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(part.0).font(.body(17, heavy: true)).accessibilityAddTraits(.isHeader)
+                    Text(part.1).font(.body())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 6)
+            }
         }
     }
 }

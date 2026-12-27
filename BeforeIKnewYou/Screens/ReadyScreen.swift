@@ -15,7 +15,8 @@ struct ReadyScreen: View {
         switch draft.who ?? .mom {
         case .mom, .both: (draft.momName.trimmed.isEmpty ? "Mom" : draft.momName.trimmed, .fridge, .she)
         case .dad: (draft.dadName.trimmed.isEmpty ? "Dad" : draft.dadName.trimmed, .garage, .he)
-        case .other: (draft.otherName.trimmed, draft.otherWorld, draft.otherPronoun)
+        case .other: (draft.otherName.trimmed,
+                      World.starting(kind: .other, name: draft.otherName.trimmed, used: []), draft.otherPronoun)
         }
     }
 
@@ -47,12 +48,12 @@ struct ReadyScreen: View {
 
     var body: some View {
         let lead = lead
-        Page(background: lead.world.background, ink: lead.world.ink, pegboard: lead.world == .garage) {
+        Page(background: lead.world.background, ink: lead.world.ink, scenery: lead.world.theme.scenery) {
             HStack {
                 CircleButton(kind: .back, label: "Back") { model.change { $0.state.setup.step = .obstacle } }
                 Spacer()
             }
-            Art(name: lead.world.placeName, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
+            Art(name: lead.world.theme.cardArt == nil ? lead.world.theme.art : lead.world.rawValue, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
                 .popIn(0.15, rise: -40, tilt: -8)
             Heading(text: "\(lead.name)’s \(lead.world.placeName) is ready", size: 38, world: lead.world, centered: true)
                 .padding(.top, 14)
@@ -77,7 +78,7 @@ struct ReadyScreen: View {
             .padding(.top, 18)
             Spacer(minLength: 12)
         } footer: {
-            BigButton(title: "Flip my first card", fill: lead.world.ink) {
+            BigButton(title: "Flip my first card", fill: lead.world.theme.primary, text: lead.world.theme.onPrimary) {
                 model.change { $0.finishSetup() }
                 if let person = model.currentPerson { model.startPick(person) }
             }

@@ -6,6 +6,7 @@ struct ChunkyButtonStyle: ButtonStyle {
     var text: Color
     var radius: CGFloat
     var minHeight: CGFloat
+    var ring: Color = .clear
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -15,6 +16,7 @@ struct ChunkyButtonStyle: ButtonStyle {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(fill, in: .rect(cornerRadius: radius))
+            .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(ring, lineWidth: 2) }
             .background(alignment: .center) {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(Color(hex: 0x141428, opacity: 0.2))
@@ -33,11 +35,12 @@ struct BigButton: View {
     var height: CGFloat = 64
     var size: CGFloat = 19
     var font: Font?
+    var ring: Color = .clear
     let action: () -> Void
 
     var body: some View {
         Button(action: action) { Text(title).font(font ?? .body(size, heavy: true)) }
-            .buttonStyle(ChunkyButtonStyle(fill: fill, text: text, radius: height / 2, minHeight: height))
+            .buttonStyle(ChunkyButtonStyle(fill: fill, text: text, radius: height / 2, minHeight: height, ring: ring))
             .accessibilityIdentifier(title)
     }
 }

@@ -75,7 +75,7 @@ final class ButtonTests: XCTestCase {
         XCTAssertNotEqual(couple.value as? String, before, "Couple switch didn't flip")
         tap("Someone else"); see("Their name")
         XCTAssertFalse(app.buttons["Next"].isEnabled, "Next with no name")
-        for choice in ["He", "They", "She", "The garage", "The fridge"] {
+        for choice in ["He", "They", "She"] {
             tap(choice)
             XCTAssertTrue(app.buttons[choice].isSelected, "\(choice) not selected")
         }
@@ -146,7 +146,17 @@ final class ButtonTests: XCTestCase {
         open("nobody")
         tap("Add someone"); see("What do you call her?")
         tap("Back"); see("Nobody here yet")
-        tap("tab Collection"); tap("tab Settings"); tap("Add someone"); see("Pick a place for her finds")
+        tap("tab Collection"); tap("tab Settings"); tap("Add someone"); see("What do you call her?")
+    }
+
+    // MARK: Places
+
+    func testChangingPlaceFromHome() {
+        open("home-mom")
+        tap("Change place"); see("Pick a place for Mom")
+        tap("The garden"); tap("Back"); see("On Mom’s fridge")
+        tap("Change place"); tap("The garden"); tap("place done"); see("Mom’s garden")
+        tap("tab Collection"); tap("tab Home"); see("Mom’s garden")
     }
 
     // MARK: Card loop
@@ -282,7 +292,8 @@ final class ButtonTests: XCTestCase {
         tap("edit Mom"); see("Edit Mom")
         tap("Back"); see("Your people")
         tap("edit Dad"); see("Edit Dad")
-        tap("The fridge"); tap("Save"); see("Your people")
+        tap("place row"); tap("The fridge"); tap("place done"); see("Edit Dad")
+        tap("Save"); see("Your people")
         XCTAssertTrue(app.buttons["edit Dad"].label.contains("fridge"), "Place didn't save")
         tap("edit Mom"); tap("Remove Mom")
         let confirm = app.sheets.buttons["Remove Mom"].firstMatch
@@ -291,13 +302,13 @@ final class ButtonTests: XCTestCase {
 
         // Adding her back, then someone new.
         tap("Add someone")
-        tap("Mom"); tap("Save"); see("switch person")
+        tap("Mom"); tap("Next"); tap("place done"); see("switch person")
         tap("tab Settings"); see("edit Mom")
         tap("Add someone")
-        XCTAssertFalse(app.buttons["Save"].isEnabled, "Save with no name")
+        XCTAssertFalse(app.buttons["Next"].isEnabled, "Next with no name")
         let name = app.textFields.firstMatch
         name.tap(); name.typeText("Linda\n")
-        tap("He"); tap("The garage"); tap("Save")
+        tap("He"); tap("Next"); tap("The garage"); tap("place done")
         see("On Linda’s wall")
 
         open("settings")

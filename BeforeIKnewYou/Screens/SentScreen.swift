@@ -11,9 +11,9 @@ struct SentScreen: View {
            let card = model.game.dealer.card(open.cardID) {
             let world = person.world
             let they = person.pronoun
-            Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+            Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
                 HStack {
-                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.go(.mission) }
+                    CircleButton(kind: .back, label: "Back", color: world.strong) { model.go(.mission) }
                     Spacer()
                     SmileyFace(world: world, reaction: .glance)
                 }
@@ -23,7 +23,7 @@ struct SentScreen: View {
                     .font(.body(20, heavy: true))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 22).padding(.vertical, 18)
-                    .background(world.ink, in: UnevenRoundedRectangle(
+                    .background(world.strong, in: UnevenRoundedRectangle(
                         topLeadingRadius: 28, bottomLeadingRadius: 28, bottomTrailingRadius: 6, topTrailingRadius: 28))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.leading, 44)
@@ -34,7 +34,8 @@ struct SentScreen: View {
                     Text(person.name.prefix(1).uppercased())
                         .font(.head(23, world))
                         .frame(width: 48, height: 48)
-                        .background(world == .fridge ? Color.softPink : .white, in: .circle)
+                        .foregroundStyle(world.strong)
+                        .background(world == .garage ? Color.white : world.theme.avatar, in: .circle)
                         .accessibilityHidden(true)
                     Text("\(they.possessive.capitalized) answer goes here")
                         .font(.body(16, heavy: true))
@@ -42,7 +43,7 @@ struct SentScreen: View {
                         .overlay {
                             UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 6,
                                                    bottomTrailingRadius: 28, topTrailingRadius: 28)
-                                .strokeBorder(world == .fridge ? Color.tealLine : .brown,
+                                .strokeBorder(world.theme.slot,
                                               style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
                         }
                     Spacer(minLength: 0)
@@ -52,7 +53,7 @@ struct SentScreen: View {
             } footer: {
                 BodyText(text: "No answer by tomorrow? Just ask on your next call.", centered: true)
                     .padding(.bottom, 16)
-                BigButton(title: "\(they.subject.capitalized) answered!", fill: world.button, text: world.onButton) {
+                BigButton(title: "\(they.subject.capitalized) answered!", fill: world.button, text: world.onButton, ring: world.theme.buttonRing) {
                     model.weTalked()
                 }
                 LinkButton(title: "I’ll come back", color: world.ink) { model.go(.tabs) }.padding(.top, 4)

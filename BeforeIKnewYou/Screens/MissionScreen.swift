@@ -23,13 +23,13 @@ struct MissionScreen: View {
         let warmUp = CardText.fill(card.warmUp, name: person.name, pronoun: person.pronoun, day: talkDay)
         let followUp = CardText.fill(card.followUp, name: person.name, pronoun: person.pronoun)
 
-        return Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+        return Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
             HStack {
-                CircleButton(kind: .close, label: "Back to home", color: world.ink) { model.go(.tabs) }
+                CircleButton(kind: .close, label: "Back to home", color: world.strong) { model.go(.tabs) }
                 Spacer()
                 if let due = model.game.due(for: person) {
                     Pill(text: open.missed == true ? "Still got this one"
-                             : "Due \(model.dueDay(due))", ink: world.ink)
+                             : "Due \(model.dueDay(due))", ink: world.strong)
                 }
             }
             MissionCard(person: person, card: card)
@@ -62,7 +62,7 @@ struct MissionScreen: View {
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 20).padding(.vertical, 16)
-            .background(world.ink, in: .rect(cornerRadius: 24))
+            .background(world.strong, in: .rect(cornerRadius: 24))
             .padding(.top, 14)
             .accessibilityElement(children: .combine)
             .popIn(0.2)
@@ -83,7 +83,7 @@ struct MissionScreen: View {
             }
             Spacer(minLength: 14)
         } footer: {
-            BigButton(title: "We talked", fill: world.button, text: world.onButton, height: 66, size: 22) {
+            BigButton(title: "We talked", fill: world.button, text: world.onButton, height: 66, size: 22, ring: world.theme.buttonRing) {
                 model.weTalked()
             }
         }
@@ -104,7 +104,7 @@ struct MissionCard: View {
             Heading(text: CardText.fill(card.mission, name: person.name, pronoun: person.pronoun),
                     size: 28, world: person.world, centered: true)
         }
-        .foregroundStyle(person.world.ink)
+        .foregroundStyle(person.world.strong)
         .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 26)
         .background(.white, in: .rect(cornerRadius: 30))
     }

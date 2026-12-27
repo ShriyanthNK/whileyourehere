@@ -20,6 +20,11 @@ struct FindDisplay: Identifiable {
 }
 
 extension AppModel {
+    /// Which of this person's finds it was, from 1.
+    func turn(of find: Find) -> Int {
+        (state.finds.filter { $0.personID == find.personID }.firstIndex { $0.id == find.id } ?? 0) + 1
+    }
+
     /// A person's finds, newest first. Each keeps its colour.
     func displays(for person: UUID) -> [FindDisplay] {
         let mine = state.finds.filter { $0.personID == person }

@@ -347,10 +347,10 @@ struct SaveFindScreen: View {
     var body: some View {
         if let find = model.state.find(findID), let person = model.state.person(find.personID) {
             let world = person.world
-            Page(background: world == .fridge ? .yellow : world.background, ink: world.ink, pegboard: world == .garage) {
+            Page(background: world == .fridge ? .yellow : world.background, ink: world.ink, scenery: world.theme.scenery) {
                 HStack {
                     // The card already counts, so going back goes home and leaves the note up.
-                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.leaveFind() }
+                    CircleButton(kind: .back, label: "Back", color: world.strong) { model.leaveFind() }
                     Spacer()
                 }
                 Heading(text: "Nice. What’d you find out?", size: 42, world: world).padding(.top, 22)
@@ -358,7 +358,7 @@ struct SaveFindScreen: View {
                 FindFields(findID: findID, person: person).padding(.top, 22)
                 Spacer(minLength: 12)
             } footer: {
-                BigButton(title: world == .fridge ? "Put it on the fridge" : "Put it on the wall", fill: world.ink) {
+                BigButton(title: world.theme.saveButton, fill: world.theme.primary, text: world.theme.onPrimary) {
                     model.go(.itsUp(find: findID))
                 }
                 LinkButton(title: "Skip, put up a blank note", color: world.ink) {
@@ -377,16 +377,16 @@ struct EditFindScreen: View {
     var body: some View {
         if let find = model.state.find(findID), let person = model.state.person(find.personID) {
             let world = person.world
-            Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+            Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
                 HStack {
-                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.finishEditing(findID) }
+                    CircleButton(kind: .back, label: "Back", color: world.strong) { model.finishEditing(findID) }
                     Spacer()
                 }
                 Heading(text: "What’d you find out?", size: 34, world: world).padding(.top, 18)
                 FindFields(findID: findID, showDetails: true, person: person).padding(.top, 18)
                 Spacer(minLength: 12)
             } footer: {
-                BigButton(title: "Save", fill: world.ink) { model.finishEditing(findID) }
+                BigButton(title: "Save", fill: world.theme.primary, text: world.theme.onPrimary) { model.finishEditing(findID) }
             }
         }
     }

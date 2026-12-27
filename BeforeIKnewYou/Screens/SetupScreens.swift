@@ -350,6 +350,7 @@ struct NameField: View {
             Text(label).font(.body(16, heavy: true))
             TextField(prompt, text: $text)
                 .font(.body(19, heavy: true))
+                .foregroundStyle(Color.ink)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
@@ -374,41 +375,12 @@ struct ChoiceChip: View {
             Text(title).font(.body(19, heavy: true)).multilineTextAlignment(.center)
                 .foregroundStyle(selected ? .white : Color.ink)
                 .frame(maxWidth: .infinity, minHeight: 60)
-                .background(selected ? world.ink : .white, in: .rect(cornerRadius: 20))
+                .background(selected ? world.strong : .white, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(title)
-    }
-}
-
-struct PlacePicker: View {
-    @Binding var world: World
-    var compact = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ForEach([World.fridge, .garage], id: \.self) { place in
-                Button { world = place } label: {
-                    VStack(spacing: compact ? 6 : 12) {
-                        Art(name: place.placeName, width: compact ? 70 : 120, height: compact ? 52 : 96)
-                        Text("The \(place.placeName)").font(.body(18, heavy: true))
-                    }
-                    .foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, minHeight: compact ? 104 : 172)
-                    .background(place == .fridge ? Color.white : .mustard, in: .rect(cornerRadius: 26))
-                    .overlay {
-                        if world == place {
-                            RoundedRectangle(cornerRadius: 26).strokeBorder(Color.ink, lineWidth: 6)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(world == place ? .isSelected : [])
-                .accessibilityIdentifier("The \(place.placeName)")
-            }
-        }
     }
 }
 
@@ -465,7 +437,6 @@ struct WhoScreen: View {
                 case .other:
                     NameField(label: "Their name", prompt: "What you call them", text: binding(\.otherName))
                     PronounPicker(pronoun: binding(\.otherPronoun))
-                    PlacePicker(world: binding(\.otherWorld), compact: true)
                 case nil:
                     EmptyView()
                 }

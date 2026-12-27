@@ -7,7 +7,7 @@ struct AnswersScreen: View {
     var body: some View {
         let state = model.state
         let world = model.currentPerson?.world ?? .fridge
-        Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+        Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
             HStack {
                 CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
                 Spacer()
@@ -22,7 +22,7 @@ struct AnswersScreen: View {
                 set { $0.obstacle = value }
             }
         } footer: {
-            BigButton(title: "Save", fill: world.ink, height: 62) { model.closeOverlay() }
+            BigButton(title: "Save", fill: world.theme.primary, text: world.theme.onPrimary, height: 62) { model.closeOverlay() }
         }
         .environment(\.world, world)
     }

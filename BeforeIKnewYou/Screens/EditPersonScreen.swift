@@ -10,6 +10,7 @@ struct EditPersonScreen: View {
     @State private var pronoun = Pronoun.they
     @State private var confirmingRemove = false
     @State private var loaded = false
+    @State private var picking = false
 
     private var person: Person? { model.state.person(personID) }
 
@@ -20,12 +21,20 @@ struct EditPersonScreen: View {
     }
 
     var body: some View {
+        if picking {
+            PlacePickerScreen(name: name.trimmed, current: world, back: { model.turnWithin(forward: false); picking = false }, pick: placePicked)
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
         let object = pronoun.object
         // The screen wears the current person's place, not the one being picked below.
         let theme = model.currentPerson?.world ?? .fridge
-        Page(background: theme.background, ink: theme.ink, pegboard: theme == .garage) {
+        return Page(background: theme.background, ink: theme.ink, scenery: theme.theme.scenery) {
             HStack {
-                CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
+                CircleButton(kind: .back, label: "Back", color: theme.strong) { model.closeOverlay() }
                 Spacer()
                 Heading(text: person.map { "Edit \($0.name)" } ?? "Add someone", size: 28, world: theme, centered: true)
                 Spacer()
@@ -58,12 +67,32 @@ struct EditPersonScreen: View {
             if kind == .other {
                 PronounPicker(pronoun: $pronoun).padding(.top, 16)
             }
-            Heading(text: "Pick a place for \(pronoun.possessive) finds", size: 22, world: theme).padding(.top, 26)
-            PlacePicker(world: $world).padding(.top, 12)
-            BodyText(text: "Any place works for anyone.").padding(.top, 14)
+            if person != nil {
+                Button { model.turnWithin(forward: true); picking = true } label: {
+                    HStack(spacing: 12) {
+                        Art(name: world.theme.art, width: 56, height: 40)
+                            .padding(6).background(world.theme.pickerFill, in: .rect(cornerRadius: 14))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Their place").font(.body())
+                            Text("The \(world.placeName)").font(.body(19, heavy: true))
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.headline.weight(.black))
+                    }
+                    .foregroundStyle(Color.ink)
+                    .padding(12)
+                    .background(.white, in: .rect(cornerRadius: 20))
+                    .contentShape(.rect(cornerRadius: 20))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("place row")
+                .padding(.top, 24)
+            }
             Spacer(minLength: 16)
         } footer: {
-            BigButton(title: "Save", fill: theme.ink, height: 62) { save() }
+            BigButton(title: person == nil ? "Next" : "Save", fill: theme.theme.primary, text: theme.theme.onPrimary,
+                      height: 62) { person == nil ? next() : save() }
                 .disabled(name.trimmed.isEmpty)
                 .opacity(name.trimmed.isEmpty ? 0.4 : 1)
         }
@@ -94,17 +123,34 @@ struct EditPersonScreen: View {
     private func choose(_ value: PersonKind) {
         kind = value
         name = value == .mom ? "Mom" : value == .dad ? "Dad" : ""
-        world = value == .dad ? .garage : .fridge
         pronoun = value == .mom ? .she : value == .dad ? .he : .they
+    }
+
+    /// Adding: their place comes next, with one already chosen.
+    private func next() {
+        world = model.game.startingPlace(kind: kind, name: name.trimmed)
+        model.turnWithin(forward: true)
+        picking = true
+    }
+
+    private func placePicked(_ place: World) {
+        world = place
+        if personID != nil { model.turnWithin(forward: false) }
+        picking = false
+        // Changing it for someone takes effect right away.
+        if let personID {
+            model.change { $0.setPlace(personID, place) }
+        } else {
+            let id = model.change { $0.addPerson(kind: kind, name: name.trimmed, world: place, pronoun: pronoun) }
+            model.show(id)
+            model.tab = .home
+            model.closeOverlay()
+        }
     }
 
     private func save() {
         if let personID {
             model.change { $0.updatePerson(personID, name: name, world: world, pronoun: pronoun) }
-        } else {
-            let id = model.change { $0.addPerson(kind: kind, name: name.trimmed, world: world, pronoun: pronoun) }
-            model.show(id)
-            model.tab = .home
         }
         model.closeOverlay()
     }

@@ -13,6 +13,7 @@ struct RootView: View {
                     switch kind {
                     case .switcher: SwitchSheet()
                     case .help: HelpSheet()
+                    case .privacy: PrivacySheet()
                     case .talkDay: TalkDaySheet()
                     case .reminders: ReminderSheet()
                     case .secondAsk: ReminderSheet(again: true)
@@ -49,6 +50,13 @@ struct RootView: View {
             case .editFind(let id): EditFindScreen(findID: id).id(id)
             case .person(let id): EditPersonScreen(personID: id)
             case .answers: AnswersScreen()
+            case .place(let id):
+                if let person = model.state.person(id) {
+                    PlacePickerScreen(name: person.name, current: person.world, back: { model.closeOverlay() }) { world in
+                        model.change { $0.setPlace(id, world) }
+                        model.closeOverlay()
+                    }
+                }
             }
         } else {
             switch model.state.route {
@@ -113,7 +121,7 @@ struct TabBar: View {
         .padding(.bottom, hasBottomInset ? -16 : 8)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26)
-                .fill(world.tabBar).ignoresSafeArea(edges: .bottom)
+                .fill(world.theme.tabBar).ignoresSafeArea(edges: .bottom)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -129,12 +137,12 @@ struct TabBar: View {
             }
         } label: {
             Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(selected ? (world == .fridge ? Color.ink : .brown) : world.tabText)
+                .foregroundStyle(selected ? world.theme.tabSelectedText : world.theme.tabText)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 // All four corners round: the bar's 26, less the 10 or so the tab sits inside it.
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 18).fill(world.tabSelected)
+                        RoundedRectangle(cornerRadius: 18).fill(world.theme.tabSelected)
                             .matchedGeometryEffect(id: "tab", in: pill)
                     }
                 }

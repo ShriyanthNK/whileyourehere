@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick a place</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#173b3d}a:hover{color:#000}
+
+.num{font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.01em}
+h1,h2,h3,p,div,span,button{text-wrap:balance}
+.btn{box-shadow:0 5px 0 rgba(20,20,40,.2);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,20,40,.2)}
+button:active{filter:brightness(.94)}
+.sheet{animation:sheet .28s cubic-bezier(.2,.8,.3,1) both}
+.stick{animation:stick .45s cubic-bezier(.3,1.5,.5,1) .1s backwards}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) .55s backwards}
+.conf{animation:conf .9s cubic-bezier(.2,.7,.4,1) .3s backwards}
+.rise{animation:rise .24s ease-out backwards}
+.rise:nth-child(2){animation-delay:.04s}.rise:nth-child(3){animation-delay:.08s}.rise:nth-child(4){animation-delay:.12s}.rise:nth-child(5){animation-delay:.16s}
+.deal{animation:deal .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.hint{animation:hint .5s ease-out .6s 1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .22s ease-in-out 1.1s 1}
+.land>*{animation:stickin .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.land>*:nth-child(2){animation-delay:.12s}.land>*:nth-child(3){animation-delay:.24s}.land>*:nth-child(4){animation-delay:.36s}
+@keyframes sheet{from{translate:0 60px}}
+@keyframes stick{from{translate:0 -70px;scale:1.18;rotate:7deg}}
+@keyframes stickin{from{translate:0 -22px;scale:1.1}}
+@keyframes pop{from{scale:.7}60%{scale:1.1}}
+@keyframes conf{from{translate:0 -120px;opacity:0}}
+@keyframes rise{from{translate:0 14px}}
+@keyframes deal{from{translate:0 -26px;rotate:-5deg}}
+@keyframes hint{40%{translate:var(--hx,-9px) 0}}
+@keyframes blink{50%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #fff1c9; color: #1b2440; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column"><h1 style="margin: 0; font: 800 32px/1.05 'Baloo 2', sans-serif; text-align: center">Pick a place for Grandma</h1><p style="margin: 6px 0 14px; text-align: center">Everything you find out goes up here.</p><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px"><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #8fd6cb; color: #1b2440; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><rect x="26" y="3" width="48" height="66" rx="8" fill="#eafaf7"></rect><path d="M26 27h48" stroke="#5fae9f" stroke-width="3"></path><rect x="65" y="33" width="4" height="18" rx="2" fill="#173b3d"></rect><rect x="33" y="33" width="15" height="14" fill="#ff9dbb" transform="rotate(-5 40 40)"></rect><rect x="39" y="49" width="15" height="13" fill="#ffc93f" transform="rotate(5 46 55)"></rect></svg>The fridge</button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #ffc845; color: #1b2440; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><path d="M50 3L10 24v46h80V24z" fill="#d8321f"></path><rect x="22" y="30" width="56" height="40" fill="#fff"></rect><path d="M22 40h56M22 50h56M22 60h56" stroke="#d9cdb4" stroke-width="3"></path></svg>The garage</button><button aria-pressed="true" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 6px solid #1b2440; border-radius: 24px; background: #bfe9ff; color: #1b2440; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><rect y="56" x="12" width="76" height="16" rx="6" fill="#8a4f2a"></rect><path d="M50 58V32" stroke="#2f8f3e" stroke-width="5"></path><g fill="#ff9d3c"><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(0 50 22)"></ellipse><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(60 50 22)"></ellipse><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(120 50 22)"></ellipse><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(180 50 22)"></ellipse><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(240 50 22)"></ellipse><ellipse cx="50" cy="8" rx="6" ry="9" transform="rotate(300 50 22)"></ellipse></g><circle cx="50" cy="22" r="8" fill="#7a4312"></circle><path d="M26 58V42M74 58V42" stroke="#2f8f3e" stroke-width="4"></path><circle cx="26" cy="38" r="8" fill="#ff5b8d"></circle><circle cx="74" cy="38" r="8" fill="#fff"></circle></svg>The garden<span aria-hidden="true" style="position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 14px; background: #1b2440; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"></path></svg></span></button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #ff8a5c; color: #1b2440; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><path d="M4 12q46 14 92 0" stroke="#fff" stroke-width="4" fill="none"></path><path d="M20 20L8 30l5 12 6-3v28h24V39l6 3 5-12-12-10q-11 8-22 0z" fill="#fff4d6"></path><path d="M66 20L54 30l5 12 5-3v28h22V39l6 3 4-12-10-10q-10 8-20 0z" fill="#d8e8ff"></path></svg>The backyard</button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #6a4be0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><circle cx="62" cy="37" r="31" fill="#17122e"></circle><circle cx="62" cy="37" r="21" fill="none" stroke="#3b3360" stroke-width="2"></circle><rect x="12" y="6" width="56" height="62" rx="4" fill="#ffd3e2"></rect><path d="M40 54C27 45 24 38 24 33c0-6 4-9 9-9 3 0 6 2 7 5 1-3 4-5 7-5 5 0 9 3 9 9 0 5-3 12-16 21z" fill="#ff5b8d"></path></svg>The records</button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #ffa5be; color: #1b2440; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><rect x="12" y="10" width="34" height="52" fill="#ffe27a" transform="rotate(-5 29 36)"></rect><rect x="53" y="8" width="34" height="52" fill="#d9ccff" transform="rotate(4 70 34)"></rect><path d="M30 20l-9 18h8l-2 14 12-18h-8z" fill="#ff7d45"></path><path d="M70 48c-9-6-12-11-12-15 0-4 3-6 6-6 3 0 5 1 6 4 1-3 3-4 6-4 3 0 6 2 6 6 0 4-3 9-12 15z" fill="#d81e5b"></path></svg>The old room</button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #24346e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><path d="M50 8L10 68h80z" fill="#ff7d45"></path><path d="M50 26L34 68h32z" fill="#1a2550"></path><circle cx="84" cy="14" r="8" fill="#fff3c4"></circle><circle cx="18" cy="14" r="2.5" fill="#fff"></circle><circle cx="30" cy="26" r="2" fill="#fff"></circle></svg>The campsite</button><button aria-pressed="false" class="rise" style="position: relative; height: 134px; box-sizing: border-box; border: 0; border-radius: 24px; background: #d8321f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 18px/1.1 'Baloo 2', sans-serif"><svg aria-hidden="true" width="108" height="78" viewBox="0 0 100 72" style="flex: none"><rect x="8" y="6" width="84" height="9" rx="4" fill="#cfdadf"></rect><path d="M16 12h30v52l-5-5-5 5-5-5-5 5-5-5-5 5z" fill="#fff"></path><path d="M54 12h30v44l-5-5-5 5-5-5-5 5-5-5-5 5z" fill="#fff6c9"></path><path d="M22 26h18M22 35h18M60 26h18M60 35h18" stroke="#d9a79a" stroke-width="4"></path></svg>The diner</button></div><div style="flex: 1"></div><a class="btn" href="PlaceGarden.dc.html" style="display: grid; place-items: center; text-decoration: none; height: 60px; border-radius: 30px; background: #1b2440; color: #fff; font: 800 19px 'Nunito', sans-serif">Grandma’s garden it is</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -27,19 +27,32 @@ extension Color {
     static let dotColors: [Color] = [.yellow, .pink, .blue, .purple]
 }
 
-/// The person's world decides the look.
+/// The person's place decides the look.
 extension World {
-    var background: Color { self == .fridge ? .teal : .mustard }
-    var ink: Color { self == .fridge ? .ink : .brown }
-    var button: Color { self == .fridge ? .yellow : .red }
-    var onButton: Color { self == .fridge ? .ink : .white }
-    var tabBar: Color { self == .fridge ? .white : .brown }
-    var tabSelected: Color { self == .fridge ? .yellow : .mustard }
-    var tabText: Color { self == .fridge ? .ink : .white }
-    var cardBack: Color { self == .fridge ? .yellow : .red }
-    var cardArt: String { self == .fridge ? "cardback-mom" : "cardback-dad" }
-    var placeName: String { self == .fridge ? "fridge" : "garage" }
-    var headingFont: String { self == .fridge ? "Baloo2-ExtraBold" : "LilitaOne" }
+    var background: Color { theme.background }
+    var ink: Color { theme.ink }
+    var strong: Color { theme.strong }
+    var button: Color { theme.button }
+    var onButton: Color { theme.onButton }
+    var cardBack: Color { theme.cardBack }
+    var headingFont: String { theme.headingFont }
+    /// Behind the season's end and the shared picture. The fridge and garage keep the purple.
+    var partyFill: Color { self == .fridge || self == .garage ? .purple : theme.strong }
+    /// "Keep going" and "{Name}'s turn" sit on purple, where purple or navy would sink.
+    var turnFill: Color {
+        switch self {
+        case .records: .yellow
+        case .campsite: theme.panel
+        default: background
+        }
+    }
+    var onTurnFill: Color {
+        switch self {
+        case .records: Color(hex: 0x3D2B00)
+        case .campsite: theme.panelText
+        default: ink
+        }
+    }
 }
 
 extension Deck {
@@ -47,7 +60,7 @@ extension Deck {
         switch self {
         case .loveStory: .pink
         case .beforeYouExisted: .blue
-        case .dumbDecisions: world == .fridge ? .yellow : .white
+        case .dumbDecisions: world.theme.deckYellow
         }
     }
     var textColor: Color {

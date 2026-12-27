@@ -62,27 +62,24 @@ struct ItsUpScreen: View {
             : "\(done) of \(total). \(CardText.counted(left).capitalized) more finish Season \(find.season)."
         let count = model.state.streak.count
         let pill = model.state.finds.count == 1 ? "First one’s up" : "\(count) in a row"
-        let title = find.isBlank ? "It counts." : world == .fridge ? "It’s on the fridge!" : "It’s on the wall!"
+        let title = find.isBlank ? "It counts." : world.theme.landed
 
-        return Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
+        return Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
             Heading(text: title, size: 43, world: world, centered: true).padding(.top, 18)
-            StuckFind(person: person, item: item)
-                .frame(width: 270)
-                .rotationEffect(.degrees(stuck ? -3 : 4))
-                .scaleEffect(stuck ? 1 : 1.18)
-                .offset(y: stuck ? 0 : -70)
+            StuckFind(person: person, item: item, number: model.turn(of: find), settled: popped)
+                .modifier(Landing(style: world.theme.find, landed: stuck, settled: popped))
                 .padding(.top, 34)
             HStack(spacing: 12) {
                 // Grins as the find lands; a skipped card gets a nod, because it still counts.
                 SmileyFace(world: world, reaction: find.isBlank ? .nod : .grin, size: 48,
                            delay: find.isBlank ? 0.3 : 0.45)
-                Pill(text: pill, fill: world.ink, ink: .white)
+                Pill(text: pill, fill: world.strong, ink: .white)
                     .scaleEffect(popped ? 1 : 0.7)
                     .opacity(popped ? 1 : 0)
             }
             .padding(.top, 24)
             SeasonDots(season: find.season, done: done, total: total, size: total > 6 ? 20 : 26,
-                       ink: world.ink, emptyFill: world == .garage ? .white : .white.opacity(0.6),
+                       ink: world.theme.dotRing, emptyFill: world.theme.dotEmpty,
                        showNewest: popped)
                 .padding(.top, 20)
             BodyText(text: progress, size: 17, heavy: true, centered: true).padding(.top, 9)
@@ -101,11 +98,11 @@ struct ItsUpScreen: View {
             }
             // Sending is the next step until it's done; then leaving is.
             if find.isBlank || sent {
-                BigButton(title: "Done", fill: world.button, text: world.onButton, height: 60) {
+                BigButton(title: "Done", fill: world.button, text: world.onButton, height: 60, ring: world.theme.buttonRing) {
                     model.doneWithFind(findID)
                 }
             } else {
-                BigButton(title: "Send it", fill: world.button, text: world.onButton, height: 60) {
+                BigButton(title: "Send it", fill: world.button, text: world.onButton, height: 60, ring: world.theme.buttonRing) {
                     message = CardText.thanks
                 }
                 LinkButton(title: "Done", color: world.ink) { model.doneWithFind(findID) }.padding(.top, 4)
@@ -119,27 +116,35 @@ struct ItsUpScreen: View {
 struct StuckFind: View {
     let person: Person
     let item: FindDisplay
+    var number = 1
+    var settled = true
 
     var body: some View {
-        if person.world == .garage {
-            WallTool(item: item, artHeight: 180, showCaption: true)
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Art(name: item.icon, width: 120, height: 94)
-                Spacer(minLength: 0)
-                Heading(text: item.title, size: 26, isHeader: false)
-                Text("\(person.name), \(item.find.day.short)").font(.body())
-            }
-            .foregroundStyle(Color.ink)
-            .padding(22)
-            .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
-            .frame(maxHeight: 286)
-            .background(item.find.isBlank ? .white : item.color)
-            .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(14) } }
-            .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.2)).offset(y: 8) }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .accessibilityElement(children: .combine)
+        switch person.world.theme.find {
+        case .note: note.frame(width: 270)
+        case .tool: WallTool(item: item, artHeight: 180, showCaption: true).frame(width: 270)
+        default:
+            PlaceFind(item: item, world: person.world, number: number, showCaption: true, scale: 1, settled: settled)
+                .frame(width: person.world.theme.find == .album ? 236 : 190)
         }
+    }
+
+    private var note: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Art(name: item.icon, width: 120, height: 94)
+            Spacer(minLength: 0)
+            Heading(text: item.title, size: 26, isHeader: false)
+            Text("\(person.name), \(item.find.day.short)").font(.body())
+        }
+        .foregroundStyle(Color.ink)
+        .padding(22)
+        .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
+        .frame(maxHeight: 286)
+        .background(item.find.isBlank ? .white : item.color)
+        .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(14) } }
+        .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.2)).offset(y: 8) }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .combine)
     }
 }
 

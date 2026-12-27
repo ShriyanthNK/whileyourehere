@@ -65,7 +65,7 @@ enum Who: String, Codable, CaseIterable {
 }
 
 enum PersonKind: String, Codable { case mom, dad, other }
-enum World: String, Codable { case fridge, garage }
+enum World: String, Codable, CaseIterable { case fridge, garage, garden, backyard, records, oldRoom, campsite, diner }
 
 enum Pronoun: String, Codable, CaseIterable {
     case she, he, they

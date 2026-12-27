@@ -41,7 +41,7 @@ struct RemindScreen: View {
                 RoundedRectangle(cornerRadius: 16).fill(Color.blue).frame(width: 116, height: 158)
                     .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
                     .swingIn(DropTimeline.card(1, dropTime))
-                CardBack(world: .fridge).rotationEffect(.degrees(12)).offset(x: 63)
+                CardBack(world: model.currentPerson?.world ?? .fridge).rotationEffect(.degrees(12)).offset(x: 63)
                     .swingIn(DropTimeline.card(2, dropTime))
             }
             .scaleEffect(short ? 0.4 : 0.72)
@@ -158,7 +158,7 @@ struct DayGrid: View {
                     Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(day == selected ? .white : Color.ink)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(day == selected ? world.ink : fill, in: .rect(cornerRadius: 19))
+                        .background(day == selected ? world.strong : fill, in: .rect(cornerRadius: 19))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(day.map { LocalDay.weekdayNames[$0 - 1] } ?? "It varies")

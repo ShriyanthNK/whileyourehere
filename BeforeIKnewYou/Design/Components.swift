@@ -16,7 +16,7 @@ struct Heading: View {
 
     var body: some View {
         // One view per word, so lines can sit tight and break evenly.
-        BalancedLines(space: size * 0.24, pitch: world == .fridge ? 0.68 : 0.94, centered: centered) {
+        BalancedLines(space: size * 0.24, pitch: world.headingFont == "LilitaOne" ? 0.94 : 0.68, centered: centered) {
             ForEach(Array(text.split(separator: " ").enumerated()), id: \.offset) { _, word in
                 Text(word).font(.head(size, world)).lineLimit(1).minimumScaleFactor(0.5)
             }
@@ -121,7 +121,7 @@ struct BodyText: View {
 struct Page<Content: View, Footer: View>: View {
     var background: Color
     var ink: Color = .ink
-    var pegboard = false
+    var scenery = Scenery.plain
     @ViewBuilder var content: Content
     @ViewBuilder var footer: Footer
 
@@ -150,30 +150,7 @@ struct Page<Content: View, Footer: View>: View {
         }
         .foregroundStyle(ink)
         .font(.body())
-        .background { PageBackground(color: background, pegboard: pegboard) }
-    }
-}
-
-struct PageBackground: View {
-    let color: Color
-    var pegboard = false
-
-    var body: some View {
-        ZStack {
-            color
-            if pegboard {
-                Canvas { context, size in
-                    for x in stride(from: 13.0, to: size.width, by: 26) {
-                        for y in stride(from: 13.0, to: size.height, by: 26) {
-                            context.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)),
-                                         with: .color(.pegDot))
-                        }
-                    }
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        .background { PageBackground(color: background, scenery: scenery) }
     }
 }
 
@@ -226,10 +203,41 @@ struct CardBack: View {
     var body: some View {
         RoundedRectangle(cornerRadius: radius)
             .fill(world.cardBack)
-            .overlay { Image(world.cardArt).resizable().scaledToFit().padding(border) }
+            .overlay {
+                if let art = world.theme.cardArt {
+                    Image(art).resizable().scaledToFit().padding(border)
+                } else {
+                    FaceBack(dot: world.theme.cardDot).padding(border).clipped()
+                }
+            }
             .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(.white, lineWidth: border) }
             .frame(width: width, height: height)
             .accessibilityHidden(true)
+    }
+}
+
+/// Two dots and the face, as drawn on a 102 by 144 card.
+struct FaceBack: View {
+    let dot: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let k = min(size.width / 102, size.height / 144)
+            context.translateBy(x: (size.width - 102 * k) / 2, y: (size.height - 144 * k) / 2)
+            context.scaleBy(x: k, y: k)
+            func circle(_ x: Double, _ y: Double, _ r: Double, _ color: Color) {
+                context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(color))
+            }
+            circle(16, 20, 12, dot)
+            circle(86, 124, 16, dot)
+            circle(51, 72, 34, .white)
+            circle(40, 67, 4.5, .ink)
+            circle(62, 67, 4.5, .ink)
+            var mouth = Path()
+            mouth.move(to: CGPoint(x: 38, y: 79))
+            mouth.addQuadCurve(to: CGPoint(x: 64, y: 79), control: CGPoint(x: 51, y: 93))
+            context.stroke(mouth, with: .color(.ink), style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
+        }
     }
 }
 
@@ -334,10 +342,10 @@ struct PersonPill: View {
                 Text(name).font(.head(27, world)).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.tail)
                 Image(systemName: "chevron.down").font(.callout.weight(.black))
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(world.theme.onNamePill)
             .padding(.horizontal, 18)
             .frame(minHeight: 50)
-            .background(world.ink, in: .capsule)
+            .background(world.theme.namePill, in: .capsule)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)

@@ -16,7 +16,7 @@ struct PickCardScreen: View {
     @State private var flight: Task<Void, Never>?
 
     private var world: World { person.world }
-    private var dark: Color { world.ink }
+    private var dark: Color { world.strong }
 
     var body: some View {
         ZStack {
@@ -160,7 +160,7 @@ struct FlipStage: View {
                     .scaleEffect(reduceMotion || lifted ? 1 : 104 / width)
                     .offset(reduceMotion || lifted ? .zero : from)
 
-                    BigButton(title: "I’m in", fill: person.world.button, text: person.world.onButton, height: 60, action: go)
+                    BigButton(title: "I’m in", fill: person.world.theme.flip, text: person.world.theme.onFlip, height: 60, action: go)
                         .frame(width: width)
                         .opacity(ready ? 1 : 0)
                         .offset(y: ready || reduceMotion ? 0 : 14)

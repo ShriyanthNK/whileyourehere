@@ -52,7 +52,9 @@ struct Game {
             addPerson(kind: .mom, name: mom, world: .fridge, pronoun: .she)
             addPerson(kind: .dad, name: dad, world: .garage, pronoun: .he)
         case .other:
-            addPerson(kind: .other, name: draft.otherName.trimmed, world: draft.otherWorld, pronoun: draft.otherPronoun)
+            let name = draft.otherName.trimmed
+            addPerson(kind: .other, name: name, world: World.starting(kind: .other, name: name, used: []),
+                      pronoun: draft.otherPronoun)
         }
         state.lastViewed = state.people.first?.id
         state.setup.step = .done
@@ -83,6 +85,18 @@ struct Game {
         if !name.trimmed.isEmpty { state.people[i].name = name.trimmed }
         state.people[i].world = world
         if state.people[i].kind == .other { state.people[i].pronoun = pronoun }
+    }
+
+    /// Everything they have moves with them, because finds belong to the person.
+    mutating func setPlace(_ id: UUID, _ world: World) {
+        guard let i = index(id) else { return }
+        state.people[i].world = world
+    }
+
+    /// The place to have selected when adding someone. Someone coming back gets the one they had.
+    func startingPlace(kind: PersonKind, name: String) -> World {
+        if kind != .other, let before = state.people.first(where: { $0.kind == kind && $0.removed }) { return before.world }
+        return World.starting(kind: kind, name: name, used: state.activePeople.map(\.world))
     }
 
     mutating func removePerson(_ id: UUID) {

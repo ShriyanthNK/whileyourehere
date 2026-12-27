@@ -30,13 +30,13 @@ struct SettingsScreen: View {
                         Button { model.overlay = .person(nil) } label: {
                             Text("Add someone").font(.body(17, heavy: true))
                                 .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(world.onButton).background(world.button)
+                                .foregroundStyle(world.theme.onAccent).background(world.theme.accent)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Add someone")
                     }
                     section(world: world, "How often you get a card") {
-                        PaceRow(selected: state.schedule.pace, onColor: world.button, onText: world.onButton,
+                        PaceRow(selected: state.schedule.pace, onColor: world.theme.accent, onText: world.theme.onAccent,
                                 inside: (outer: 20, gap: 6)) { pace in
                             model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
                         }
@@ -76,6 +76,8 @@ struct SettingsScreen: View {
                             .buttonStyle(.plain).accessibilityIdentifier("Your setup answers")
                         Button(action: save) { row("Save a copy of everything", "Export") }
                             .buttonStyle(.plain).accessibilityIdentifier("Save a copy of everything")
+                        Button { model.sheet = .privacy } label: { row("Privacy", "Read") }
+                            .buttonStyle(.plain).accessibilityIdentifier("Privacy")
                         if let url = AppInfo.feedbackURL {
                             Button { openURL(url) } label: { row("Tell us what you think", "Email") }
                                 .buttonStyle(.plain)
@@ -96,7 +98,7 @@ struct SettingsScreen: View {
         }
         .foregroundStyle(world.ink)
         .font(.body())
-        .background { PageBackground(color: world.background, pegboard: world == .garage) }
+        .background { PageBackground(color: world.background, scenery: world.theme.scenery) }
         .task(id: scenePhase) { blocked = await Reminders.isBlocked() }
         .sheet(item: $export) { file in ShareSheet(items: [file.url]) }
     }
@@ -163,7 +165,7 @@ struct PersonRow: View {
                     .font(.head(20))
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 42, height: 42)
-                    .background(person.world == .fridge ? Color.softPink : .mustard, in: .circle)
+                    .background(person.world.theme.avatar, in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(person.name).font(.body(17, heavy: true)).lineLimit(2)

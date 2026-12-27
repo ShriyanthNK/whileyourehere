@@ -25,7 +25,7 @@ struct CollectionScreen: View {
                 HStack {
                     PersonPill(name: person.name, world: world) { model.sheet = .switcher }
                     Spacer()
-                    Pill(text: all.count == 1 ? "1 find" : "\(all.count) finds", ink: world.ink)
+                    Pill(text: all.count == 1 ? "1 find" : "\(all.count) finds", ink: world.strong)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
                 .padding(.horizontal, 20).padding(.top, 12)
@@ -50,14 +50,14 @@ struct CollectionScreen: View {
             }
             .foregroundStyle(world.ink)
             .font(.body())
-            .background { PageBackground(color: world.background, pegboard: world == .garage) }
+            .background { PageBackground(color: world.background, scenery: world.theme.scenery) }
     }
 
     private func grid(_ items: [FindDisplay], world: World) -> some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top),
                             count: typeSize.isAccessibilitySize ? 1 : 2)
         let tilts = [-2.0, 2, 1, -1.5, -1, 2]
-        return LazyVGrid(columns: columns, spacing: world == .fridge ? 18 : 10) {
+        return LazyVGrid(columns: columns, spacing: world == .garage ? 10 : 18) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                 Button {
                     model.overlay = item.find.isBlank ? .editFind(item.id) : .find(item.id)
@@ -65,7 +65,8 @@ struct CollectionScreen: View {
                     if world == .fridge {
                         PaperNote(item: item, height: 170, tilt: tilts[i % 6], showCaption: true)
                     } else {
-                        WallTool(item: item, artHeight: 104, showCaption: true)
+                        // Numbered by the order they went up, newest first on screen.
+                        PlaceFind(item: item, world: world, number: model.turn(of: item.find), showCaption: true)
                     }
                 }
                 .buttonStyle(.plain)
@@ -96,10 +97,10 @@ struct FilterRow: View {
     private func chip(_ title: String, _ deck: Deck?) -> some View {
         Button { filter = deck } label: {
             Text(title).font(.body(16, heavy: true))
-                .foregroundStyle(filter == deck ? .white : world.ink)
+                .foregroundStyle(filter == deck ? .white : world.strong)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(filter == deck ? world.ink : .white, in: .capsule)
+                .background(filter == deck ? world.strong : .white, in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(filter == deck ? .isSelected : [])
@@ -119,7 +120,7 @@ struct EmptyCollection: View {
             BodyText(text: filtered ? "Finds from other decks are still here."
                      : "What you find out goes here.", centered: true)
             if filtered {
-                BigButton(title: "Show all", fill: world.ink, height: 56) { showAll() }.padding(.top, 8)
+                BigButton(title: "Show all", fill: world.theme.primary, text: world.theme.onPrimary, height: 56) { showAll() }.padding(.top, 8)
             }
         }
         .padding(.vertical, 40)

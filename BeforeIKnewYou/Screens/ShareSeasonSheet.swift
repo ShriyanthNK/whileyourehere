@@ -6,12 +6,17 @@ struct SeasonPicture: View {
     let items: [FindDisplay]
     /// The words to print, by note. A note not listed shows its picture only.
     let words: [UUID: String]
+    var world = World.fridge
 
     var body: some View {
         VStack(spacing: 0) {
             Text(headline).font(.custom("Baloo2-ExtraBold", fixedSize: 34)).multilineTextAlignment(.center)
                 .foregroundStyle(.white)
                 .minimumScaleFactor(0.7)
+            // A new place shows itself. The fridge and garage picture is as it was.
+            if world.theme.cardArt == nil {
+                Art(name: world.theme.art, width: 84, height: 60).padding(.top, 10)
+            }
             Spacer(minLength: 16)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(132), spacing: 16), count: 2), spacing: 16) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
@@ -36,7 +41,7 @@ struct SeasonPicture: View {
         .padding(.vertical, 80)
         .padding(.horizontal, 30)
         .frame(width: 360, height: 640)
-        .background(Color.purple)
+        .background(world.partyFill)
     }
 
     @MainActor func render() -> UIImage? {
@@ -69,7 +74,7 @@ struct ShareSeasonSheet: View {
         SeasonPicture(headline: SeasonShare.headline(count: items.count, kind: person.kind), items: items,
                       words: Dictionary(uniqueKeysWithValues: items
                         .filter { shown.contains($0.id) && SeasonShare.canShowWords($0.find) }
-                        .map { ($0.id, words($0)) }))
+                        .map { ($0.id, words($0)) }), world: person.world)
     }
 
     var body: some View {

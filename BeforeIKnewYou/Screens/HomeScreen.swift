@@ -38,6 +38,8 @@ struct NobodyHome: View {
 struct HomePage: View {
     let person: Person
     @Environment(AppModel.self) private var model
+    /// Where the finds sit, so the land or counter behind them can line up.
+    @State private var findsFrame: CGRect?
 
     var body: some View {
         let world = person.world
@@ -62,6 +64,7 @@ struct HomePage: View {
                         let after = index + 1 < people.count ? people[index + 1] : nil
                         if let before { SideStrip(person: before, leading: true) }
                         HomeWorld(person: person, compact: compact(proxy))
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { findsFrame = $0 }
                             .padding(.leading, before == nil ? 12 : 14)
                             .padding(.trailing, 12)
                         if let after { SideStrip(person: after, leading: false) }
@@ -82,7 +85,7 @@ struct HomePage: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { HomePanel(person: person, asButton: true) }
         .foregroundStyle(world.ink)
         .font(.body())
-        .background { PageBackground(color: world.background, pegboard: world == .garage) }
+        .background { PageBackground(color: world.background, scenery: world.theme.scenery, ground: findsFrame) }
     }
 }
 
@@ -108,6 +111,16 @@ struct HomeHeader: View {
     var body: some View {
         HStack(spacing: 10) {
             PersonPill(name: person.name, world: person.world) { model.sheet = .switcher }
+            // Offered once something is up there to move.
+            if model.state.finds.contains(where: { $0.personID == person.id }) {
+                Button { model.overlay = .place(person.id) } label: {
+                    Art(name: "change-place", width: 26, height: 26)
+                        .frame(width: 44, height: 44).background(.white, in: .circle).contentShape(.circle)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel("Change place")
+                .accessibilityIdentifier("Change place")
+            }
             Spacer(minLength: 0)
             Pill(text: status).accessibilityIdentifier("status")
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -156,16 +169,27 @@ struct HomePanel: View {
             panel
         } else if let action {
             BigButton(title: action.title, fill: person.world.button, text: person.world.onButton,
-                      height: 60, action: action.run)
+                      height: 60, ring: person.world.theme.buttonRing, action: action.run)
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
-                .background(person.world.background)
+                .background { footerFill }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    /// The strip behind the pinned button carries on whatever is behind the page there.
+    @ViewBuilder private var footerFill: some View {
+        switch person.world.theme.scenery {
+        case .garden: Color(hex: 0x8FD86F)
+        case .backyard: Color(hex: 0x6CC46A)
+        case .campsite: Color(hex: 0x174A3F)
+        case .diner: Color(hex: 0xD8321F)
+        case .stripes: PageBackground(color: person.world.background, scenery: .stripes)
+        case .plain, .pegboard: person.world.background
         }
     }
 
     private var panel: some View {
         let world = person.world
-        let ink: Color = world == .fridge ? .white : .brown
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 22))
         return layout {
             // Smaller on shorter screens, so the decks stay in view above the big button.
@@ -174,10 +198,10 @@ struct HomePanel: View {
             VStack(alignment: .leading, spacing: 8) { words }
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(ink)
+        .foregroundStyle(world.theme.panelText)
         .padding(.leading, 24).padding(.trailing, 18).padding(.vertical, compact ? 10 : 18)
         .frame(maxWidth: .infinity, minHeight: compact ? 136 : 182)
-        .background(world == .fridge ? Color.ink : .white, in: .rect(cornerRadius: 26))
+        .background(world.theme.panel, in: .rect(cornerRadius: 26))
         // The card still works if tapped; the button below is the labelled way in.
         .contentShape(.rect(cornerRadius: 26))
         .onTapGesture { action?.run() }
@@ -206,7 +230,7 @@ struct HomePanel: View {
             if person.world == .garage {
                 SecretCard().rotationEffect(.degrees(-5))
             } else {
-                BlinkingCard().rotationEffect(.degrees(-5))
+                BlinkingCard(world: person.world).rotationEffect(.degrees(-5))
             }
         }
     }
@@ -244,7 +268,7 @@ struct HomePanel: View {
             title("Your first card")
             Text("It’s an easy one")
         case .mystery:
-            title(person.world == .garage ? "Get \(person.name) talking" : "\(person.name)’s mystery card")
+            title(person.world.theme.cardLine(person.name))
             if let due { Text(due) }
         }
     }
@@ -252,6 +276,7 @@ struct HomePanel: View {
 
 /// The face-down card blinks once when Home opens.
 struct BlinkingCard: View {
+    var world = World.fridge
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shut = false
     @Environment(\.openingDone) private var openingDone
@@ -259,7 +284,7 @@ struct BlinkingCard: View {
     @State private var sawOpening = false
 
     var body: some View {
-        CardBack(world: .fridge)
+        CardBack(world: world)
             .overlay {
                 // Lids over the two eyes of the drawing.
                 HStack(spacing: 15) {
@@ -408,7 +433,13 @@ struct HomeWorld: View {
         let items = model.displays(for: person.id)
         VStack(alignment: .leading, spacing: compact ? 10 : 14) {
             header
-            if person.world == .fridge { fridge(items) } else { garage(items) }
+            switch person.world.theme.find {
+            case .note: fridge(items)
+            case .tool: garage(items)
+            default:
+                PlaceFinds(world: person.world, items: items, compact: compact, open: open)
+                    .padding(.horizontal, 4)
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, person.world == .fridge ? 10 : 0)
@@ -431,13 +462,13 @@ struct HomeWorld: View {
     }
 
     private var header: some View {
-        let title = "On \(person.name)’s \(person.world == .fridge ? "fridge" : "wall")"
+        let title = person.world.theme.findsHeading(person.name)
         let dots = SeasonDots(
             season: person.season, done: person.finishedThisSeason + 1,
             total: model.game.dealer.seasonLength(person, model.state) + 1,
-            size: person.season == 1 ? 18 : 12, ink: person.world.ink,
-            emptyFill: person.world == .garage ? .white : .white.opacity(0.6))
-        let name = Text(title).font(.head(person.world == .fridge ? 21 : 20, person.world)).lineLimit(2)
+            size: person.season == 1 ? 18 : 12, ink: person.world.theme.dotRing,
+            emptyFill: person.world.theme.dotEmpty)
+        let name = Text(title).font(.head(person.world == .garage ? 20 : 21, person.world)).lineLimit(2)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 6) { styled(name).fixedSize(); Spacer(minLength: 0); dots.fixedSize() }
             VStack(alignment: .leading, spacing: 8) { styled(name); dots }
@@ -551,7 +582,7 @@ struct DeckShelf: View {
             }
             Spacer(minLength: 0)
         }
-        .foregroundStyle(person.world.ink)
+        .foregroundStyle(person.world.strong)
         .padding(.horizontal, 20).padding(.vertical, 16)
         .frame(maxWidth: .infinity, minHeight: 104)
         .background(.white, in: .rect(cornerRadius: 22))
@@ -562,6 +593,7 @@ struct DeckShelf: View {
         let open = model.game.dealer.openDecks(person, model.state)
         return VStack(alignment: .leading, spacing: 8) {
             Text("Or pick a deck").font(.head(20, person.world)).accessibilityAddTraits(.isHeader)
+                .foregroundStyle(person.world.theme.deckHeading)
             HStack(spacing: 10) {
                 ForEach(Deck.allCases, id: \.self) { deck in
                     let available = open.contains(deck)
@@ -572,7 +604,7 @@ struct DeckShelf: View {
                         }
                     }
                     .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
-                                                   radius: person.world == .garage ? 10 : 16, minHeight: 74))
+                                                   radius: person.world.theme.deckRadius, minHeight: 74))
                     .disabled(!available)
                     .opacity(available ? 1 : 0.45)
                     .accessibilityLabel(available ? deck.title : "\(deck.title), locked")

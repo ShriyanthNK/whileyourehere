@@ -47,7 +47,16 @@ enum DebugLaunch {
         }
         let model = AppModel(store: store, clock: clock,
                              random: screen == nil ? RandomSource() : RandomSource(SeededGenerator(seed: 1)))
-        if let screen { Examples(model: model).show(screen) }
+        if let screen {
+            let examples = Examples(model: model)
+            examples.show(screen)
+            // `-finds 10` and `-place garden` change whoever is on screen.
+            if let count = argument("-finds").flatMap(Int.init) { examples.fill(count) }
+            if let place = argument("-place").flatMap(World.init(rawValue:)),
+               let person = model.currentPerson ?? model.state.people.first {
+                model.change { $0.setPlace(person.id, place) }
+            }
+        }
         return model
     }
 }
@@ -152,6 +161,27 @@ struct Examples {
         state.lastViewed = mom.id
         state.route = route
         return state
+    }
+
+    /// Exactly this many finds for whoever is on screen.
+    func fill(_ count: Int) {
+        guard let person = model.currentPerson ?? model.state.people.first else { return }
+        let samples = [("by-poster", "In a band for a week", ""), ("dd-food", "Lived on noodles at 22", ""),
+                       ("dd-trouble", "Crashed grandpa’s car", "voice"),
+                       ("dd-haircut", "Cut her own bangs the night before prom and told everyone it was on purpose", ""),
+                       ("by-saved", "First job lasted 3 days", "photo"), ("ls-impress", "Got kicked out of prom", "")]
+        model.change { game in
+            game.state.finds.removeAll { $0.personID == person.id }
+            for i in 0..<count {
+                let (cardID, title, kind) = samples[i % samples.count]
+                guard let card = model.game.dealer.card(cardID) else { continue }
+                var find = Find(personID: person.id, cardID: cardID, deck: card.deck, level: card.level,
+                                day: day(10, 1 + i), season: 1, title: title)
+                if kind == "voice" { find.audioFile = "example.m4a"; find.audioSeconds = 42 }
+                if kind == "photo" { find.photoFile = "example.jpg" }
+                game.state.finds.append(find)
+            }
+        }
     }
 
     func show(_ name: String) {
@@ -366,6 +396,22 @@ struct Examples {
             second.name = "Papa Bartholomew-Featherington"
             s.people = [first, second]
             state = s
+        case "picker":
+            let (s, mom, _) = family()
+            state = s
+            after = { model.overlay = .place(mom.id) }
+        case "five":
+            var (s, mom, dad) = family()
+            var more = [mom, dad]
+            for (name, world) in [("Nana", World.garden), ("Grandpa Joe", .campsite), ("Uncle Ray", .records)] {
+                var extra = person(.other, name)
+                extra.world = world
+                add(momFinds, to: &extra, in: &s)
+                more.append(extra)
+            }
+            s.people = more
+            state = s
+            after = { model.sheet = .switcher }
         case "someone-else":
             var (s, _, _) = family()
             var linda = person(.other, "Linda")

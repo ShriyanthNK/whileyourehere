@@ -26,10 +26,10 @@ struct SwitchSheet: View {
                         }
                         Spacer()
                         Circle().fill(.white)
-                            .overlay { Circle().strokeBorder(Color.ink, lineWidth: person.id == selected ? 9 : 3) }
+                            .overlay { Circle().strokeBorder(person.world.strong, lineWidth: person.id == selected ? 9 : 3) }
                             .frame(width: 28, height: 28)
                     }
-                    .foregroundStyle(Color.ink)
+                    .foregroundStyle(person.world.ink)
                     .padding(.horizontal, 20)
                     .frame(minHeight: 80)
                     .background(person.world.background, in: .rect(cornerRadius: 22))

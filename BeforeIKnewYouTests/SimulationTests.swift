@@ -80,11 +80,12 @@ struct SimulationTests {
                     guard let person = game.state.person(id), let target = game.due(for: person) else { continue }
                     let alreadyDone = game.state.schedule.done?.contains { $0.due == target } ?? false
                     let count = game.state.streak.count
-                    let others = game.state.openCards.map(\.cardID).filter { $0 != game.state.openCard(for: id)?.cardID }
+                    // Finishing clears everyone's "late" mark, so compare whose card is which.
+                    let others = game.state.openCards.filter { $0.personID != id }.map { "\($0.personID) \($0.cardID)" }
                     #expect(game.finishCard(for: id) != nil)
                     #expect(game.state.streak.count == count + (alreadyDone ? 0 : 1), "streak, seed \(seed)")
                     #expect(game.state.streak.paused == false)
-                    #expect(game.state.openCards.map(\.cardID) == others, "another card changed, seed \(seed)")
+                    #expect(game.state.openCards.map { "\($0.personID) \($0.cardID)" } == others, "another card changed, seed \(seed)")
                     checkSeasons(&game)
                 }
 

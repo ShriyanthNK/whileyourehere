@@ -10,10 +10,11 @@ enum Overlay: Hashable {
     case editFind(UUID)
     case person(UUID?)
     case answers
+    case place(UUID)
 }
 
 enum BottomSheetKind: Hashable, Identifiable {
-    case switcher, help, talkDay, reminders, secondAsk
+    case switcher, help, privacy, talkDay, reminders, secondAsk
     var id: Self { self }
 }
 
@@ -83,6 +84,11 @@ final class AppModel {
         guard from.name != to.name, dropFrom == nil, !UIAccessibility.isVoiceOverRunning,
               let image = Screenshot.ofWindow() else { return }
         leaving = Leaving(image: image, forward: to.depth >= from.depth)
+    }
+
+    /// For a page that swaps within one screen. Call it just before the swap.
+    func turnWithin(forward: Bool) {
+        turnPage(from: PageID(name: "a", depth: forward ? 0 : 1), to: PageID(name: "b", depth: forward ? 1 : 0))
     }
 
     func go(_ route: Route) { change { $0.state.route = route } }
