@@ -93,6 +93,15 @@ struct Game {
         state.people[i].world = world
     }
 
+    /// Turning it on also takes back a Love Story card that's waiting, without using a redraw.
+    mutating func setSkipLove(_ id: UUID, _ on: Bool) {
+        guard let i = index(id) else { return }
+        state.people[i].skipLove = on
+        guard on, let open = state.openCard(for: id), dealer.card(open.cardID)?.deck == .loveStory else { return }
+        state.openCards.removeAll { $0.personID == id }
+        state.people[i].deals.removeAll { $0.cardID == open.cardID }
+    }
+
     /// The place to have selected when adding someone. Someone coming back gets the one they had.
     func startingPlace(kind: PersonKind, name: String) -> World {
         if kind != .other, let before = state.people.first(where: { $0.kind == kind && $0.removed }) { return before.world }

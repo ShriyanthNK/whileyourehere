@@ -19,6 +19,7 @@ struct Dealer {
 
     func fits(_ card: Card, _ person: Person, _ state: GameState) -> Bool {
         // A skipped question takes the safest answer.
+        if card.deck == .loveStory, person.skipLove == true { return false }
         if !card.ages.contains(state.age ?? .teen) { return false }
         if card.needsInPerson, (state.living ?? .no) == .no { return false }
         if card.aboutCouple, !(state.couple && person.kind != .other) { return false }

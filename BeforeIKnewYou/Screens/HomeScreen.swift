@@ -597,7 +597,7 @@ struct DeckShelf: View {
             Text("Or pick a deck").font(.head(20, person.world)).accessibilityAddTraits(.isHeader)
                 .foregroundStyle(person.world.theme.deckHeading)
             HStack(spacing: 10) {
-                ForEach(Deck.allCases, id: \.self) { deck in
+                ForEach(Deck.allCases.filter { $0 != .loveStory || person.skipLove != true }, id: \.self) { deck in
                     let available = open.contains(deck)
                     Button { model.startPick(person, deck: deck) } label: {
                         VStack(spacing: 4) {

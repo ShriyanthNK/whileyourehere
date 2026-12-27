@@ -115,3 +115,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Added a "Privacy" row in Settings that reads offline, because Apple expects the policy inside the app. New wording, not from the designs.
 - The app’s name is While You’re Here (confirmed 2026-12-27). Older docs that say Before I Knew You mean the same app.
 - Season finished keeps each new place’s own dark color; the fridge and garage stay purple (confirmed 2026-12-27).
+- Edit and add person have a "Skip love story cards" switch, off by default. It hides that deck for that person, and takes back a waiting Love Story card without using the redraw. Finds already saved stay.
+- Dad’s face has the same round eyes as every other face, not the flat bars in the card art (asked for on 2026-12-27).

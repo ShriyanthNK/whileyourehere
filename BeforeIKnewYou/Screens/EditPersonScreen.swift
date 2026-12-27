@@ -8,6 +8,7 @@ struct EditPersonScreen: View {
     @State private var name = ""
     @State private var world = World.fridge
     @State private var pronoun = Pronoun.they
+    @State private var skipLove = false
     @State private var confirmingRemove = false
     @State private var loaded = false
     @State private var picking = false
@@ -89,6 +90,10 @@ struct EditPersonScreen: View {
                 .accessibilityIdentifier("place row")
                 .padding(.top, 24)
             }
+            SwitchRow(title: "Skip love story cards", isOn: $skipLove)
+                .background(.white, in: .rect(cornerRadius: 20))
+                .padding(.top, person == nil || kind == .other ? 16 : 12)
+            BodyText(text: "No cards about dating or marriage.").padding(.top, 8)
             Spacer(minLength: 16)
         } footer: {
             BigButton(title: person == nil ? "Next" : "Save", fill: theme.theme.primary, text: theme.theme.onPrimary,
@@ -115,6 +120,7 @@ struct EditPersonScreen: View {
             name = person.name
             world = person.world
             pronoun = person.pronoun
+            skipLove = person.skipLove == true
         } else {
             choose(kinds.first ?? .other)
         }
@@ -142,6 +148,7 @@ struct EditPersonScreen: View {
             model.change { $0.setPlace(personID, place) }
         } else {
             let id = model.change { $0.addPerson(kind: kind, name: name.trimmed, world: place, pronoun: pronoun) }
+            if skipLove { model.change { $0.setSkipLove(id, true) } }
             model.show(id)
             model.tab = .home
             model.closeOverlay()
@@ -150,7 +157,10 @@ struct EditPersonScreen: View {
 
     private func save() {
         if let personID {
-            model.change { $0.updatePerson(personID, name: name, world: world, pronoun: pronoun) }
+            model.change {
+                $0.updatePerson(personID, name: name, world: world, pronoun: pronoun)
+                $0.setSkipLove(personID, skipLove)
+            }
         }
         model.closeOverlay()
     }

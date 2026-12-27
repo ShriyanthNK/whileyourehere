@@ -134,6 +134,8 @@ struct Person: Codable, Identifiable, Hashable {
     var world: World
     var pronoun: Pronoun
     var removed = false
+    /// No Love Story cards for them. Optional so older saves still load.
+    var skipLove: Bool?
     var addedDay: LocalDay
     var season = 1
     /// The last season whose "done" screen has been dealt with.

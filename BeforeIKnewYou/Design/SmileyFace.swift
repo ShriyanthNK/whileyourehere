@@ -92,11 +92,7 @@ struct SmileyFace: View {
         return ZStack {
             Circle().fill(.white)
             ZStack {
-                if world == .garage {
-                    shades(pose, ink: ink)
-                } else {
-                    eyes(pose, ink: ink)
-                }
+                eyes(pose, ink: ink)
                 mouth(pose, ink: ink)
             }
             .offset(x: pose.look * 6, y: pose.dip * 6)
@@ -116,19 +112,6 @@ struct SmileyFace: View {
                 .frame(width: 10, height: 4)
                 .opacity(pose.wink < 0.6 ? 0 : 1)
                 .offset(x: 11, y: -5)
-        }
-    }
-
-    private func shades(_ pose: Pose, ink: Color) -> some View {
-        ZStack {
-            Capsule().fill(ink).frame(width: 23, height: 7).offset(x: -11, y: -8)
-            Capsule().fill(ink).frame(width: 23, height: 7)
-                .opacity(pose.wink < 0.6 ? 1 : 0)
-                .offset(x: 11, y: -8)
-            Arc(from: 0, depth: -8).stroke(ink, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
-                .frame(width: 14, height: 4)
-                .opacity(pose.wink < 0.6 ? 0 : 1)
-                .offset(x: 11, y: -8)
         }
     }
 
