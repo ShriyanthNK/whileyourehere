@@ -95,7 +95,8 @@ struct CircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: kind == .back ? "chevron.left" : "xmark")
-                .font(.system(size: 18, weight: .black))
+                .font(.headline.weight(.black))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(color)
                 .frame(width: 46, height: 46)
                 .background(fill, in: .circle)

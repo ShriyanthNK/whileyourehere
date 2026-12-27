@@ -70,3 +70,6 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Shared season picture: "my mom", "my dad" or "someone close to me", pictures only unless chosen, no Deep words, no blank notes, no photos or clips, parent names swapped out of chosen words.
 - One button stands out per screen; other choices are flat outlines (Mission, pace offer, season done) or plain text (Done on the it's-up screen until sent).
 - Decks are hidden until the first find, and pop in the first time they can be picked.
+- The smiley is one view (Design/SmileyFace.swift) with sunglasses on Dad's pages. It replaces the other face drawings, and the speech-bubble face on setup step 4. It glances (Sent), grins or nods (it's up), smiles calmly (It's awkward) and winks (season done).
+- Nested rounded shapes use outer radius minus gap (Design/Corners.swift), with ConcentricRectangle on iOS 26 and later.
+- Every font follows the text size setting; icons and card art are capped so they stay inside their shapes. The shared picture is the one fixed size, since it's an exported image.

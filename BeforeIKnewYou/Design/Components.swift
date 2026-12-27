@@ -247,7 +247,9 @@ struct SecretCard: View {
                 }
             }
             Text("Top\nsecret")
-                .font(.custom("LilitaOne", fixedSize: 18))
+                .font(.custom("LilitaOne", size: 18, relativeTo: .headline))
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color.brown)
                 .padding(8)
@@ -329,8 +331,8 @@ struct PersonPill: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text(name).font(.head(27, world)).lineLimit(1).truncationMode(.tail)
-                Image(systemName: "chevron.down").font(.system(size: 16, weight: .black))
+                Text(name).font(.head(27, world)).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.tail)
+                Image(systemName: "chevron.down").font(.callout.weight(.black))
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 18)
@@ -339,6 +341,7 @@ struct PersonPill: View {
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .layoutPriority(1)
         .accessibilityLabel("\(name), switch person")
         .accessibilityIdentifier("switch person")
     }

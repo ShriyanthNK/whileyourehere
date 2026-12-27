@@ -36,7 +36,8 @@ struct SettingsScreen: View {
                         .accessibilityIdentifier("Add someone")
                     }
                     section(world: world, "How often you get a card") {
-                        PaceRow(selected: state.schedule.pace, onColor: world.button, onText: world.onButton) { pace in
+                        PaceRow(selected: state.schedule.pace, onColor: world.button, onText: world.onButton,
+                                inside: (outer: 20, gap: 6)) { pace in
                             model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
                         }
                         .padding(6)
@@ -131,6 +132,7 @@ struct SettingsScreen: View {
                 .foregroundStyle(Color.ink)
                 .background(.white, in: .rect(cornerRadius: 20))
                 .clipShape(.rect(cornerRadius: 20))
+                .containerShape(.rect(cornerRadius: 20))
         }
     }
 
@@ -157,6 +159,7 @@ struct PersonRow: View {
             HStack(spacing: 12) {
                 Text(person.name.prefix(1).uppercased())
                     .font(.head(20))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 42, height: 42)
                     .background(person.world == .fridge ? Color.softPink : .mustard, in: .circle)
                     .accessibilityHidden(true)

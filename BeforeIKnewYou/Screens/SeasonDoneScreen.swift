@@ -25,7 +25,8 @@ struct SeasonDoneScreen: View {
         let tilts = [-3.0, 2, 2, -2]
 
         return Page(background: .purple, ink: .white) {
-            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 22)
+            SmileyFace(world: person.world, reaction: .wink, size: 60, delay: 0.5).padding(.top, 8)
+            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 10)
             BodyText(text: "\(CardText.counted(number).capitalized) \(number == 1 ? "thing" : "things") you never knew about \(person.name).",
                      size: 18, centered: true)
                 .padding(.top, 12)

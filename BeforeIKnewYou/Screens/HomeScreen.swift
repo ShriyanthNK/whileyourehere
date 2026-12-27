@@ -26,7 +26,7 @@ struct NobodyHome: View {
     var body: some View {
         Page(background: .teal) {
             Spacer()
-            Art(name: "face-surprised", width: 90, height: 90)
+            SmileyFace(size: 90)
             Heading(text: "Nobody here yet", centered: true).padding(.top, 16)
             BodyText(text: "Everything you saved is still in Collection.", centered: true).padding(.top, 8)
             Spacer()
@@ -201,7 +201,8 @@ struct HomePanel: View {
             .rotationEffect(.degrees(-5))
             .accessibilityHidden(true)
         case .out:
-            Art(name: "face-smile", width: 100, height: 100)
+            SmileyFace(world: person.world, size: 100)
+                .background(person.world.cardBack, in: .circle.inset(by: -6))
         default:
             if person.world == .garage {
                 SecretCard().rotationEffect(.degrees(-5))
@@ -300,7 +301,7 @@ struct TipLine: View {
             HStack(spacing: 10) {
                 Text(CardText.balanced(text)).font(.body(16, heavy: true)).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "xmark").font(.system(size: 14, weight: .black))
+                Image(systemName: "xmark").font(.footnote.weight(.black))
             }
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -355,12 +356,13 @@ struct SideStrip: View {
             bottomTrailingRadius: leading ? 26 : 0, topTrailingRadius: leading ? 26 : 0)
         Button { model.swipe(leading ? -1 : 1) } label: {
             VStack(spacing: 10) {
-                Image(systemName: leading ? "chevron.left" : "chevron.right").font(.system(size: 19, weight: .black))
+                Image(systemName: leading ? "chevron.left" : "chevron.right").font(.title3.weight(.black)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
                 Color.clear.overlay {
                     GeometryReader { space in
                         Text(label)
-                            .font(.custom("Nunito-ExtraBold", fixedSize: 15))
+                            .font(.custom("Nunito-ExtraBold", size: 15, relativeTo: .body))
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .lineLimit(1).minimumScaleFactor(0.75).truncationMode(.tail)
                             .frame(width: space.size.height)
                             .rotationEffect(.degrees(leading ? -90 : 90))
@@ -459,7 +461,7 @@ struct HomeWorld: View {
     @ViewBuilder private func fridge(_ items: [FindDisplay]) -> some View {
         if items.isEmpty {
             VStack(spacing: compact ? 6 : 10) {
-                Art(name: "face-surprised", width: compact ? 56 : 74, height: compact ? 56 : 74)
+                SmileyFace(world: person.world, size: compact ? 56 : 74)
                 Text("Nothing up here yet").font(.head(21))
                 BodyText(text: "Setup counted. Your first card goes here.", centered: true).padding(.horizontal, 18)
             }
@@ -487,7 +489,7 @@ struct HomeWorld: View {
     @ViewBuilder private func garage(_ items: [FindDisplay]) -> some View {
         if items.isEmpty {
             VStack(spacing: 10) {
-                Art(name: "face-surprised", width: 74, height: 74)
+                SmileyFace(world: person.world, size: 74)
                 Text("Nothing up here yet").font(.head(21, .garage))
                 BodyText(text: "Setup counted. Your first card goes here.", centered: true)
             }
@@ -569,7 +571,7 @@ struct DeckShelf: View {
                         }
                     }
                     .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
-                                                   radius: 16, minHeight: 74))
+                                                   radius: person.world == .garage ? 10 : 16, minHeight: 74))
                     .disabled(!available)
                     .opacity(available ? 1 : 0.45)
                     .accessibilityLabel(available ? deck.title : "\(deck.title), locked")

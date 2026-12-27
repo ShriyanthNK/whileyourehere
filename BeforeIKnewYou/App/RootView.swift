@@ -94,6 +94,7 @@ struct TabBar: View {
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, hasBottomInset ? 0 : 10)
+        .containerShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26))
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26)
                 .fill(world.tabBar).ignoresSafeArea(edges: .bottom)
@@ -113,7 +114,8 @@ struct TabBar: View {
             Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? (world == .fridge ? Color.ink : .brown) : world.tabText)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(selected ? world.tabSelected : .clear, in: .rect(cornerRadius: 20))
+                // The bar's corner is 26 and the tab sits 10 inside it.
+                .nestedBackground(selected ? world.tabSelected : .clear, outer: 26, gap: 10)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

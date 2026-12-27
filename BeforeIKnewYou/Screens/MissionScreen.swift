@@ -110,6 +110,7 @@ struct MissionCard: View {
 
 /// "It's awkward": help lines and the monthly redraw.
 struct HelpSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -131,6 +132,11 @@ struct HelpSheet: View {
         let they = person.pronoun
         let day = model.state.schedule.talkDay.map { LocalDay.weekdayNames[$0 - 1] } ?? "next"
         HStack {
+            // At the biggest text sizes the title needs the whole width.
+            if !typeSize.isAccessibilitySize {
+                SmileyFace(world: person.world, reaction: .calm, size: 46)
+                    .background(person.world.cardBack, in: .circle.inset(by: -4))
+            }
             Heading(text: "If it gets weird", size: 29, world: person.world)
             CircleButton(kind: .close, label: "Close", fill: Color(hex: 0xE4F4F1)) { close() }
         }

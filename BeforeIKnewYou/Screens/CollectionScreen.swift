@@ -110,7 +110,7 @@ struct EmptyCollection: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Art(name: "face-surprised", width: 80, height: 80)
+            SmileyFace(world: world, size: 80)
             Heading(text: filtered ? "Nothing from this deck yet" : "Nothing up here yet", size: 24, world: world, centered: true)
             BodyText(text: filtered ? "Finds from other decks are still here."
                      : "What you find out goes here.", centered: true)

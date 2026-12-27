@@ -15,6 +15,7 @@ struct SentScreen: View {
                 HStack {
                     CircleButton(kind: .back, label: "Back", color: world.ink) { model.go(.mission) }
                     Spacer()
+                    SmileyFace(world: world, reaction: .glance)
                 }
                 Heading(text: "Sent. Now we wait.", size: 44, world: world).padding(.top, 30)
                 Text(CardText.opener(card, name: person.name, pronoun: they,

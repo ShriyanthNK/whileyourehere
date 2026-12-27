@@ -30,7 +30,7 @@ struct ReminderSheet: View {
     var body: some View {
         let world = model.currentPerson?.world ?? .fridge
         BottomSheet(close: { model.sheet = nil }) {
-            Art(name: "face-smile", width: 56, height: 56)
+            SmileyFace(world: world, size: 56)
                 .frame(width: 84, height: 84)
                 .background(world.cardBack, in: .rect(cornerRadius: 22))
                 .rotationEffect(.degrees(-7))

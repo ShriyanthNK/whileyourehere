@@ -79,9 +79,16 @@ struct AnswerButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Art(name: art, width: 32, height: 32)
-                    .frame(width: 46, height: 46)
-                    .background(Self.tiles[index % Self.tiles.count], in: .rect(cornerRadius: 13))
+                Group {
+                    if art.hasPrefix("face-") {
+                        SmileyFace(size: 32)
+                    } else {
+                        Art(name: art, width: 32, height: 32)
+                    }
+                }
+                .frame(width: 46, height: 46)
+                // 22-point button, 10-point gap.
+                .background(Self.tiles[index % Self.tiles.count], in: .rect(cornerRadius: 12))
                     .rotationEffect(.degrees(selected && !reduceMotion ? 14 : index.isMultiple(of: 2) ? -5 : 5))
                     .scaleEffect(selected && !reduceMotion ? 1.18 : 1)
                     .animation(.spring(duration: 0.3, bounce: 0.6), value: selected)
@@ -202,7 +209,7 @@ struct SetupFlow: View {
                            options: Obstacle.allCases.map { ($0, $0.title, $0.art) }, selected: draft.obstacle,
                            back: { move(.who) },
                            choose: { value in model.change { $0.state.setup.obstacle = value; $0.state.setup.step = .ready } }) {
-                Art(name: "awkward-bubble", width: 210, height: 166)
+                SmileyFace(size: 130)
             }
         case .ready:
             ReadyScreen()
@@ -273,7 +280,13 @@ struct WhoTile: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 HStack(spacing: 4) {
-                    ForEach(art, id: \.self) { Art(name: $0, width: art.count > 1 ? 44 : 62, height: 48) }
+                    ForEach(art, id: \.self) { name in
+                        if name == "face-smile" {
+                            SmileyFace(size: 48).background(Color.yellow, in: .circle.inset(by: -4))
+                        } else {
+                            Art(name: name, width: art.count > 1 ? 44 : 62, height: 48)
+                        }
+                    }
                 }
                 .rotationEffect(.degrees(selected && !reduceMotion ? -7 : 0))
                 .scaleEffect(selected && !reduceMotion ? 1.14 : 1)

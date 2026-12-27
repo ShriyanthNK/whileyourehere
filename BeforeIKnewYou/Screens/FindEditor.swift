@@ -213,7 +213,8 @@ struct VoicePlayer: View {
                 if voice.isPlaying { voice.stopPlaying() } else { Task { failed = await !voice.play(model.media.url(file)) } }
             } label: {
                 Image(systemName: voice.isPlaying ? "stop.fill" : "play.fill")
-                    .font(.system(size: 20, weight: .black))
+                    .font(.title3.weight(.black))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(.white)
                     .frame(width: 54, height: 54)
                     .background(Color.pink, in: .circle)

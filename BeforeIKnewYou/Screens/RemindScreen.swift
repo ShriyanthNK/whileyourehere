@@ -47,9 +47,9 @@ struct RemindScreen: View {
                 model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: talkDay) }
             }
             HStack(spacing: 12) {
-                Art(name: "face-smile", width: 30, height: 30)
+                SmileyFace(world: person?.world ?? .fridge, size: 30)
                     .frame(width: 44, height: 44)
-                    .background(Color.yellow, in: .rect(cornerRadius: 12))
+                    .nestedBackground((person?.world ?? .fridge).cardBack, outer: 22, gap: 12)
                 VStack(alignment: .leading, spacing: 0) {
                     BodyText(text: "Your card’s due \(day)", heavy: true)
                     BodyText(text: example)
@@ -57,6 +57,7 @@ struct RemindScreen: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
             .background(.white, in: .rect(cornerRadius: 22))
+            .containerShape(.rect(cornerRadius: 22))
             .padding(.top, 20)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("What a reminder looks like. Your card’s due \(day). \(example)")
@@ -89,6 +90,8 @@ struct PaceRow: View {
     let selected: Pace
     var onColor: Color = .ink
     var onText: Color = .white
+    /// The card this row sits in, when it sits in one.
+    var inside: (outer: CGFloat, gap: CGFloat)?
     let pick: (Pace) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -103,7 +106,7 @@ struct PaceRow: View {
                         .foregroundStyle(pace == selected ? onText : Color.ink)
                         .padding(.horizontal, 10).padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: 66)
-                        .background(pace == selected ? onColor : .white, in: .rect(cornerRadius: 19))
+                        .nestedBackground(pace == selected ? onColor : .white, outer: inside?.outer ?? 19, gap: inside?.gap ?? 0)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(pace == selected ? .isSelected : [])

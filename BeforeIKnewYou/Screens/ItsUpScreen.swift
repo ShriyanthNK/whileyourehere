@@ -72,10 +72,15 @@ struct ItsUpScreen: View {
                 .scaleEffect(stuck ? 1 : 1.18)
                 .offset(y: stuck ? 0 : -70)
                 .padding(.top, 34)
-            Pill(text: pill, fill: world.ink, ink: .white)
-                .scaleEffect(popped ? 1 : 0.7)
-                .opacity(popped ? 1 : 0)
-                .padding(.top, 26)
+            HStack(spacing: 12) {
+                // Grins as the find lands; a skipped card gets a nod, because it still counts.
+                SmileyFace(world: world, reaction: find.isBlank ? .nod : .grin, size: 48,
+                           delay: find.isBlank ? 0.3 : 0.45)
+                Pill(text: pill, fill: world.ink, ink: .white)
+                    .scaleEffect(popped ? 1 : 0.7)
+                    .opacity(popped ? 1 : 0)
+            }
+            .padding(.top, 24)
             SeasonDots(season: find.season, done: done, total: total, size: total > 6 ? 20 : 26,
                        ink: world.ink, emptyFill: world == .garage ? .white : .white.opacity(0.6),
                        showNewest: popped)
