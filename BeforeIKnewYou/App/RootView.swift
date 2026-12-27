@@ -92,11 +92,10 @@ struct TabBar: View {
             tab("Settings", .settings, world)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 10)
+        .padding(.top, 8)
         // Phones with a home indicator already keep 34 points clear underneath. The tabs sit
         // down into most of that, and stay above the indicator, so there's no empty band.
-        .padding(.bottom, hasBottomInset ? -14 : 10)
-        .containerShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26))
+        .padding(.bottom, hasBottomInset ? -16 : 8)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26)
                 .fill(world.tabBar).ignoresSafeArea(edges: .bottom)
@@ -115,9 +114,9 @@ struct TabBar: View {
         } label: {
             Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? (world == .fridge ? Color.ink : .brown) : world.tabText)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                // The bar's corner is 26 and the tab sits 10 inside it.
-                .nestedBackground(selected ? world.tabSelected : .clear, outer: 26, gap: 10)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                // All four corners round: the bar's 26, less the 10 or so the tab sits inside it.
+                .background(selected ? world.tabSelected : .clear, in: .rect(cornerRadius: 18))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

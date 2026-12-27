@@ -73,4 +73,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The smiley is one view (Design/SmileyFace.swift) with sunglasses on Dad's pages. It replaces the other face drawings, and the speech-bubble face on setup step 4. It glances (Sent), grins or nods (it's up), smiles calmly (It's awkward) and winks (season done).
 - Nested rounded shapes use outer radius minus gap (Design/Corners.swift), with ConcentricRectangle on iOS 26 and later.
 - Every font follows the text size setting; icons and card art are capped so they stay inside their shapes. The shared picture is the one fixed size, since it's an exported image.
-- The tab bar sits 20 points above the bottom edge on home-indicator phones (10 on others) instead of 34.
+- The tab bar sits 18 points above the bottom edge on home-indicator phones (10 on others) instead of 34.
+- Home uses its tighter layout whenever the decks show and the screen is under 820 points tall, so the decks are not covered by the main button.

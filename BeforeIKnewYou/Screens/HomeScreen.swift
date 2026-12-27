@@ -89,7 +89,11 @@ struct HomePage: View {
 }
 
 extension HomePage {
-    private func compact(_ proxy: GeometryProxy) -> Bool { proxy.size.height < 700 }
+    /// With the decks on screen, even the biggest phones need the tighter layout to show them whole.
+    /// The fridge or wall still stretches to fill whatever is left.
+    private func compact(_ proxy: GeometryProxy) -> Bool {
+        proxy.size.height < (model.state.finds.isEmpty ? 700 : 820)
+    }
 }
 
 struct HomeHeader: View {
