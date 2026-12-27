@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One find</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#173b3d}a:hover{color:#000}
+
+.num{font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.01em}
+h1,h2,h3,p,div,span,button{text-wrap:balance}
+.btn{box-shadow:0 5px 0 rgba(20,20,40,.2);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,20,40,.2)}
+button:active{filter:brightness(.94)}
+.sheet{animation:sheet .28s cubic-bezier(.2,.8,.3,1) both}
+.stick{animation:stick .45s cubic-bezier(.3,1.5,.5,1) .1s backwards}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) .55s backwards}
+.conf{animation:conf .9s cubic-bezier(.2,.7,.4,1) .3s backwards}
+.rise{animation:rise .24s ease-out backwards}
+.rise:nth-child(2){animation-delay:.04s}.rise:nth-child(3){animation-delay:.08s}.rise:nth-child(4){animation-delay:.12s}.rise:nth-child(5){animation-delay:.16s}
+.deal{animation:deal .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.hint{animation:hint .5s ease-out .6s 1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .22s ease-in-out 1.1s 1}
+.land>*{animation:stickin .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.land>*:nth-child(2){animation-delay:.12s}.land>*:nth-child(3){animation-delay:.24s}.land>*:nth-child(4){animation-delay:.36s}
+@keyframes sheet{from{translate:0 60px}}
+@keyframes stick{from{translate:0 -70px;scale:1.18;rotate:7deg}}
+@keyframes stickin{from{translate:0 -22px;scale:1.1}}
+@keyframes pop{from{scale:.7}60%{scale:1.1}}
+@keyframes conf{from{translate:0 -120px;opacity:0}}
+@keyframes rise{from{translate:0 14px}}
+@keyframes deal{from{translate:0 -26px;rotate:-5deg}}
+@keyframes hint{40%{translate:var(--hx,-9px) 0}}
+@keyframes blink{50%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #8fd6cb; color: #173b3d; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 0px"><div style="display: flex; justify-content: space-between"><a href="CollMom.dc.html" aria-label="Back to collection" style="flex: none; width: 46px; height: 46px; border-radius: 23px; background: #fff; color: #173b3d; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"></path></svg></a><button style="height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #fff; color: #173b3d; font: 800 16px 'Nunito', sans-serif">Edit</button></div><div style="margin-top: 26px; background: #fff6c9; box-shadow: 0 8px 0 rgba(23,72,74,.2); transform: rotate(-1.5deg); padding: 26px 24px 28px"><svg aria-hidden="true" width="150" height="129" viewBox="0 0 58 50" style="flex: none"><path d="M4 32l8-16h28l12 16z" fill="#2f8fe0"></path><rect x="2" y="28" width="54" height="13" rx="5" fill="#1f6fb8"></rect><circle cx="15" cy="42" r="7" fill="#173b3d"></circle><circle cx="43" cy="42" r="7" fill="#173b3d"></circle></svg><h1 style="margin: 20px 0 0; font: 800 34px/1.06 'Baloo 2', sans-serif">Crashed grandpa’s car</h1><p style="margin: 10px 0 0; font-size: 18px; line-height: 1.4">Backed it into the mailbox at 16. Told him the mailbox was already like that.</p></div><div style="margin-top: 28px; border-radius: 24px; background: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 16px"><button aria-label="Play voice clip" style="flex: none; width: 54px; height: 54px; border: 0; border-radius: 27px; background: #ff5b8d; display: grid; place-items: center; padding: 0"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="#fff"></path></svg></button><svg aria-hidden="true" width="168" height="40" viewBox="0 0 168 40"><rect x="0" y="16.0" width="4" height="8" rx="2" fill="#173b3d"></rect><rect x="7" y="13.0" width="4" height="14" rx="2" fill="#173b3d"></rect><rect x="14" y="8.0" width="4" height="24" rx="2" fill="#173b3d"></rect><rect x="21" y="11.0" width="4" height="18" rx="2" fill="#173b3d"></rect><rect x="28" y="5.0" width="4" height="30" rx="2" fill="#173b3d"></rect><rect x="35" y="2.0" width="4" height="36" rx="2" fill="#173b3d"></rect><rect x="42" y="9.0" width="4" height="22" rx="2" fill="#173b3d"></rect><rect x="49" y="14.0" width="4" height="12" rx="2" fill="#173b3d"></rect><rect x="56" y="7.0" width="4" height="26" rx="2" fill="#173b3d"></rect><rect x="63" y="3.0" width="4" height="34" rx="2" fill="#173b3d"></rect><rect x="70" y="6.0" width="4" height="28" rx="2" fill="#173b3d"></rect><rect x="77" y="12.0" width="4" height="16" rx="2" fill="#a9b8b8"></rect><rect x="84" y="15.0" width="4" height="10" rx="2" fill="#a9b8b8"></rect><rect x="91" y="9.0" width="4" height="22" rx="2" fill="#a9b8b8"></rect><rect x="98" y="4.0" width="4" height="32" rx="2" fill="#a9b8b8"></rect><rect x="105" y="10.0" width="4" height="20" rx="2" fill="#a9b8b8"></rect><rect x="112" y="13.0" width="4" height="14" rx="2" fill="#a9b8b8"></rect><rect x="119" y="7.0" width="4" height="26" rx="2" fill="#a9b8b8"></rect><rect x="126" y="11.0" width="4" height="18" rx="2" fill="#a9b8b8"></rect><rect x="133" y="15.0" width="4" height="10" rx="2" fill="#a9b8b8"></rect><rect x="140" y="12.0" width="4" height="16" rx="2" fill="#a9b8b8"></rect><rect x="147" y="8.0" width="4" height="24" rx="2" fill="#a9b8b8"></rect><rect x="154" y="14.0" width="4" height="12" rx="2" fill="#a9b8b8"></rect><rect x="161" y="16.0" width="4" height="8" rx="2" fill="#a9b8b8"></rect></svg><span style="font-weight: 800" class="num">0:42</span></div><div style="margin-top: 14px; border-radius: 24px; background: #c4efe8; padding: 14px 18px 16px"><div style="font-size: 16px">The card, Dumb Decisions</div><div style="margin-top: 3px; font: 800 18px/1.28 'Nunito', sans-serif">Find out the most trouble Mom ever got in.</div></div><div style="flex: 1"></div><p style="margin: 0; text-align: center; font-weight: 800">Mom, Dec 20</p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

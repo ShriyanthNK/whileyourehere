@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#173b3d}a:hover{color:#000}
+
+.num{font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.01em}
+h1,h2,h3,p,div,span,button{text-wrap:balance}
+.btn{box-shadow:0 5px 0 rgba(20,20,40,.2);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,20,40,.2)}
+button:active{filter:brightness(.94)}
+.sheet{animation:sheet .28s cubic-bezier(.2,.8,.3,1) both}
+.stick{animation:stick .45s cubic-bezier(.3,1.5,.5,1) .1s backwards}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) .55s backwards}
+.conf{animation:conf .9s cubic-bezier(.2,.7,.4,1) .3s backwards}
+.rise{animation:rise .24s ease-out backwards}
+.rise:nth-child(2){animation-delay:.04s}.rise:nth-child(3){animation-delay:.08s}.rise:nth-child(4){animation-delay:.12s}.rise:nth-child(5){animation-delay:.16s}
+.deal{animation:deal .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.hint{animation:hint .5s ease-out .6s 1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .22s ease-in-out 1.1s 1}
+.land>*{animation:stickin .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.land>*:nth-child(2){animation-delay:.12s}.land>*:nth-child(3){animation-delay:.24s}.land>*:nth-child(4){animation-delay:.36s}
+@keyframes sheet{from{translate:0 60px}}
+@keyframes stick{from{translate:0 -70px;scale:1.18;rotate:7deg}}
+@keyframes stickin{from{translate:0 -22px;scale:1.1}}
+@keyframes pop{from{scale:.7}60%{scale:1.1}}
+@keyframes conf{from{translate:0 -120px;opacity:0}}
+@keyframes rise{from{translate:0 14px}}
+@keyframes deal{from{translate:0 -26px;rotate:-5deg}}
+@keyframes hint{40%{translate:var(--hx,-9px) 0}}
+@keyframes blink{50%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #8fd6cb; color: #173b3d; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3">
+<h1 style="position: absolute; left: 20px; top: 22px; margin: 0; font: 800 34px/1.1 'Baloo 2', sans-serif">Settings</h1><div style="position: absolute; left: 20px; right: 20px; top: 74px; display: flex; flex-direction: column; gap: 11px"><section><h2 style="margin: 0 0 8px; font: 800 20px/1.1 'Baloo 2', sans-serif">Your people</h2><div style="background: #fff; border-radius: 20px; overflow: hidden"><a href="EditPerson.dc.html" style="width: 100%; box-sizing: border-box; text-decoration: none; min-height: 54px; border: 0; background: transparent; color: #173b3d; display: flex; align-items: center; gap: 12px; padding: 8px 14px; text-align: left; font: 800 17px/1.2 'Nunito', sans-serif"><span aria-hidden="true" style="flex: none; width: 42px; height: 42px; border-radius: 21px; background: #ff9ac4; display: grid; place-items: center; font: 800 20px/1 'Baloo 2', sans-serif">M</span><span style="flex: 1">Mom<span style="display: block; font-weight: 700; font-size: 16px">The fridge</span></span><span style="font-size: 16px">Edit</span></a><a href="EditPerson.dc.html" style="width: 100%; box-sizing: border-box; text-decoration: none; min-height: 54px; border: 0; background: transparent; color: #173b3d; display: flex; align-items: center; gap: 12px; padding: 8px 14px; text-align: left; font: 800 17px/1.2 'Nunito', sans-serif"><span aria-hidden="true" style="flex: none; width: 42px; height: 42px; border-radius: 21px; background: #ffc845; display: grid; place-items: center; font: 800 20px/1 'Baloo 2', sans-serif">D</span><span style="flex: 1">Dad<span style="display: block; font-weight: 700; font-size: 16px">The garage</span></span><span style="font-size: 16px">Edit</span></a><button style="width: 100%; min-height: 46px; border: 0; background: #ffc93f; color: #173b3d; font: 800 17px 'Nunito', sans-serif">Add someone</button></div></section><section><h2 style="margin: 0 0 8px; font: 800 20px/1.1 'Baloo 2', sans-serif">How often you get a card</h2><div style="background: #fff; border-radius: 20px; padding: 6px; display: grid; grid-template-columns: 1.12fr .8fr 1.2fr; gap: 4px"><sc-for list="{{ paces }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="min-height: 50px; border: 0; border-radius: 15px; background: {{ p.bg }}; color: #173b3d; padding: 4px; font: 800 15px/1.15 'Nunito', sans-serif">{{ p.label }}</button></sc-for></div></section><section><h2 style="margin: 0 0 8px; font: 800 20px/1.1 'Baloo 2', sans-serif">Reminders</h2><div style="background: #fff; border-radius: 20px; overflow: hidden"><button onClick="{{ remTap }}" aria-pressed="{{ rem }}" style="width: 100%; min-height: 56px; border: 0; background: transparent; color: #173b3d; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px; text-align: left; font: 800 16px/1.25 'Nunito', sans-serif"><span>Nudge me before a card is due</span><span aria-hidden="true" style="flex: none; width: 54px; height: 32px; border-radius: 16px; background: {{ remBg }}; position: relative"><span style="position: absolute; top: 4px; left: {{ remX }}; width: 24px; height: 24px; border-radius: 12px; background: #fff"></span></span></button><button style="width: 100%; min-height: 46px; border: 0; background: transparent; color: #173b3d; display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font: 800 16px 'Nunito', sans-serif"><span>Day we usually talk</span><span>Sunday</span></button></div></section><section><h2 style="margin: 0 0 8px; font: 800 20px/1.1 'Baloo 2', sans-serif">Cards and memories</h2><div style="background: #fff; border-radius: 20px; overflow: hidden"><button onClick="{{ duoTap }}" aria-pressed="{{ duo }}" style="width: 100%; min-height: 56px; border: 0; background: transparent; color: #173b3d; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px; text-align: left; font: 800 16px/1.25 'Nunito', sans-serif"><span>Cards about them as a couple</span><span aria-hidden="true" style="flex: none; width: 54px; height: 32px; border-radius: 16px; background: {{ duoBg }}; position: relative"><span style="position: absolute; top: 4px; left: {{ duoX }}; width: 24px; height: 24px; border-radius: 12px; background: #fff"></span></span></button><button style="width: 100%; min-height: 46px; border: 0; background: transparent; color: #173b3d; display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font: 800 16px 'Nunito', sans-serif"><span>Your setup answers</span><span>Edit</span></button><button style="width: 100%; min-height: 46px; border: 0; background: transparent; color: #173b3d; display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font: 800 16px 'Nunito', sans-serif"><span>Save a copy of everything</span><span>Export</span></button><button style="width: 100%; min-height: 46px; border: 0; background: transparent; color: #173b3d; display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font: 800 16px 'Nunito', sans-serif"><span>Rate the app</span><span>App Store</span></button></div></section></div><nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 90px; box-sizing: border-box; background: #fff; border-radius: 26px 26px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 16px 26px"><a href="HomeMom.dc.html" style="display: grid; place-items: center; border-radius: 20px; text-decoration: none; font-weight: 800; color: #173b3d">Home</a><a href="CollMom.dc.html" style="display: grid; place-items: center; border-radius: 20px; text-decoration: none; font-weight: 800; color: #173b3d">Collection</a><a href="Settings.dc.html" style="display: grid; place-items: center; border-radius: 20px; text-decoration: none; font-weight: 800; background: #ffc93f; color: #173b3d">Settings</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { pace: 1, rem: true, duo: true };
+renderVals() { const s = this.state; const v = { paces: ['Twice a week', 'Weekly', 'Every 2 weeks'].map((label, i) => ({ label, on: s.pace === i, bg: s.pace === i ? '#ffc93f' : '#fff', pick: () => this.setState({ pace: i }) })) }; ['rem', 'duo'].forEach((k) => { v[k] = s[k]; v[k + 'Bg'] = s[k] ? '#1f7f72' : '#7d8f90'; v[k + 'X'] = s[k] ? '26px' : '4px'; v[k + 'Tap'] = () => this.setState({ [k]: !s[k] }); }); return v; }
+}
+</script>
+</body>
+</html>

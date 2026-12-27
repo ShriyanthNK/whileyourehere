@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Texted, waiting on her</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#173b3d}a:hover{color:#000}
+
+.num{font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.01em}
+h1,h2,h3,p,div,span,button{text-wrap:balance}
+.btn{box-shadow:0 5px 0 rgba(20,20,40,.2);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,20,40,.2)}
+button:active{filter:brightness(.94)}
+.sheet{animation:sheet .28s cubic-bezier(.2,.8,.3,1) both}
+.stick{animation:stick .45s cubic-bezier(.3,1.5,.5,1) .1s backwards}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) .55s backwards}
+.conf{animation:conf .9s cubic-bezier(.2,.7,.4,1) .3s backwards}
+.rise{animation:rise .24s ease-out backwards}
+.rise:nth-child(2){animation-delay:.04s}.rise:nth-child(3){animation-delay:.08s}.rise:nth-child(4){animation-delay:.12s}.rise:nth-child(5){animation-delay:.16s}
+.deal{animation:deal .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.hint{animation:hint .5s ease-out .6s 1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .22s ease-in-out 1.1s 1}
+.land>*{animation:stickin .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.land>*:nth-child(2){animation-delay:.12s}.land>*:nth-child(3){animation-delay:.24s}.land>*:nth-child(4){animation-delay:.36s}
+@keyframes sheet{from{translate:0 60px}}
+@keyframes stick{from{translate:0 -70px;scale:1.18;rotate:7deg}}
+@keyframes stickin{from{translate:0 -22px;scale:1.1}}
+@keyframes pop{from{scale:.7}60%{scale:1.1}}
+@keyframes conf{from{translate:0 -120px;opacity:0}}
+@keyframes rise{from{translate:0 14px}}
+@keyframes deal{from{translate:0 -26px;rotate:-5deg}}
+@keyframes hint{40%{translate:var(--hx,-9px) 0}}
+@keyframes blink{50%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #8fd6cb; color: #173b3d; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 0px"><div><a href="Mission.dc.html" aria-label="Back" style="flex: none; width: 46px; height: 46px; border-radius: 23px; background: #fff; color: #173b3d; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"></path></svg></a></div><h1 style="margin: 30px 0 0; font: 800 44px/1.02 'Baloo 2', sans-serif">Sent. Now we wait.</h1><div class="rise" style="margin-top: 40px; margin-left: 44px; border-radius: 28px 28px 6px 28px; background: #173b3d; color: #fff; padding: 18px 22px; font: 800 20px/1.3 'Nunito', sans-serif">This app is making me ask. What’s the worst haircut you ever had?</div><div style="margin-top: 18px; display: flex; align-items: flex-end; gap: 12px"><span aria-hidden="true" style="flex: none; width: 48px; height: 48px; border-radius: 24px; background: #ff9ac4; display: grid; place-items: center; font: 800 23px/1 'Baloo 2', sans-serif">M</span><div style="border-radius: 28px 28px 28px 6px; border: 3px dashed #4f9f95; padding: 17px 22px; font-weight: 800">Her answer goes here</div></div><div style="flex: 1"></div><p style="margin: 0 0 16px; text-align: center; font-size: 16px; line-height: 1.4">No answer by tomorrow? Just ask on your next call.</p><a class="btn" href="SaveIt.dc.html" style="display: grid; place-items: center; text-decoration: none; text-align: center; box-sizing: border-box; height: 64px; border-radius: 32px; background: #ffc93f; color: #173b3d; font: 800 19px/1.15 'Nunito', sans-serif; ">She answered!</a><a href="HomeOpen.dc.html" style="display: grid; place-items: center; text-decoration: none; text-align: center; box-sizing: border-box; height: 48px; margin-top: 4px; color: #173b3d; font: 800 17px 'Nunito', sans-serif">I’ll come back</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+1. Put this folder somewhere on your Mac, like Documents.
+2. Install Xcode from the Mac App Store if you don't have it, and open it once so it finishes setting up.
+3. Open Terminal, type "cd " with a space, drag this folder into the window, and press Return.
+4. Type: claude
+5. Paste this:
+
+Read BUILD_PROMPT.md and build the whole app. Don't stop to ask me questions. Write your choices in DECISIONS.md and keep going until every item in "Done means" is checked.
+
+6. It will ask before it runs commands. The normal ones are xcodebuild, xcrun simctl and git.
+
+When it finishes:
+- Read CARDS.md and mark any card that sounds bad.
+- Plug in your iPhone, open the project in Xcode, pick your team under Signing & Capabilities, pick your phone at the top, and press the play button.
+- On the phone, flip a card and watch it. That's the part a screenshot can't check.

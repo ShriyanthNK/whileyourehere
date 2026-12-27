@@ -1,0 +1,253 @@
+import Foundation
+
+enum Deck: String, Codable, CaseIterable {
+    case loveStory, beforeYouExisted, dumbDecisions
+    var title: String {
+        switch self {
+        case .loveStory: "Love Story"
+        case .beforeYouExisted: "Before You Existed"
+        case .dumbDecisions: "Dumb Decisions"
+        }
+    }
+}
+
+enum Level: String, Codable, CaseIterable {
+    case light, real, deep
+    var title: String { rawValue.capitalized }
+}
+
+enum AgeGroup: String, Codable, CaseIterable {
+    case teen = "13-17", young = "18-22", twenties = "23-29", older = "30+"
+    var title: String {
+        switch self {
+        case .teen: "13 to 17"
+        case .young: "18 to 22"
+        case .twenties: "23 to 29"
+        case .older: "30 or older"
+        }
+    }
+}
+
+enum Living: String, Codable, CaseIterable {
+    case yes, no, sometimes
+    var title: String {
+        switch self {
+        case .yes: "Yep"
+        case .no: "Nope"
+        case .sometimes: "Sometimes"
+        }
+    }
+}
+
+enum Obstacle: String, Codable, CaseIterable {
+    case awkward, unsure, busy, distant, curious
+    var title: String {
+        switch self {
+        case .awkward: "It feels awkward"
+        case .unsure: "I never know what to ask"
+        case .busy: "We’re always busy"
+        case .distant: "We don’t talk much"
+        case .curious: "Nothing, I’m just curious"
+        }
+    }
+}
+
+enum Who: String, Codable, CaseIterable {
+    case mom, dad, both, other
+    var title: String {
+        switch self {
+        case .mom: "Mom"
+        case .dad: "Dad"
+        case .both: "Both"
+        case .other: "Someone else"
+        }
+    }
+}
+
+enum PersonKind: String, Codable { case mom, dad, other }
+enum World: String, Codable { case fridge, garage }
+
+enum Pronoun: String, Codable, CaseIterable {
+    case she, he, they
+    var subject: String { rawValue }
+    var object: String { self == .she ? "her" : self == .he ? "him" : "them" }
+    var possessive: String { self == .she ? "her" : self == .he ? "his" : "their" }
+}
+
+enum Pace: String, Codable, CaseIterable {
+    case twiceWeekly, weekly, biweekly
+    var title: String {
+        switch self {
+        case .twiceWeekly: "Twice a week"
+        case .weekly: "Weekly"
+        case .biweekly: "Every 2 weeks"
+        }
+    }
+    var periodDays: Double {
+        switch self {
+        case .twiceWeekly: 3.5
+        case .weekly: 7
+        case .biweekly: 14
+        }
+    }
+    var slower: Pace? {
+        switch self {
+        case .twiceWeekly: .weekly
+        case .weekly: .biweekly
+        case .biweekly: nil
+        }
+    }
+}
+
+struct Card: Codable, Identifiable, Hashable {
+    var id: String
+    var deck: Deck
+    var level: Level
+    var icon: String
+    var mission: String
+    var shortTitle: String
+    var opener: String
+    var followUp: String
+    var warmUp: String
+    var reminder: String
+    var ages: [AgeGroup]
+    var needsInPerson: Bool
+    var aboutCouple: Bool
+    var worksByText: Bool
+    var firstCardFor: [Obstacle]
+}
+
+/// One card a person has been given.
+struct Deal: Codable, Hashable {
+    var cardID: String
+    var deck: Deck
+    var level: Level
+    var season: Int
+    var redrawn = false
+    var finished = false
+}
+
+struct Person: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var kind: PersonKind
+    var name: String
+    var world: World
+    var pronoun: Pronoun
+    var removed = false
+    var addedDay: LocalDay
+    var season = 1
+    /// The last season whose "done" screen has been dealt with.
+    var celebratedSeason = 0
+    var deals: [Deal] = []
+    var lockedDecks: [Deck] = []
+    var lastFinished: LocalDay?
+
+    var kept: [Deal] { deals.filter { !$0.redrawn } }
+    var finishedThisSeason: Int { deals.filter { $0.season == season && $0.finished }.count }
+}
+
+struct Find: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var personID: UUID
+    var cardID: String
+    var deck: Deck
+    var level: Level
+    var day: LocalDay
+    var season: Int
+    var title = ""
+    var details = ""
+    var photoFile: String?
+    var audioFile: String?
+    var audioSeconds: Double = 0
+    var late = false
+
+    var isBlank: Bool { title.isEmpty && details.isEmpty && photoFile == nil && audioFile == nil }
+}
+
+struct OpenCard: Codable, Hashable {
+    var personID: UUID
+    var cardID: String
+    /// This was the person's very first card, so the "gets in the way" answer shapes it.
+    var isFirst: Bool
+}
+
+struct PendingRedraw: Codable, Hashable {
+    var personID: UUID
+    var deck: Deck
+}
+
+struct Schedule: Codable, Hashable {
+    var pace: Pace = .weekly
+    /// 1 is Sunday. `nil` means "it varies".
+    var talkDay: Int? = 1
+    var nextDue: LocalDay?
+    /// The zone the due day was set in, so travelling never makes a card late early.
+    var dueZone: String = ""
+    /// Due dates before this one have already been counted as missed.
+    var countedThrough: LocalDay?
+}
+
+struct Streak: Codable, Hashable {
+    var count = 0
+    var paused = false
+    var missedInRow = 0
+}
+
+enum SetupStep: String, Codable, CaseIterable { case welcome, age, living, who, obstacle, ready, done }
+
+struct SetupDraft: Codable, Hashable {
+    var step: SetupStep = .welcome
+    var age: AgeGroup?
+    var living: Living?
+    var who: Who?
+    var momName = "Mom"
+    var dadName = "Dad"
+    var couple = false
+    var otherName = ""
+    var otherWorld: World = .fridge
+    var otherPronoun: Pronoun = .they
+    var obstacle: Obstacle?
+}
+
+/// Where a multi-screen flow is, so closing the app picks up in the same place.
+enum Route: Codable, Hashable {
+    case tabs
+    case pick(person: UUID, deck: Deck)
+    case mission
+    case sent
+    case save(find: UUID)
+    case itsUp(find: UUID)
+    case remind
+    case seasonDone(person: UUID)
+}
+
+struct GameState: Codable, Hashable {
+    var setup = SetupDraft()
+    var age: AgeGroup?
+    var living: Living?
+    var couple = false
+    var obstacle: Obstacle?
+    var people: [Person] = []
+    var finds: [Find] = []
+    var schedule = Schedule()
+    var streak = Streak()
+    var open: OpenCard?
+    var pendingRedraw: PendingRedraw?
+    var redrawMonth: Int?
+    var lastFinished: LocalDay?
+    var lastViewed: UUID?
+    var route: Route = .tabs
+    var reminders = false
+    var paceOfferMade = false
+    var paceOfferShowing = false
+    var reminderScreenDay: LocalDay?
+    var reviewCandidate: UUID?
+    var lastReviewAsk: LocalDay?
+    var seenSwipeTip = false
+    var seenRedrawTip = false
+    var stripVisits = 0
+
+    var activePeople: [Person] { people.filter { !$0.removed } }
+    func person(_ id: UUID?) -> Person? { people.first { $0.id == id } }
+    func find(_ id: UUID) -> Find? { finds.first { $0.id == id } }
+}

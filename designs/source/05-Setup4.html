@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup 4, what gets in the way</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#173b3d}a:hover{color:#000}
+
+.num{font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.01em}
+h1,h2,h3,p,div,span,button{text-wrap:balance}
+.btn{box-shadow:0 5px 0 rgba(20,20,40,.2);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,20,40,.2)}
+button:active{filter:brightness(.94)}
+.sheet{animation:sheet .28s cubic-bezier(.2,.8,.3,1) both}
+.stick{animation:stick .45s cubic-bezier(.3,1.5,.5,1) .1s backwards}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) .55s backwards}
+.conf{animation:conf .9s cubic-bezier(.2,.7,.4,1) .3s backwards}
+.rise{animation:rise .24s ease-out backwards}
+.rise:nth-child(2){animation-delay:.04s}.rise:nth-child(3){animation-delay:.08s}.rise:nth-child(4){animation-delay:.12s}.rise:nth-child(5){animation-delay:.16s}
+.deal{animation:deal .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.hint{animation:hint .5s ease-out .6s 1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .22s ease-in-out 1.1s 1}
+.land>*{animation:stickin .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.land>*:nth-child(2){animation-delay:.12s}.land>*:nth-child(3){animation-delay:.24s}.land>*:nth-child(4){animation-delay:.36s}
+@keyframes sheet{from{translate:0 60px}}
+@keyframes stick{from{translate:0 -70px;scale:1.18;rotate:7deg}}
+@keyframes stickin{from{translate:0 -22px;scale:1.1}}
+@keyframes pop{from{scale:.7}60%{scale:1.1}}
+@keyframes conf{from{translate:0 -120px;opacity:0}}
+@keyframes rise{from{translate:0 14px}}
+@keyframes deal{from{translate:0 -26px;rotate:-5deg}}
+@keyframes hint{40%{translate:var(--hx,-9px) 0}}
+@keyframes blink{50%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #ff9ac4; color: #173b3d; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 0px"><div style="display: flex; align-items: center; justify-content: space-between"><a href="Setup3.dc.html" aria-label="Back" style="flex: none; width: 46px; height: 46px; border-radius: 23px; background: #fff; color: #173b3d; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"></path></svg></a><div role="img" aria-label="Step 4 of 4" style="display: flex; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #173b3d"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #173b3d"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #173b3d"></span><span style="width: 26px; height: 12px; border-radius: 6px; background: #173b3d"></span></div><a href="Ready.dc.html" style="display: grid; place-items: center; text-decoration: none; text-align: center; box-sizing: border-box; width: 46px; height: 46px; color: #173b3d; font: 800 16px 'Nunito', sans-serif">Skip</a></div><div class="deal" style="flex: 1; min-height: 176px; display: grid; place-items: center"><svg aria-hidden="true" width="210" height="166" viewBox="0 0 210 166"><path d="M20 14h120q18 0 18 18v50q0 18-18 18H64l-26 24V100H20Q2 100 2 82V32q0-18 18-18z" fill="#fff"></path><circle cx="48" cy="57" r="9" fill="#173b3d"></circle><circle cx="80" cy="57" r="9" fill="#173b3d"></circle><circle cx="112" cy="57" r="9" fill="#173b3d"></circle><circle cx="166" cy="122" r="40" fill="#ffc93f"></circle><circle cx="153" cy="114" r="5" fill="#173b3d"></circle><circle cx="180" cy="114" r="5" fill="#173b3d"></circle><path d="M150 136q8-8 16 0t16 0" stroke="#173b3d" stroke-width="5" stroke-linecap="round" fill="none"></path></svg></div><h1 style="margin: 10px 0 0; font: 800 33px/1.08 'Baloo 2', sans-serif">What gets in the way?</h1><p style="margin: 8px 0 0; font-size: 16px; line-height: 1.35">Your first card will work around it.</p><div style="display: flex; flex-direction: column; gap: 11px; margin-top: 20px"><a class="btn rise" href="Ready.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 8px 22px; border-radius: 22px; background: #fff; color: #173b3d; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font: 800 20px/1.15 'Nunito', sans-serif"><span>It feels awkward</span></a><a class="btn rise" href="Ready.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 8px 22px; border-radius: 22px; background: #fff; color: #173b3d; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font: 800 20px/1.15 'Nunito', sans-serif"><span>I never know what to ask</span></a><a class="btn rise" href="Ready.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 8px 22px; border-radius: 22px; background: #fff; color: #173b3d; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font: 800 20px/1.15 'Nunito', sans-serif"><span>We’re always busy</span></a><a class="btn rise" href="Ready.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 8px 22px; border-radius: 22px; background: #fff; color: #173b3d; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font: 800 20px/1.15 'Nunito', sans-serif"><span>We don’t talk much</span></a><a class="btn rise" href="Ready.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 8px 22px; border-radius: 22px; background: #fff; color: #173b3d; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font: 800 20px/1.15 'Nunito', sans-serif"><span>Nothing, I’m just curious</span></a></div><div style="height: 14px"></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

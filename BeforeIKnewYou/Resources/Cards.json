@@ -1,0 +1,686 @@
+[
+ {
+  "id": "dd-haircut",
+  "deck": "dumbDecisions",
+  "level": "light",
+  "icon": "scissors",
+  "mission": "Find out the worst haircut {name} ever had.",
+  "shortTitle": "Worst haircut {sub} ever had",
+  "opener": "What’s the worst haircut you ever had?",
+  "followUp": "Whose idea was it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name}’s worst haircut? Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "awkward"
+  ]
+ },
+ {
+  "id": "dd-outfit",
+  "deck": "dumbDecisions",
+  "level": "light",
+  "icon": "shades",
+  "mission": "Find out the outfit {name} thought looked amazing and really didn’t.",
+  "shortTitle": "The outfit that didn’t work",
+  "opener": "What did you wear that you thought looked so good and definitely didn’t?",
+  "followUp": "Is there a picture of it anywhere?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had a look once. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "unsure"
+  ]
+ },
+ {
+  "id": "dd-purchase",
+  "deck": "dumbDecisions",
+  "level": "light",
+  "icon": "cone",
+  "mission": "Find out the most ridiculous thing {name} ever talked {pos}self into buying.",
+  "shortTitle": "The thing {sub} had to have",
+  "opener": "What’s something you just had to have that turned out to be junk?",
+  "followUp": "Where did it end up?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} bought some junk once. Find out what.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "busy"
+  ]
+ },
+ {
+  "id": "dd-food",
+  "deck": "dumbDecisions",
+  "level": "light",
+  "icon": "bowl",
+  "mission": "Find out what {name} ate way too much of when {sub} got to choose.",
+  "shortTitle": "What {sub} ate way too much of",
+  "opener": "What did you eat way too much of when you got to pick?",
+  "followUp": "Can you still stand it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name}’s go-to snack? Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "distant"
+  ]
+ },
+ {
+  "id": "dd-trouble",
+  "deck": "dumbDecisions",
+  "level": "real",
+  "icon": "car",
+  "mission": "Find out the most trouble {name} ever got in.",
+  "shortTitle": "Most trouble {sub} got in",
+  "opener": "What’s the most trouble you ever got in?",
+  "followUp": "Who found out first?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} got in trouble once. Get the story.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "dd-plan",
+  "deck": "dumbDecisions",
+  "level": "real",
+  "icon": "wrench",
+  "mission": "Find out about a plan of {pos} that fell apart completely.",
+  "shortTitle": "The plan that fell apart",
+  "opener": "Did you ever have a big plan that totally fell apart?",
+  "followUp": "At what point did you know?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had a master plan. Ask how it went.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "dd-friends",
+  "deck": "dumbDecisions",
+  "level": "real",
+  "icon": "bus",
+  "mission": "Find out the dumbest dare or bet {name} ever said yes to.",
+  "shortTitle": "The dare {sub} said yes to",
+  "opener": "What’s the dumbest dare or bet you ever said yes to?",
+  "followUp": "Who was egging you on?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} took a dare once. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "dd-broke",
+  "deck": "dumbDecisions",
+  "level": "real",
+  "icon": "hammer",
+  "mission": "Find out about something {name} broke and tried to hide.",
+  "shortTitle": "The thing {sub} broke",
+  "opener": "Did you ever break something and try to hide it?",
+  "followUp": "Did you get away with it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} broke something. Get the story.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "dd-gamble",
+  "deck": "dumbDecisions",
+  "level": "deep",
+  "icon": "bulb",
+  "mission": "Find out about the time {name} did something everyone told {obj} not to do.",
+  "shortTitle": "When {sub} didn’t listen",
+  "opener": "What’s something you did even though everyone told you not to?",
+  "followUp": "Were they right?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} didn’t listen once.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "dd-wrong",
+  "deck": "dumbDecisions",
+  "level": "deep",
+  "icon": "roller",
+  "mission": "Find out about a time {name} was completely sure and turned out to be wrong.",
+  "shortTitle": "When {sub} {v:was|were} sure and wrong",
+  "opener": "When were you completely sure about something and totally wrong?",
+  "followUp": "What changed your mind?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} was sure once.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-nickname",
+  "deck": "beforeYouExisted",
+  "level": "light",
+  "icon": "cake",
+  "mission": "Find out what people called {name} before you came along.",
+  "shortTitle": "What people called {obj}",
+  "opener": "Did you have a nickname growing up?",
+  "followUp": "Who started it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had another name. Go find it.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "awkward"
+  ]
+ },
+ {
+  "id": "by-saved",
+  "deck": "beforeYouExisted",
+  "level": "light",
+  "icon": "bulb",
+  "mission": "Find out the first thing {name} saved up for.",
+  "shortTitle": "First thing {sub} saved for",
+  "opener": "What’s the first thing you saved up for?",
+  "followUp": "Was it worth it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} saved up for something. What was it?",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "unsure"
+  ]
+ },
+ {
+  "id": "by-song",
+  "deck": "beforeYouExisted",
+  "level": "light",
+  "icon": "tape",
+  "mission": "Find out which song {name} played until everyone was sick of it.",
+  "shortTitle": "The song {sub} played to death",
+  "opener": "What song did you play until everyone was sick of it?",
+  "followUp": "Who complained the most?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had one song on repeat. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "busy"
+  ]
+ },
+ {
+  "id": "by-poster",
+  "deck": "beforeYouExisted",
+  "level": "light",
+  "icon": "record",
+  "mission": "Find out what {name}’s room looked like when {sub} got to decorate it.",
+  "shortTitle": "{pos} old room",
+  "opener": "What did your room look like when you were a kid? What was on the walls?",
+  "followUp": "What did you think was the coolest thing in there?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "What was in {name}’s old room? Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "distant"
+  ]
+ },
+ {
+  "id": "by-wanted",
+  "deck": "beforeYouExisted",
+  "level": "real",
+  "icon": "guitar",
+  "mission": "Find out what {name} wanted to be before {sub} {v:was|were} your parent.",
+  "shortTitle": "What {sub} wanted to be",
+  "opener": "Random, but what did you want to be when you were my age?",
+  "followUp": "What happened to that idea?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had other plans once. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-talent",
+  "deck": "beforeYouExisted",
+  "level": "real",
+  "icon": "fish",
+  "mission": "Find out something {name} was really good at that you’ve never seen {obj} do.",
+  "shortTitle": "The hidden talent",
+  "opener": "What were you really good at that I’ve never seen you do?",
+  "followUp": "Could you still do it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} has a hidden talent. Find it.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-saturday",
+  "deck": "beforeYouExisted",
+  "level": "real",
+  "icon": "bus",
+  "mission": "Find out what {name} and {pos} friends did when there was nothing to do.",
+  "shortTitle": "When there was nothing to do",
+  "opener": "What did you do with your friends when there was nothing to do?",
+  "followUp": "Did you ever get caught?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} got bored once. Ask what happened.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-spot",
+  "deck": "beforeYouExisted",
+  "level": "real",
+  "icon": "house",
+  "mission": "Find out where {name} went when {sub} wanted to get away from everyone.",
+  "shortTitle": "Where {sub} went to hide out",
+  "opener": "Where did you go when you wanted to get away from everyone?",
+  "followUp": "What did you do there?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had a hideout. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-worried",
+  "deck": "beforeYouExisted",
+  "level": "deep",
+  "icon": "bulb",
+  "mission": "Find out what {name} thought {pos} life would look like by now.",
+  "shortTitle": "The life {sub} pictured",
+  "opener": "When you were my age, how did you think your life would go?",
+  "followUp": "What turned out better than you pictured?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} pictured something once.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "by-brave",
+  "deck": "beforeYouExisted",
+  "level": "deep",
+  "icon": "hammer",
+  "mission": "Find out about a time {name} had to be braver than {sub} felt.",
+  "shortTitle": "When {sub} had to be brave",
+  "opener": "When did you have to be braver than you felt?",
+  "followUp": "What got you through it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} was brave once.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-crush",
+  "deck": "loveStory",
+  "level": "light",
+  "icon": "heart",
+  "mission": "Find out who {name}’s first big crush was.",
+  "shortTitle": "{pos} first crush",
+  "opener": "Who was your first big crush?",
+  "followUp": "Did they ever find out?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name}’s first crush? Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "awkward"
+  ]
+ },
+ {
+  "id": "ls-date",
+  "deck": "loveStory",
+  "level": "light",
+  "icon": "cone",
+  "mission": "Find out about the most awkward date {name} ever went on.",
+  "shortTitle": "The awkward date",
+  "opener": "What’s the most awkward date you ever went on?",
+  "followUp": "How did you get out of there?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had one bad date. Get the story.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "unsure"
+  ]
+ },
+ {
+  "id": "ls-song",
+  "deck": "loveStory",
+  "level": "light",
+  "icon": "record",
+  "mission": "Find out the song that reminds {name} of someone {sub} liked.",
+  "shortTitle": "The song and the someone",
+  "opener": "Is there a song that always makes you think of someone you used to like?",
+  "followUp": "What’s the story there?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} has a song about somebody. Find out which.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "busy"
+  ]
+ },
+ {
+  "id": "ls-bestie",
+  "deck": "loveStory",
+  "level": "light",
+  "icon": "cake",
+  "mission": "Find out who {name}’s first best friend was.",
+  "shortTitle": "First best friend",
+  "opener": "Who was your first best friend?",
+  "followUp": "What did you two get up to?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name}’s first best friend? Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": [
+   "distant"
+  ]
+ },
+ {
+  "id": "ls-impress",
+  "deck": "loveStory",
+  "level": "real",
+  "icon": "shades",
+  "mission": "Find out the lengths {name} went to so someone would notice {obj}.",
+  "shortTitle": "What {sub} did to get noticed",
+  "opener": "What’s the most you ever did to get someone to notice you?",
+  "followUp": "Did it work?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} tried to impress someone. Ask how.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-friend",
+  "deck": "loveStory",
+  "level": "real",
+  "icon": "bus",
+  "mission": "Find out about the friend {name} used to get into everything with.",
+  "shortTitle": "{pos} partner in crime",
+  "opener": "Who was your partner in crime before I came along?",
+  "followUp": "What’s the best thing you two ever pulled off?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had a partner in crime. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-met",
+  "deck": "loveStory",
+  "level": "real",
+  "icon": "heart",
+  "mission": "Find out how {name} first met your other parent, from {pos} side.",
+  "shortTitle": "How {sub} met your other parent",
+  "opener": "How did you two meet? I want your version.",
+  "followUp": "What did you think right away?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "How did {name} meet them? Get {pos} version.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": true,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-early",
+  "deck": "loveStory",
+  "level": "real",
+  "icon": "car",
+  "mission": "Find out what {name} and your other parent did for fun before you.",
+  "shortTitle": "Fun before you",
+  "opener": "What did you two do for fun before I showed up?",
+  "followUp": "Do you miss any of it?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} had a life before you. Go ask.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": true,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-lesson",
+  "deck": "loveStory",
+  "level": "deep",
+  "icon": "heart",
+  "mission": "Find out who showed {name} what a good friend looks like.",
+  "shortTitle": "Who showed {obj} how",
+  "opener": "Who showed you what a really good friend looks like?",
+  "followUp": "What’s one thing they did that stuck?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "{name} learned from someone good.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ },
+ {
+  "id": "ls-seen",
+  "deck": "loveStory",
+  "level": "deep",
+  "icon": "guitar",
+  "mission": "Find out who believed in {name} before anyone else did.",
+  "shortTitle": "Who believed in {obj}",
+  "opener": "Who believed in you before anyone else did?",
+  "followUp": "Did you ever tell them?",
+  "warmUp": "Random, but I’ve got a question for you when we talk {day}.",
+  "reminder": "Someone believed in {name}.",
+  "ages": [
+   "13-17",
+   "18-22",
+   "23-29",
+   "30+"
+  ],
+  "needsInPerson": false,
+  "aboutCouple": false,
+  "worksByText": true,
+  "firstCardFor": []
+ }
+]
