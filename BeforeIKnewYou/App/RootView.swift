@@ -95,7 +95,7 @@ struct TabBar: View {
         .padding(.top, 10)
         // Phones with a home indicator already keep 34 points clear underneath. The tabs sit
         // down into most of that, and stay above the indicator, so there's no empty band.
-        .padding(.bottom, hasBottomInset ? -18 : 10)
+        .padding(.bottom, hasBottomInset ? -14 : 10)
         .containerShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26))
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26)
