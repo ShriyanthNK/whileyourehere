@@ -7,6 +7,7 @@ struct Exporter {
     let media: MediaStore
 
     private struct Row: Codable {
+        var personID: UUID
         var person: String
         var date: String
         var deck: String
@@ -25,7 +26,7 @@ struct Exporter {
                 CardText.fill($0.mission, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
             } ?? ""
             return Row(
-                person: person?.name ?? "",
+                personID: find.personID, person: person?.name ?? "",
                 date: "\(p.year)-\(p.month < 10 ? "0" : "")\(p.month)-\(p.day < 10 ? "0" : "")\(p.day)",
                 deck: find.deck.title, card: mission, title: find.title, details: find.details,
                 photo: find.photoFile.map { "files/\($0)" }, voiceClip: find.audioFile.map { "files/\($0)" })
@@ -39,7 +40,7 @@ struct Exporter {
         }
         var body = ""
         for person in state.people {
-            let mine = rows.filter { $0.person == person.name }
+            let mine = rows.filter { $0.personID == person.id }
             if mine.isEmpty { continue }
             body += "<h2>\(safe(person.name))</h2>"
             for row in mine.reversed() {

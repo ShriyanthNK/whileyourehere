@@ -18,11 +18,23 @@ final class VoiceClips: NSObject, AVAudioPlayerDelegate {
     static var isBlocked: Bool { AVAudioApplication.shared.recordPermission == .denied }
     static func requestPermission() async -> Bool { await AVAudioApplication.requestRecordPermission() }
 
-    func record(to url: URL) -> Bool {
+    /// Switching the audio session can stall, so it happens off the main thread.
+    private static func startSession(recording: Bool) async throws {
+        try await Task.detached {
+            let session = AVAudioSession.sharedInstance()
+            if recording {
+                try session.setCategory(.playAndRecord, mode: .default, options: .defaultToSpeaker)
+            } else {
+                try session.setCategory(.playback)
+            }
+            try session.setActive(true)
+        }.value
+    }
+
+    func record(to url: URL) async -> Bool {
         stopPlaying()
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: .defaultToSpeaker)
-            try AVAudioSession.sharedInstance().setActive(true)
+            try await VoiceClips.startSession(recording: true)
             let recorder = try AVAudioRecorder(url: url, settings: [
                 AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44_100,
                 AVNumberOfChannelsKey: 1, AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue,
@@ -48,14 +60,13 @@ final class VoiceClips: NSObject, AVAudioPlayerDelegate {
         recorder?.stop()
         recorder = nil
         isRecording = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Task.detached { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         return seconds
     }
 
-    func play(_ url: URL) -> Bool {
+    func play(_ url: URL) async -> Bool {
         stopPlaying()
-        try? AVAudioSession.sharedInstance().setCategory(.playback)
-        try? AVAudioSession.sharedInstance().setActive(true)
+        try? await VoiceClips.startSession(recording: false)
         guard let player = try? AVAudioPlayer(contentsOf: url) else { return false }
         player.delegate = self
         player.play()

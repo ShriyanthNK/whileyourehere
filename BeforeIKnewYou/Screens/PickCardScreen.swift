@@ -30,9 +30,12 @@ struct PickCardScreen: View {
                 }
                 Heading(text: "Pick one. No peeking.", size: 37, world: world, centered: true).padding(.top, 26)
                 BodyText(text: "Whatever you flip is your mission.", centered: true).padding(.top, 8)
-                Spacer(minLength: 24)
-                SixCards(world: world, pick: flip)
-                Spacer(minLength: 24)
+                Spacer(minLength: 16)
+                ViewThatFits(in: .vertical) {
+                    SixCards(world: world, pick: flip)
+                    SixCards(world: world, width: 90, pick: flip)
+                }
+                Spacer(minLength: 8)
             } footer: {
                 if model.game.dealer.deepAllowed(person, model.state), model.state.pendingRedraw == nil {
                     Button { wantDeep.toggle() } label: {
@@ -105,14 +108,15 @@ struct PickCardScreen: View {
 
 struct SixCards: View {
     let world: World
+    var width: CGFloat = 104
     let pick: (Int) -> Void
     private let tilts = [-4.0, 3, -2, 4, -3, 2]
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(104), spacing: 18), count: 3), spacing: 26) {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 18), count: 3), spacing: width < 104 ? 18 : 26) {
             ForEach(0..<6, id: \.self) { i in
                 Button { pick(i) } label: {
-                    CardBack(world: world, width: 104, height: 152).rotationEffect(.degrees(tilts[i]))
+                    CardBack(world: world, width: width, height: width * 152 / 104).rotationEffect(.degrees(tilts[i]))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Face-down card, \(i + 1) of 6")

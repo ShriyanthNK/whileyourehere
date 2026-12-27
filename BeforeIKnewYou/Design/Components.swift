@@ -21,9 +21,8 @@ struct Heading: View {
         }
         .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
-        .accessibilityAddTraits(isHeader ? .isHeader : [])
+        // VoiceOver reads it as one sentence, not word by word.
+        .accessibilityRepresentation { Text(text).accessibilityAddTraits(isHeader ? .isHeader : []) }
     }
 }
 
@@ -289,6 +288,7 @@ struct Tag: View {
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 14).padding(.vertical, 5)
             .background(fill, in: .capsule)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -334,6 +334,7 @@ struct BottomSheet<Content: View>: View {
                 ScrollView { VStack(spacing: 10) { content }.padding(20) }
             }
             .frame(maxWidth: .infinity)
+            .font(.body())
             .foregroundStyle(Color.ink)
             .background {
                 UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32)

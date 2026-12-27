@@ -46,9 +46,11 @@ struct PaperNote: View {
                 Spacer(minLength: 4)
                 Text("Tap to fill it in").font(.body(15, heavy: true))
             } else {
-                Art(name: item.icon, width: height < 105 ? 34 : 50, height: height < 105 ? 29 : 43)
-                Spacer(minLength: 4)
-                Text(CardText.balanced(item.title)).lineLimit(showCaption ? 3 : 2)
+                // The drawing gives up room before the words do.
+                Image(item.icon).resizable().scaledToFit()
+                    .frame(maxWidth: 50, minHeight: 18, maxHeight: 43, alignment: .leading)
+                Spacer(minLength: 2)
+                Text(CardText.balanced(item.title)).lineLimit(showCaption ? 3 : 2).layoutPriority(1)
                 if showCaption {
                     Text(item.caption).font(.body(15)).padding(.top, 3)
                 }

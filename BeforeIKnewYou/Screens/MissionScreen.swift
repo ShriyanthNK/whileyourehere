@@ -69,7 +69,6 @@ struct MissionScreen: View {
                 }
                 BigButton(title: "It’s awkward", fill: .white, text: world.ink, height: 56, size: 17) {
                     model.sheet = .help
-                    if !model.state.seenRedrawTip { model.change { $0.state.seenRedrawTip = true } }
                 }
             }
             .padding(.top, 12)
@@ -110,7 +109,7 @@ struct HelpSheet: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        BottomSheet(close: { model.sheet = nil }) {
+        BottomSheet(close: close) {
             if let open = model.state.open, let person = model.state.person(open.personID),
                let card = model.game.dealer.card(open.cardID) {
                 lines(person: person, card: card)
@@ -118,12 +117,18 @@ struct HelpSheet: View {
         }
     }
 
+    /// The tip is for the first visit only.
+    private func close() {
+        if !model.state.seenRedrawTip { model.change { $0.state.seenRedrawTip = true } }
+        model.sheet = nil
+    }
+
     @ViewBuilder private func lines(person: Person, card: Card) -> some View {
         let they = person.pronoun
         let day = model.state.schedule.talkDay.map { LocalDay.weekdayNames[$0 - 1] } ?? "next"
         HStack {
             Heading(text: "If it gets weird", size: 29, world: person.world)
-            CircleButton(kind: .close, label: "Close", fill: Color(hex: 0xE4F4F1)) { model.sheet = nil }
+            CircleButton(kind: .close, label: "Close", fill: Color(hex: 0xE4F4F1)) { close() }
         }
         HelpLine(title: "Warm \(they.object) up first",
                  line: "“\(CardText.fill(card.warmUp, name: person.name, pronoun: they, day: day))”",
@@ -133,9 +138,15 @@ struct HelpSheet: View {
         HelpLine(title: "You get a one-word answer", line: "“What happened after that?”", color: Color(hex: 0xD8E8FF))
         HelpLine(title: "It gets heavy", line: "“You don’t have to get into it.” Stopping still counts as done.",
                  color: .paleTeal)
+        if !model.state.seenRedrawTip {
+            BodyText(text: "One redraw a month, shared by everyone.", heavy: true, centered: true).padding(.top, 8)
+        }
         BodyText(text: "Does this one hit something painful?", centered: true).padding(.top, 8)
         if model.game.canRedraw {
-            BigButton(title: "Redraw it, 1 left this month", height: 58) { model.redraw() }
+            BigButton(title: "Redraw it, 1 left this month", height: 58) {
+                close()
+                model.redraw()
+            }
         } else {
             BodyText(text: model.game.redrawsLeft == 0 ? "Your redraw comes back next month."
                      : "There’s no other card to swap in.", heavy: true, centered: true)

@@ -1,0 +1,48 @@
+# Decisions
+
+Choices the project files didn't cover, or where I departed from them. One line each.
+
+## Where the app differs from a design
+- Skipping "What'd you find out?" shows screen 13 quietly ("It counts.", blank note, dots, no confetti) instead of going straight Home, so finishing always gets its own moment.
+- The "Flip it" and "See it" buttons on Home are 56 pt tall, not 48 as drawn, because main buttons must be at least 56.
+- Home tightens its spacing on phones shorter than the design once the status bar and home bar are taken out.
+- Note colors follow the order finds were made (first one pink); the pictures don't agree with each other on this.
+- Deep finds get a small purple star magnet.
+
+## Setup and Ready
+- A skipped age is treated as safe for 13 to 17; a skipped "live with them" counts as not living together.
+- "Nothing, I'm just curious" and a skipped obstacle both mean any Light first card.
+- "Someone else" asks for name, pronoun and place on the same page; there's no design for it.
+- Ready has its own one-line box text for the answers the design doesn't show.
+
+## Cards and dealing
+- The first-card rule applies to each person's first card.
+- "It's awkward" adds "This app is making me ask." to the first opener; "never know what to ask" shows the follow-up too; "don't talk much" offers the warm-up text first.
+- A deck stays locked until the others have been used; after a full round only the one just used stays locked.
+- A deck holding only Deep cards that aren't allowed yet counts as empty for now.
+- A pending redraw holds the open slot for that person, so switching can't dodge it.
+- All 30 cards are open to all ages; two (both Real) are about the parents as a couple.
+- The ten weakest cards were rewritten after drafting: dd-purchase, dd-friends, dd-gamble, by-poster, by-saturday, by-worried, ls-song, ls-friend, ls-lesson, ls-seen.
+- One card says "your mom" or "your dad" when that's the name in use, "your parent" otherwise.
+
+## Dates and streak
+- Before screen 14, the talk day is Sunday and the pace is weekly.
+- A card that was never flipped when its date passed rolls to the next date and pauses the streak; an open card keeps its date.
+- A card is late only if the date has passed both where you are and where the date was set, so travel never costs a streak.
+- The slower pace is offered once, ever.
+
+## People and finds
+- Removing Mom or Dad and adding them back restores their finds and used cards.
+- Going back from "What'd you find out?" goes Home and leaves a blank note.
+- Tapping a blank note opens it for filling in.
+- The export groups finds by person, so two people with the same name stay separate.
+
+## Tips and extras
+- Swipe tip: "Swipe sideways to switch between them." on Home until tapped away or used.
+- Redraw tip: "One redraw a month, shared by everyone." the first time the help sheet opens.
+- Messages for camera or microphone off, photos that fail, and blocked reminders are written in the same voice; there's no design for them.
+
+## Build
+- The project file is hand-written with file-system-synchronized folders; XcodeGen wasn't needed.
+- SwiftData keeps one record per person, per find and one for everything else, each holding encoded rules types.
+- Debug builds have a few extra `-screen` names for states without a design (see `BeforeIKnewYou/App/Debug.swift`).

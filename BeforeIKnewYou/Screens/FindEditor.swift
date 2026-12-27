@@ -200,7 +200,7 @@ struct VoicePlayer: View {
     var body: some View {
         HStack(spacing: 16) {
             Button {
-                if voice.isPlaying { voice.stopPlaying() } else { failed = !voice.play(model.media.url(file)) }
+                if voice.isPlaying { voice.stopPlaying() } else { Task { failed = await !voice.play(model.media.url(file)) } }
             } label: {
                 Image(systemName: voice.isPlaying ? "stop.fill" : "play.fill")
                     .font(.system(size: 20, weight: .black))
@@ -264,8 +264,11 @@ struct RecorderSheet: View {
                 BigButton(title: "Keep it") { keep() }
             } else {
                 BigButton(title: "Start recording", fill: .pink, text: .ink) {
+                    // A second tap while it starts would begin a second file.
+                    guard name.isEmpty || failed else { return }
                     name = model.media.newName("m4a")
-                    failed = !voice.record(to: model.media.url(name))
+                    failed = false
+                    Task { failed = await !voice.record(to: model.media.url(name)) }
                 }
             }
             LinkButton(title: "Cancel") {

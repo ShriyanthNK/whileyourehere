@@ -65,7 +65,10 @@ final class AppModel {
     }
 
     func show(_ id: UUID) {
-        change { $0.state.lastViewed = id }
+        change {
+            if $0.state.activePeople.count > 1, $0.state.lastViewed != id { $0.state.seenSwipeTip = true }
+            $0.state.lastViewed = id
+        }
     }
 
     /// Moves to the neighbouring person, wrapping around.

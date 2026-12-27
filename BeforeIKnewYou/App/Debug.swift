@@ -82,6 +82,8 @@ struct Examples {
         state.schedule.nextDue = day(12, 27)
         state.schedule.dueZone = TimeZone.current.identifier
         state.stripVisits = 3
+        state.seenSwipeTip = true
+        state.seenRedrawTip = true
     }
 
     private var momFinds: [(String, String, LocalDay, String)] {
@@ -271,6 +273,14 @@ struct Examples {
             after = {
                 if name == "settings" { model.tab = .settings } else { model.overlay = .person(mom.id) }
             }
+        case "tip-swipe":
+            var (s, _, _) = family()
+            s.seenSwipeTip = false
+            state = s
+        case "tip-redraw":
+            state = openState("dd-haircut", first: true, route: .mission, filled: false)
+            state.seenRedrawTip = false
+            after = { model.sheet = .help }
         case "tomorrow":
             var (s, _, _) = family()
             s.lastFinished = day(12, 24)

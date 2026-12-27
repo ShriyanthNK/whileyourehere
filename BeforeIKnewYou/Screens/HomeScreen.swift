@@ -47,8 +47,14 @@ struct HomePage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    HomeHeader(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 4 : 12)
+                    HomeHeader(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 8 : 12)
                     HomePanel(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 10 : 18)
+                    if people.count > 1, !model.state.seenSwipeTip {
+                        TipLine(text: "Swipe sideways to switch between them.") {
+                            model.change { $0.state.seenSwipeTip = true }
+                        }
+                        .padding(.horizontal, 20).padding(.top, 10)
+                    }
                     if model.state.paceOfferShowing { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
                     HStack(alignment: .top, spacing: 0) {
                         let index = people.firstIndex { $0.id == person.id } ?? 0
@@ -187,7 +193,7 @@ struct HomePanel: View {
     }
 
     private func button(_ text: String, action: @escaping () -> Void) -> some View {
-        BigButton(title: text, fill: person.world.button, text: person.world.onButton, height: 48, size: 18, action: action)
+        BigButton(title: text, fill: person.world.button, text: person.world.onButton, height: 56, size: 18, action: action)
             .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
     }
 
@@ -255,6 +261,29 @@ struct BlinkingCard: View {
                 try? await Task.sleep(for: .seconds(0.2))
                 shut = false
             }
+    }
+}
+
+/// A one-line tip, shown until it's tapped away.
+struct TipLine: View {
+    let text: String
+    let dismiss: () -> Void
+
+    var body: some View {
+        Button(action: dismiss) {
+            HStack(spacing: 10) {
+                Text(CardText.balanced(text)).font(.body(16, heavy: true)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "xmark").font(.system(size: 14, weight: .black))
+            }
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .frame(minHeight: 44)
+            .background(.white, in: .rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Closes this tip")
+        .accessibilityIdentifier("tip")
     }
 }
 
