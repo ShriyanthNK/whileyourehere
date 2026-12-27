@@ -106,23 +106,81 @@ struct PickCardScreen: View {
     }
 }
 
+/// The six cards are dealt out from below, then one winks now and then while they wait.
 struct SixCards: View {
     let world: World
     var width: CGFloat = 104
     let pick: (Int) -> Void
     private let tilts = [-4.0, 3, -2, 4, -3, 2]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How many have left the deck so far.
+    @State private var out = 0
+    @State private var winking: Int?
+
+    private var gap: CGFloat { width < 104 ? 18 : 26 }
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 18), count: 3), spacing: width < 104 ? 18 : 26) {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 18), count: 3), spacing: gap) {
             ForEach(0..<6, id: \.self) { i in
+                let waiting = !reduceMotion && i >= out
                 Button { pick(i) } label: {
-                    CardBack(world: world, width: width, height: width * 152 / 104).rotationEffect(.degrees(tilts[i]))
+                    CardBack(world: world, width: width, height: width * 152 / 104)
+                        .overlay { if winking == i { Wink(world: world).padding(7) } }
+                        .rotationEffect(.degrees(tilts[i] + (winking == i ? 5 : 0)))
+                        .scaleEffect(winking == i ? 1.06 : 1)
                 }
                 .buttonStyle(.plain)
+                // All six start in one stack under the middle of the grid.
+                .rotationEffect(.degrees(waiting ? -tilts[i] * 4 : 0))
+                .offset(x: waiting ? Double(1 - i % 3) * (width + 18) : 0,
+                        y: waiting ? (i < 3 ? 520 : 340) : 0)
+                .opacity(waiting ? 0 : 1)
                 .accessibilityLabel("Face-down card, \(i + 1) of 6")
                 .accessibilityIdentifier("card \(i + 1)")
             }
         }
+        .task(id: reduceMotion) { await play() }
+    }
+
+    private func play() async {
+        guard !reduceMotion else { return }
+        // Let the page arrive first.
+        try? await Task.sleep(for: .seconds(0.25))
+        while out < 6, !Task.isCancelled {
+            withAnimation(.spring(duration: 0.45, bounce: 0.25)) { out += 1 }
+            Haptics.light()
+            try? await Task.sleep(for: .seconds(0.09))
+        }
+        var last = 0
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(Double.random(in: 1.6...2.8)))
+            guard !Task.isCancelled else { return }
+            last = (last + Int.random(in: 1...5)) % 6
+            withAnimation(.spring(duration: 0.25, bounce: 0.5)) { winking = last }
+            try? await Task.sleep(for: .seconds(0.55))
+            withAnimation(.spring(duration: 0.25)) { winking = nil }
+        }
+    }
+}
+
+/// Drawn over a card back: hides the right eye and puts a shut one there.
+private struct Wink: View {
+    let world: World
+
+    var body: some View {
+        Canvas { context, size in
+            // The same 102 by 144 card that every back is drawn on.
+            let k = min(size.width / 102, size.height / 144)
+            context.translateBy(x: (size.width - 102 * k) / 2, y: (size.height - 144 * k) / 2)
+            context.scaleBy(x: k, y: k)
+            context.fill(Path(ellipseIn: CGRect(x: 55, y: 60, width: 14, height: 14)), with: .color(.white))
+            var eye = Path()
+            eye.move(to: CGPoint(x: 56.5, y: 68))
+            eye.addQuadCurve(to: CGPoint(x: 67.5, y: 68), control: CGPoint(x: 62, y: 61))
+            context.stroke(eye, with: .color(world == .garage ? .brown : .ink),
+                           style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+        }
+        .allowsHitTesting(false)
     }
 }
 
