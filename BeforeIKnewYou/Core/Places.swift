@@ -23,11 +23,18 @@ extension World {
         return allCases.first { !used.contains($0) } ?? .garden
     }
 
-    /// Words for family, where "Mom before Mom" reads right. A first name would not.
-    static func isFamilyTitle(_ name: String) -> Bool {
-        let titles: Set<String> = ["mom", "mum", "mommy", "mummy", "mama", "mamma", "ma", "amma", "ammi", "mami",
-                                   "nanna", "dad", "daddy", "papa", "pa", "appa", "abba", "baba", "papi", "pops"]
-        let all = words.reduce(titles) { $0.union($1.1) }
-        return name.lowercased().split { !$0.isLetter }.contains { all.contains(String($0)) }
+    private static let parentTitles: Set<String> = ["mom", "mum", "mommy", "mummy", "mama", "mamma", "ma", "amma", "ammi",
+        "mami", "nanna", "dad", "daddy", "papa", "pa", "appa", "abba", "baba", "papi", "pops", "stepmom", "stepdad"]
+
+    private static func says(_ name: String, _ titles: Set<String>) -> Bool {
+        name.lowercased().split { !$0.isLetter }.contains { titles.contains(String($0)) }
     }
+
+    static func isParentTitle(_ name: String) -> Bool { says(name, parentTitles) }
+
+    /// Grandparents, aunts and uncles.
+    static func isElderTitle(_ name: String) -> Bool { says(name, words.reduce([]) { $0.union($1.1) }) }
+
+    /// Words for family, where "Mom before Mom" reads right. A first name would not.
+    static func isFamilyTitle(_ name: String) -> Bool { isParentTitle(name) || isElderTitle(name) }
 }

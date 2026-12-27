@@ -20,6 +20,9 @@ struct Dealer {
     func fits(_ card: Card, _ person: Person, _ state: GameState) -> Bool {
         // A skipped question takes the safest answer.
         if card.deck == .loveStory, person.skipLove == true { return false }
+        // Someone added under their own name may be a brother or a friend.
+        if let from = card.from, person.kind == .other, !World.isParentTitle(person.name),
+           !(from == "elder" && World.isElderTitle(person.name)) { return false }
         if !card.ages.contains(state.age ?? .teen) { return false }
         if card.needsInPerson, (state.living ?? .no) == .no { return false }
         if card.aboutCouple, !(state.couple && person.kind != .other) { return false }
@@ -144,7 +147,8 @@ struct Dealer {
         if !locked.contains(deck) { locked.append(deck) }
         let withCards = Deck.allCases.filter { d in remaining(person, state).contains { $0.deck == d } }
         // Once every deck has had a turn, only the one just used stays locked.
-        return withCards.allSatisfy(locked.contains) ? [deck] : locked
+        // Never more than two locked, however many decks there are.
+        return withCards.allSatisfy(locked.contains) || locked.count >= 3 ? [deck] : locked
     }
 
     // MARK: The deal

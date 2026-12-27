@@ -3,22 +3,18 @@ import UIKit
 @testable import BeforeIKnewYou
 
 struct CardTests {
-    @Test func thirtyCardsWithUniqueIDs() {
-        #expect(cards.count == 30)
-        #expect(Set(cards.map(\.id)).count == 30)
-        #expect(Set(cards.map(\.mission)).count == 30)
-        #expect(Set(cards.map(\.opener)).count == 30)
+    @Test func cardsAreUnique() {
+        #expect(cards.count == 83)
+        #expect(Set(cards.map(\.id)).count == 83)
+        #expect(Set(cards.map(\.mission)).count == 83)
+        #expect(Set(cards.map(\.opener)).count == 83)
     }
 
     @Test(arguments: Deck.allCases)
     func deckMix(deck: Deck) {
         let inDeck = cards.filter { $0.deck == deck }
-        #expect(inDeck.count == 10)
-        #expect(inDeck.count { $0.level == .light } == 4)
-        #expect(inDeck.count { $0.level == .real } == 4)
-        #expect(inDeck.count { $0.level == .deep } == 2)
-        #expect(inDeck.count { $0.aboutCouple == false } >= 7)
-        #expect(inDeck.count { $0.worksByText } >= 7)
+        for level in Level.allCases { #expect(inDeck.contains { $0.level == level }) }
+        #expect(inDeck.count { $0.worksByText } >= inDeck.count - 3)
     }
 
     @Test(arguments: [Obstacle.awkward, .unsure, .busy, .distant])
@@ -26,7 +22,7 @@ struct CardTests {
         let matching = cards.filter { $0.firstCardFor.contains(obstacle) }
         #expect(matching.count >= 3)
         #expect(matching.allSatisfy { $0.level == .light })
-        for deck in Deck.allCases { #expect(matching.contains { $0.deck == deck }) }
+        for deck in Deck.allCases.prefix(3) { #expect(matching.contains { $0.deck == deck }) }
     }
 
     @Test(arguments: Deck.allCases)

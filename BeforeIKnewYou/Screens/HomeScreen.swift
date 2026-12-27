@@ -593,26 +593,34 @@ struct DeckShelf: View {
 
     private var decks: some View {
         let open = model.game.dealer.openDecks(person, model.state)
+        // A deck with nothing left for this person isn't offered at all.
+        let stocked = Set(model.game.dealer.remaining(person, model.state).map(\.deck))
         return VStack(alignment: .leading, spacing: 8) {
             Text("Or pick a deck").font(.head(20, person.world)).accessibilityAddTraits(.isHeader)
                 .foregroundStyle(person.world.theme.deckHeading)
-            HStack(spacing: 10) {
-                ForEach(Deck.allCases.filter { $0 != .loveStory || person.skipLove != true }, id: \.self) { deck in
-                    let available = open.contains(deck)
-                    Button { model.startPick(person, deck: deck) } label: {
-                        VStack(spacing: 4) {
-                            if !available { Image(systemName: "lock.fill") }
-                            Heading(text: deck.title, size: 16, world: person.world, centered: true, isHeader: false)
+            ScrollView(.horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(Deck.allCases.filter { stocked.contains($0) }, id: \.self) { deck in
+                        let available = open.contains(deck)
+                        Button { model.startPick(person, deck: deck) } label: {
+                            VStack(spacing: 4) {
+                                if !available { Image(systemName: "lock.fill") }
+                                Heading(text: deck.title, size: 16, world: person.world, centered: true, isHeader: false)
+                            }
                         }
+                        .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
+                                                       radius: person.world.theme.deckRadius, minHeight: 74))
+                        // Three and a bit fit, so it's clear the row slides.
+                        .containerRelativeFrame(.horizontal) { width, _ in max(0, (width - 30) / 3.25) }
+                        .disabled(!available)
+                        .opacity(available ? 1 : 0.45)
+                        .accessibilityLabel(available ? deck.title : "\(deck.title), locked")
+                        .accessibilityIdentifier(deck.title)
                     }
-                    .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
-                                                   radius: person.world.theme.deckRadius, minHeight: 74))
-                    .disabled(!available)
-                    .opacity(available ? 1 : 0.45)
-                    .accessibilityLabel(available ? deck.title : "\(deck.title), locked")
-                    .accessibilityIdentifier(deck.title)
                 }
+                .padding(.bottom, 6)
             }
+            .scrollIndicators(.hidden)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }

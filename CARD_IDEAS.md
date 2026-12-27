@@ -1,6 +1,6 @@
 # Card ideas
 
-Ideas only. Nothing here is in the app yet. Tick what you like and they can be added to `Cards.json`.
+Everything here except Same Room is now in `Cards.json` (added 2026-12-27). Tick what you like and they can be added to `Cards.json`.
 
 All questions below are newly written. The category ideas lean on what physical decks already sell: [Parents Are Human](https://parentsarehuman.com) (its own site says over 200,000 sold, two depth levels) and past/present/future splits like [this family deck](https://www.cultivatewhatmatters.com/products/family-conversation-card-deck). Don't copy their questions; that would be a copyright problem. They have [free cards](https://parentsarehuman.com/pages/free-cards) worth a look for tone.
 

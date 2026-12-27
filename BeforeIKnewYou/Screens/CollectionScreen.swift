@@ -87,6 +87,7 @@ struct FilterRow: View {
                 chip(Deck.dumbDecisions.title, .dumbDecisions)
                 chip(Deck.loveStory.title, .loveStory)
                 chip(Deck.beforeYouExisted.title, .beforeYouExisted)
+                ForEach(Deck.allCases.dropFirst(3), id: \.self) { chip($0.title, $0) }
             }
             .padding(.horizontal, 20)
         }

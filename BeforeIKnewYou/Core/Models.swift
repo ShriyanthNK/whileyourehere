@@ -1,12 +1,18 @@
 import Foundation
 
 enum Deck: String, Codable, CaseIterable {
-    case loveStory, beforeYouExisted, dumbDecisions
+    case loveStory, beforeYouExisted, dumbDecisions, foodStories, firstJobs, growingUp, myAge, littleMe, rightNow
     var title: String {
         switch self {
         case .loveStory: "Love Story"
         case .beforeYouExisted: "Before You Existed"
         case .dumbDecisions: "Dumb Decisions"
+        case .foodStories: "Food Stories"
+        case .firstJobs: "First Jobs"
+        case .growingUp: "Growing Up"
+        case .myAge: "At My Age"
+        case .littleMe: "When I Was Little"
+        case .rightNow: "Right Now"
         }
     }
 }
@@ -115,6 +121,8 @@ struct Card: Codable, Identifiable, Hashable {
     var aboutCouple: Bool
     var worksByText: Bool
     var firstCardFor: [Obstacle]
+    /// "parent" or "elder" when the card only makes sense from someone like that.
+    var from: String?
 }
 
 /// One card a person has been given.

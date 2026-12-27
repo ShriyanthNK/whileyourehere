@@ -61,6 +61,12 @@ extension Deck {
         case .loveStory: .pink
         case .beforeYouExisted: .blue
         case .dumbDecisions: world.theme.deckYellow
+        case .foodStories: Color(hex: 0xFF8A5C)
+        case .firstJobs: Color(hex: 0x6FD08C)
+        case .growingUp: Color(hex: 0xB9A2FF)
+        case .myAge: Color(hex: 0x5FD6D0)
+        case .littleMe: Color(hex: 0xFFB3D1)
+        case .rightNow: Color(hex: 0xC9E265)
         }
     }
     var textColor: Color {
@@ -68,6 +74,12 @@ extension Deck {
         case .loveStory: Color(hex: 0x3D0418)
         case .beforeYouExisted: Color(hex: 0x06233F)
         case .dumbDecisions: Color(hex: 0x3D2B00)
+        case .foodStories: Color(hex: 0x3D1400)
+        case .firstJobs: Color(hex: 0x06301A)
+        case .growingUp: Color(hex: 0x1F0A52)
+        case .myAge: Color(hex: 0x063536)
+        case .littleMe: Color(hex: 0x3D0418)
+        case .rightNow: Color(hex: 0x263000)
         }
     }
 }
