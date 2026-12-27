@@ -49,3 +49,19 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The project file is hand-written with file-system-synchronized folders; XcodeGen wasn't needed.
 - SwiftData keeps one record per person, per find and one for everything else, each holding encoded rules types.
 - Debug builds have a few extra `-screen` names for states without a design (see `BeforeIKnewYou/App/Debug.swift`).
+- With no talk day, due dates count days ("due in a week") instead of naming a weekday.
+- Setup answers carry small pictures and wait a quarter second after a tap; setup pieces drop in once and nothing loops.
+- The "who" step hangs from the top so picking someone never moves the choices, and the card pair is gone from it.
+- Bottom sheets use the system sheet, so they slide and drag natively.
+- Settings and the screens under it take the current person's place (teal fridge or yellow garage).
+- The talk day is picked in our own sheet, not a system menu.
+- Turning reminders on in Settings shows our "Want a nudge?" sheet before Apple's one-time pop-up.
+- Pace buttons use two short lines.
+- A second reminder ask: if they chose "Set it, no reminders", a small sheet with "Remind me" and "No thanks" shows once on Home after their fourth find (or the next one, if that day had a review ask). It's skipped if reminders are on or Apple's pop-up was already answered.
+- The card screen says "No rush. It stays open until you’ve talked." unless the card is past due.
+- The main action on Home is a full-width button above the tab bar; the card itself still taps. Remove (person) and Cancel (recorder) are small and up top.
+- Opening animation "Wink and zoom": timings live in Opening/OpeningCard.swift. It plays once per fresh launch, is skipped from a reminder tap, and is a 0.2 s fade with Reduce Motion.
+- The opening dives into whatever page the app restores, including a half-finished step, since closing must lose nothing.
+- Pink cheeks show during the wink (an added touch; Opening.blush = 0 removes them).
+- Entrance animations on the page underneath are skipped during the opening, so the page is complete when it shows.
+- A reminder tap goes to the open card, or Home if none is picked.

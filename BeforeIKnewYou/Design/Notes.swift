@@ -37,6 +37,8 @@ struct PaperNote: View {
     var tilt: Double = 0
     var showCaption = false
 
+    private var room: CGFloat { item.find.isBlank ? max(height, 98) : height }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if item.find.isBlank {
@@ -60,7 +62,8 @@ struct PaperNote: View {
         .foregroundStyle(Color.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, height < 105 ? 8 : 11)
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
+        // A blank note has three lines of its own to fit.
+        .frame(maxWidth: .infinity, minHeight: room, maxHeight: room, alignment: .leading)
         .background(item.find.isBlank ? .white : item.color)
         .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(8) } }
         .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.18)).offset(y: 4) }

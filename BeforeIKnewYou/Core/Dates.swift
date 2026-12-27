@@ -12,6 +12,17 @@ enum DueDates {
         return candidate
     }
 
+    /// How long is left, for someone with no usual talk day.
+    static func countdown(_ days: Int) -> String {
+        switch days {
+        case 0: "today"
+        case 1: "tomorrow"
+        case 7: "in a week"
+        case 14: "in 2 weeks"
+        default: "in \(days) days"
+        }
+    }
+
     /// The first due date after setup or after a change of pace or day.
     static func first(pace: Pace, talkDay: Int?, from today: LocalDay) -> LocalDay {
         guard let talkDay else {
@@ -44,6 +55,13 @@ enum DueDates {
 
 /// When a card's one reminder goes off.
 enum ReminderPlan {
+    /// The one second ask, for someone who said no on our screen. It waits for a find, and never
+    /// shares a day with the review ask.
+    static func asksAgain(finds: Int, declined: Bool, askedBefore: Bool, remindersOn: Bool,
+                          findToday: Bool, reviewToday: Bool) -> Bool {
+        declined && !askedBefore && !remindersOn && finds >= 4 && findToday && !reviewToday
+    }
+
     static func fireDate(due: LocalDay, pace: Pace, now: Date, zone: TimeZone) -> Date? {
         let early = due.adding(pace == .twiceWeekly ? -1 : -2).date(hour: 18, in: zone)
         if early > now { return early }

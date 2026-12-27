@@ -53,13 +53,15 @@ struct ReadyScreen: View {
                 Spacer()
             }
             Art(name: lead.world.placeName, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
+                .popIn(0.15, rise: -40, tilt: -8)
             Heading(text: "\(lead.name)’s \(lead.world.placeName) is ready", size: 38, world: lead.world, centered: true)
                 .padding(.top, 14)
-            SeasonDots(season: 1, done: 1, total: 5, ink: lead.world.ink).padding(.top, 14)
+                .popIn(0.3)
+            SeasonDots(season: 1, done: 1, total: 5, ink: lead.world.ink).popIn(0.5).padding(.top, 14)
             BodyText(text: "Setup counts. You’re already 1 of 5 in.", size: 17, heavy: true, centered: true)
                 .padding(.top, 9)
             VStack(spacing: 9) {
-                ForEach(changes) { change in
+                ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
                     VStack(alignment: .leading, spacing: 2) {
                         BodyText(text: change.id)
                         BodyText(text: change.effect, size: 18, heavy: true)
@@ -69,6 +71,7 @@ struct ReadyScreen: View {
                     .padding(.vertical, 13)
                     .background(.white, in: .rect(cornerRadius: 22))
                     .accessibilityElement(children: .combine)
+                    .popIn(0.65 + Double(index) * 0.12, rise: 28)
                 }
             }
             .padding(.top, 18)

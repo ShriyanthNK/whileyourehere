@@ -380,3 +380,37 @@ struct ReviewTests {
         #expect(moment(ended: true, lastAskDaysAgo: 60))
     }
 }
+
+struct CountdownTests {
+    /// With no talk day, naming a weekday reads as if the app picked one.
+    @Test func noTalkDayCountsDaysInsteadOfNamingOne() {
+        #expect(DueDates.countdown(0) == "today")
+        #expect(DueDates.countdown(1) == "tomorrow")
+        #expect(DueDates.countdown(3) == "in 3 days")
+        #expect(DueDates.countdown(7) == "in a week")
+        #expect(DueDates.countdown(14) == "in 2 weeks")
+        #expect(DueDates.countdown(10) == "in 10 days")
+    }
+}
+
+struct SecondReminderAskTests {
+    func due(finds: Int = 4, declined: Bool = true, asked: Bool = false, on: Bool = false,
+             findToday: Bool = true, reviewToday: Bool = false) -> Bool {
+        ReminderPlan.asksAgain(finds: finds, declined: declined, askedBefore: asked, remindersOn: on,
+                               findToday: findToday, reviewToday: reviewToday)
+    }
+
+    @Test func onceAfterTheFourthFindForSomeoneWhoSaidNo() {
+        #expect(due())
+        #expect(due(finds: 3) == false)
+        #expect(due(declined: false) == false)
+        #expect(due(asked: true) == false)
+        #expect(due(on: true) == false)
+    }
+
+    @Test func aReviewTheSameDayPushesItToTheNextFind() {
+        #expect(due(reviewToday: true) == false)
+        #expect(due(finds: 5, findToday: false) == false)
+        #expect(due(finds: 5))
+    }
+}

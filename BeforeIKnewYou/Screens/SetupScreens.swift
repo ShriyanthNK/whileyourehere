@@ -34,29 +34,64 @@ struct SetupBar: View {
     }
 }
 
-/// One of the big white answer rows, sliding up in order.
+/// Drops a piece onto the page with a little bounce. Plays once; nothing loops.
+struct PopIn: ViewModifier {
+    var delay: Double = 0
+    var rise: CGFloat = 18
+    var tilt: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openingDone) private var openingDone
+    @State private var shown = false
+    /// Set when the page first appeared under the opening animation.
+    @State private var covered = false
+
+    func body(content: Content) -> some View {
+        let there = shown || covered || reduceMotion || !openingDone
+        content
+            .scaleEffect(there ? 1 : 0.8)
+            .rotationEffect(.degrees(there ? 0 : tilt))
+            .offset(y: there ? 0 : rise)
+            .opacity(shown || covered || !openingDone ? 1 : 0)
+            .onAppear {
+                guard openingDone else { covered = true; return }
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.4).delay(delay)) { shown = true }
+            }
+    }
+}
+
+extension View {
+    func popIn(_ delay: Double = 0, rise: CGFloat = 18, tilt: Double = 0) -> some View {
+        modifier(PopIn(delay: delay, rise: rise, tilt: tilt))
+    }
+}
+
+/// One of the big white answer rows, each with its own small picture.
 struct AnswerButton: View {
     let title: String
+    let art: String
     let index: Int
     var selected = false
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
+
+    private static let tiles: [Color] = [.yellow, .softPink, .paleBlue, .teal, .noteColors[4]]
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.body(20, heavy: true)).frame(maxWidth: .infinity, alignment: .leading)
-                .multilineTextAlignment(.leading).padding(.horizontal, 10)
+            HStack(spacing: 14) {
+                Art(name: art, width: 32, height: 32)
+                    .frame(width: 46, height: 46)
+                    .background(Self.tiles[index % Self.tiles.count], in: .rect(cornerRadius: 13))
+                    .rotationEffect(.degrees(selected && !reduceMotion ? 14 : index.isMultiple(of: 2) ? -5 : 5))
+                    .scaleEffect(selected && !reduceMotion ? 1.18 : 1)
+                    .animation(.spring(duration: 0.3, bounce: 0.6), value: selected)
+                Text(title).font(.body(20, heavy: true)).frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+            }
         }
         .buttonStyle(ChunkyButtonStyle(fill: selected ? .ink : .white, text: selected ? .white : .ink,
                                        radius: 22, minHeight: 64))
-        .offset(y: shown || reduceMotion ? 0 : 14)
-        .opacity(shown ? 1 : 0)
-        .onAppear {
-            withAnimation(.easeOut(duration: reduceMotion ? 0 : 0.24).delay(reduceMotion ? 0 : Double(index) * 0.04)) {
-                shown = true
-            }
-        }
+        .popIn(0.12 + Double(index) * 0.06, rise: 24, tilt: index.isMultiple(of: 2) ? -3 : 3)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(title)
     }
@@ -68,21 +103,30 @@ struct QuestionScreen<Value: Hashable, Drawing: View>: View {
     let background: Color
     let title: String
     let subtitle: String
-    let options: [(Value, String)]
+    let options: [(Value, String, String)]
     let selected: Value?
     let back: () -> Void
     let choose: (Value?) -> Void
     @ViewBuilder var drawing: Drawing
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The answer just tapped, held for a beat so it can be seen.
+    @State private var picked: Value?
 
     var body: some View {
         Page(background: background) {
             SetupBar(step: step, back: back) { choose(nil) }
-            drawing.frame(minHeight: 140, maxHeight: .infinity).accessibilityHidden(true)
+            drawing
+                .scaleEffect(picked == nil || reduceMotion ? 1 : 1.12)
+                .rotationEffect(.degrees(picked == nil || reduceMotion ? 0 : -6))
+                .animation(.spring(duration: 0.3, bounce: 0.6), value: picked)
+                .popIn(0.05, rise: -30, tilt: -10)
+                .frame(minHeight: 140, maxHeight: .infinity).accessibilityHidden(true)
             Heading(text: title).padding(.top, 10)
             BodyText(text: subtitle).padding(.top, 8)
             VStack(spacing: 11) {
                 ForEach(Array(options.enumerated()), id: \.element.0) { index, option in
-                    AnswerButton(title: option.1, index: index, selected: option.0 == selected) { choose(option.0) }
+                    AnswerButton(title: option.1, art: option.2, index: index,
+                                 selected: option.0 == (picked ?? selected)) { tap(option.0) }
                 }
             }
             .padding(.top, 20)
@@ -91,50 +135,164 @@ struct QuestionScreen<Value: Hashable, Drawing: View>: View {
             EmptyView()
         }
     }
+
+    private func tap(_ value: Value) {
+        guard picked == nil else { return }
+        picked = value
+        Task {
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
+            choose(value)
+            picked = nil
+        }
+    }
 }
 
+extension SetupStep {
+    var order: Int { SetupStep.allCases.firstIndex(of: self) ?? 0 }
+}
+
+/// The setup pages, sliding forward and back like pages.
 struct SetupFlow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The page shown last, to tell which way we're going.
+    @State private var previous: SetupStep?
 
     private func move(_ step: SetupStep) { model.change { $0.state.setup.step = step } }
 
     var body: some View {
+        let step = model.state.setup.step
+        let forward = step.order >= (previous ?? step).order
+        ZStack {
+            page(step)
+                .id(step)
+                .transition(reduceMotion ? .opacity : .asymmetric(
+                    insertion: .move(edge: forward ? .trailing : .leading), removal: .opacity))
+        }
+        .animation(.easeOut(duration: 0.3), value: step)
+        .onChange(of: step, initial: true) { _, new in previous = new }
+    }
+
+    @ViewBuilder private func page(_ step: SetupStep) -> some View {
         let draft = model.state.setup
-        switch draft.step {
+        switch step {
         case .welcome, .done:
             WelcomeScreen()
         case .age:
             QuestionScreen(step: 1, background: .yellow, title: "How old are you?",
                            subtitle: "So your cards fit where you are in life.",
-                           options: AgeGroup.allCases.map { ($0, $0.title) }, selected: draft.age,
+                           options: AgeGroup.allCases.map { ($0, $0.title, $0.art) }, selected: draft.age,
                            back: { move(.welcome) },
                            choose: { value in model.change { $0.state.setup.age = value; $0.state.setup.step = .living } }) {
                 Art(name: "cake", width: 150, height: 134)
             }
-            .id(draft.step)
         case .living:
             QuestionScreen(step: 2, background: .teal, title: "Do you live with them?",
                            subtitle: "So we know if you can ask in person.",
-                           options: Living.allCases.map { ($0, $0.title) }, selected: draft.living,
+                           options: Living.allCases.map { ($0, $0.title, $0.art) }, selected: draft.living,
                            back: { move(.age) },
                            choose: { value in model.change { $0.state.setup.living = value; $0.state.setup.step = .who } }) {
                 Art(name: "house", width: 190, height: 160)
             }
-            .id(draft.step)
         case .who:
             WhoScreen()
         case .obstacle:
             QuestionScreen(step: 4, background: .softPink, title: "What gets in the way?",
                            subtitle: "Your first card will work around it.",
-                           options: Obstacle.allCases.map { ($0, $0.title) }, selected: draft.obstacle,
+                           options: Obstacle.allCases.map { ($0, $0.title, $0.art) }, selected: draft.obstacle,
                            back: { move(.who) },
                            choose: { value in model.change { $0.state.setup.obstacle = value; $0.state.setup.step = .ready } }) {
                 Art(name: "awkward-bubble", width: 210, height: 166)
             }
-            .id(draft.step)
         case .ready:
             ReadyScreen()
         }
+    }
+}
+
+extension AgeGroup {
+    var art: String {
+        switch self {
+        case .teen: "bus"
+        case .young: "tape"
+        case .twenties: "bulb"
+        case .older: "record"
+        }
+    }
+}
+
+extension Living {
+    var art: String {
+        switch self {
+        case .yes: "house"
+        case .no: "car"
+        case .sometimes: "bus"
+        }
+    }
+}
+
+extension Obstacle {
+    var art: String {
+        switch self {
+        case .awkward: "face-surprised"
+        case .unsure: "bulb"
+        case .busy: "bus"
+        case .distant: "fish"
+        case .curious: "face-smile"
+        }
+    }
+}
+
+/// One of the four people to pick, drawn as a tile with its place on it.
+struct WhoTile: View {
+    let who: Who
+    let index: Int
+    let selected: Bool
+    let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var art: [String] {
+        switch who {
+        case .mom: ["fridge"]
+        case .dad: ["garage"]
+        case .both: ["fridge", "garage"]
+        case .other: ["face-smile"]
+        }
+    }
+
+    private var fill: Color {
+        switch who {
+        case .mom: .teal
+        case .dad: .mustard
+        case .both: .softPink
+        case .other: .yellow
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    ForEach(art, id: \.self) { Art(name: $0, width: art.count > 1 ? 44 : 62, height: 48) }
+                }
+                .rotationEffect(.degrees(selected && !reduceMotion ? -7 : 0))
+                .scaleEffect(selected && !reduceMotion ? 1.14 : 1)
+                Text(who.title).font(.body(19, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(Color.ink)
+            }
+            .padding(.vertical, 12).padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 112)
+            .background(selected ? fill : .white, in: .rect(cornerRadius: 24))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24).strokeBorder(Color.ink, lineWidth: selected ? 5 : 0)
+            }
+            .contentShape(.rect(cornerRadius: 24))
+            .animation(.spring(duration: 0.3, bounce: 0.55), value: selected)
+        }
+        .buttonStyle(.plain)
+        .popIn(0.12 + Double(index) * 0.06, tilt: index.isMultiple(of: 2) ? -8 : 8)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(who.title)
     }
 }
 
@@ -166,13 +324,14 @@ struct ChoiceChip: View {
     let title: String
     let selected: Bool
     let action: () -> Void
+    @Environment(\.world) private var world
 
     var body: some View {
         Button(action: action) {
             Text(title).font(.body(19, heavy: true)).multilineTextAlignment(.center)
                 .foregroundStyle(selected ? .white : Color.ink)
                 .frame(maxWidth: .infinity, minHeight: 60)
-                .background(selected ? Color.ink : .white, in: .rect(cornerRadius: 20))
+                .background(selected ? world.ink : .white, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
@@ -183,17 +342,18 @@ struct ChoiceChip: View {
 
 struct PlacePicker: View {
     @Binding var world: World
+    var compact = false
 
     var body: some View {
         HStack(spacing: 12) {
             ForEach([World.fridge, .garage], id: \.self) { place in
                 Button { world = place } label: {
-                    VStack(spacing: 12) {
-                        Art(name: place.placeName, width: 120, height: 96)
+                    VStack(spacing: compact ? 6 : 12) {
+                        Art(name: place.placeName, width: compact ? 70 : 120, height: compact ? 52 : 96)
                         Text("The \(place.placeName)").font(.body(18, heavy: true))
                     }
                     .foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, minHeight: 172)
+                    .frame(maxWidth: .infinity, minHeight: compact ? 104 : 172)
                     .background(place == .fridge ? Color.white : .mustard, in: .rect(cornerRadius: 26))
                     .overlay {
                         if world == place {
@@ -232,21 +392,20 @@ struct WhoScreen: View {
     var body: some View {
         let draft = model.state.setup
         let canGo = draft.who != nil && (draft.who != .other || !draft.otherName.trimmed.isEmpty)
+        // Everything hangs from the top, so picking someone never moves what's already there.
         Page(background: .paleBlue) {
             SetupBar(step: 3, back: { model.change { $0.state.setup.step = .living } })
-            if draft.who != .other {
-                CardPair().frame(minHeight: 176, maxHeight: .infinity)
-            }
-            Heading(text: "Who do you want to get to know?").padding(.top, 10)
+            Heading(text: "Who do you want to get to know?").padding(.top, 26)
             BodyText(text: "Tap a name to change it.").padding(.top, 8)
-            VStack(spacing: 11) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], spacing: 11) {
-                    ForEach(Who.allCases, id: \.self) { who in
-                        ChoiceChip(title: who.title, selected: draft.who == who) {
-                            model.change { $0.state.setup.who = who }
-                        }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], spacing: 11) {
+                ForEach(Array(Who.allCases.enumerated()), id: \.element) { index, who in
+                    WhoTile(who: who, index: index, selected: draft.who == who) {
+                        model.change { $0.state.setup.who = who }
                     }
                 }
+            }
+            .padding(.top, 20)
+            VStack(spacing: 11) {
                 switch draft.who {
                 case .mom:
                     NameField(label: "Call her", prompt: "Mom", text: binding(\.momName))
@@ -262,13 +421,17 @@ struct WhoScreen: View {
                 case .other:
                     NameField(label: "Their name", prompt: "What you call them", text: binding(\.otherName))
                     PronounPicker(pronoun: binding(\.otherPronoun))
-                    PlacePicker(world: binding(\.otherWorld))
+                    PlacePicker(world: binding(\.otherWorld), compact: true)
                 case nil:
                     EmptyView()
                 }
             }
-            .padding(.top, 20)
+            .id(draft.who)
+            .transition(.opacity)
+            .padding(.top, 16)
             .padding(.bottom, 14)
+            .animation(.easeOut(duration: 0.2), value: draft.who)
+            Spacer(minLength: 0)
         } footer: {
             BigButton(title: "Next", height: 60) { model.change { $0.state.setup.step = .obstacle } }
                 .disabled(!canGo)

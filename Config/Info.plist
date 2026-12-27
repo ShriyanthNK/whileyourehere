@@ -23,7 +23,12 @@
 		<string>Nunito_700Bold.ttf</string>
 		<string>Nunito_800ExtraBold.ttf</string>
 	</array>
-	<key>UILaunchScreen</key><dict/>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key><string>LaunchBackground</string>
+		<key>UIImageName</key><string>LaunchCard</string>
+		<key>UIImageRespectsSafeAreaInsets</key><false/>
+	</dict>
 	<key>UIRequiresFullScreen</key><true/>
 	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
 	<key>UIUserInterfaceStyle</key><string>Light</string>

@@ -302,6 +302,15 @@ struct Game {
         return max(1, days / 7)
     }
 
+    // MARK: Asking again about reminders
+
+    var secondReminderAskIsDue: Bool {
+        ReminderPlan.asksAgain(
+            finds: state.finds.count, declined: state.remindersDeclined == true,
+            askedBefore: state.secondReminderAskDay != nil, remindersOn: state.reminders,
+            findToday: state.finds.last?.day == today, reviewToday: state.lastReviewAsk == today)
+    }
+
     // MARK: Reviews
 
     /// Call when the person lands back on Home after a find.
@@ -313,7 +322,9 @@ struct Game {
         let ask = ReviewPolicy.shouldAsk(.init(
             finds: state.finds.count, cardWasSkipped: find.isBlank, cardWasLate: find.late,
             cardWasDeep: find.level == .deep, endedSeason: ended, today: today,
-            reminderScreenDay: state.reminderScreenDay, lastAsk: state.lastReviewAsk))
+            // Either time we asked about reminders counts, so the two never share a day.
+            reminderScreenDay: state.secondReminderAskDay == today ? today : state.reminderScreenDay,
+            lastAsk: state.lastReviewAsk))
         if ask { state.lastReviewAsk = today }
         return ask
     }

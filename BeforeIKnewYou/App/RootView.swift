@@ -7,18 +7,29 @@ struct RootView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack {
-                screen
-                if model.sheet == .switcher { SwitchSheet() }
-                if model.sheet == .help { HelpSheet() }
-            }
-            .environment(\.hasBottomInset, proxy.safeAreaInsets.bottom > 0)
+            screen
+                .sheet(item: Binding(get: { model.sheet }, set: { if $0 == nil { closeSheet() } })) { kind in
+                    switch kind {
+                    case .switcher: SwitchSheet()
+                    case .help: HelpSheet()
+                    case .talkDay: TalkDaySheet()
+                    case .reminders: ReminderSheet()
+                    case .secondAsk: ReminderSheet(again: true)
+                    }
+                }
+                .environment(\.hasBottomInset, proxy.safeAreaInsets.bottom > 0)
         }
         .onChange(of: model.shouldAskReview) { _, ask in
             guard ask else { return }
             model.shouldAskReview = false
             requestReview()
         }
+    }
+
+    /// Swiping the help sheet away counts as having seen its tip, the same as its close button.
+    private func closeSheet() {
+        if model.sheet == .help, !model.state.seenRedrawTip { model.change { $0.state.seenRedrawTip = true } }
+        model.sheet = nil
     }
 
     @ViewBuilder private var screen: some View {
@@ -70,11 +81,11 @@ struct TabBar: View {
     @Environment(\.hasBottomInset) private var hasBottomInset
 
     var body: some View {
-        // Settings is always teal; the other tabs take the person's world.
+        // Every tab takes the person's world.
         let person = model.tab == .collection
             ? model.state.person(model.collectionPerson) ?? model.currentPerson
             : model.currentPerson
-        let world = model.tab == .settings ? .fridge : person?.world ?? .fridge
+        let world = person?.world ?? .fridge
         HStack(spacing: 0) {
             tab("Home", .home, world)
             tab("Collection", .collection, world)

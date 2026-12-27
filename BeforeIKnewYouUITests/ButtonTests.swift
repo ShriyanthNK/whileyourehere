@@ -51,7 +51,7 @@ final class ButtonTests: XCTestCase {
     // MARK: Setup
 
     func testSetupButtons() {
-        app.launchArguments = ["-reset"]
+        app.launchArguments = ["-noOpening", "-reset"]
         app.launch()
         tap("Let’s go")
         see("How old are you?")
@@ -306,13 +306,15 @@ final class ButtonTests: XCTestCase {
             let control = app.switches[toggle]
             let before = control.value as? String
             control.tap()
+            // Turning reminders on for the first time goes through our own sheet, then Apple's pop-up.
+            if app.buttons["Remind me"].waitForExistence(timeout: 1) { app.buttons["Remind me"].tap() }
             let allow = springboard.buttons["Allow"]
             if allow.waitForExistence(timeout: 2) { allow.tap() }
             XCTAssertNotEqual(control.value as? String, before, "\(toggle) didn't flip")
         }
-        for day in ["Monday", "It varies", "Saturday"] {
+        for (tile, day) in [("Mon", "Monday"), ("It varies", "It varies"), ("Sat", "Saturday")] {
             tap("Day we usually talk")
-            tap(day)
+            tap(tile)
             XCTAssertTrue(app.buttons["Day we usually talk"].label.contains(day), day)
         }
         tap("Your setup answers"); see("How old are you?")

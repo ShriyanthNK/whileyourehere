@@ -48,7 +48,7 @@ struct HomePage: View {
             ScrollView {
                 VStack(spacing: 0) {
                     HomeHeader(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 8 : 12)
-                    HomePanel(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 10 : 18)
+                    HomePanel(person: person, compact: compact(proxy)).padding(.horizontal, 20).padding(.top, compact(proxy) ? 10 : 18)
                     if people.count > 1, !model.state.seenSwipeTip {
                         TipLine(text: "Swipe sideways to switch between them.") {
                             model.change { $0.state.seenSwipeTip = true }
@@ -80,6 +80,7 @@ struct HomePage: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { HomePanel(person: person, asButton: true) }
         .foregroundStyle(world.ink)
         .font(.body())
         .background { PageBackground(color: world.background, pegboard: world == .garage) }
@@ -114,6 +115,9 @@ struct HomeHeader: View {
 /// The card panel: what there is to do right now.
 struct HomePanel: View {
     let person: Person
+    /// Draws only the main button, for pinning above the tab bar.
+    var asButton = false
+    var compact = false
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -143,22 +147,40 @@ struct HomePanel: View {
         guard let due = model.state.schedule.nextDue else { return nil }
         let away = due - model.game.today
         if away == 0 { return "Due today" }
+        if away > 0, model.state.schedule.talkDay == nil { return "Due \(DueDates.countdown(away))" }
         return away > 0 && away < 7 ? "Due \(due.weekdayName)" : "Due \(due.short)"
     }
 
     var body: some View {
+        if !asButton {
+            panel
+        } else if let action {
+            BigButton(title: action.title, fill: person.world.button, text: person.world.onButton,
+                      height: 60, action: action.run)
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
+                .background(person.world.background)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private var panel: some View {
         let world = person.world
         let ink: Color = world == .fridge ? .white : .brown
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 22))
-        layout {
-            picture
+        return layout {
+            // Smaller on shorter screens, so the decks stay in view above the big button.
+            picture.scaleEffect(compact ? 0.74 : 1)
+                .frame(width: compact ? 88 : nil, height: compact ? 116 : nil)
             VStack(alignment: .leading, spacing: 8) { words }
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(ink)
-        .padding(.leading, 24).padding([.vertical, .trailing], 18)
-        .frame(maxWidth: .infinity, minHeight: 182)
+        .padding(.leading, 24).padding(.trailing, 18).padding(.vertical, compact ? 10 : 18)
+        .frame(maxWidth: .infinity, minHeight: compact ? 136 : 182)
         .background(world == .fridge ? Color.ink : .white, in: .rect(cornerRadius: 26))
+        // The card still works if tapped; the button below is the labelled way in.
+        .contentShape(.rect(cornerRadius: 26))
+        .onTapGesture { action?.run() }
     }
 
     @ViewBuilder private var picture: some View {
@@ -192,9 +214,20 @@ struct HomePanel: View {
         Heading(text: text, size: 25, world: person.world)
     }
 
-    private func button(_ text: String, action: @escaping () -> Void) -> some View {
-        BigButton(title: text, fill: person.world.button, text: person.world.onButton, height: 56, size: 18, action: action)
-            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+    /// What the big button by the thumb does right now, if there's anything to do.
+    private var action: (title: String, run: () -> Void)? {
+        switch mode {
+        case .open: ("See it", { model.go(.mission) })
+        case .openElsewhere(let other):
+            ("See it", { model.show(other.id); model.go(.mission) })
+        case .redraw, .first, .mystery: ("Flip it", { model.startPick(person) })
+        case .redrawElsewhere(let other):
+            ("See it", {
+                model.show(other.id)
+                if let other = model.currentPerson { model.startPick(other) }
+            })
+        case .out, .tomorrow: nil
+        }
     }
 
     @ViewBuilder private var words: some View {
@@ -204,34 +237,22 @@ struct HomePanel: View {
         case .open(_, let missed):
             title(missed ? "Still got this one" : "Your card is open")
             if let due, !missed { Text(due) }
-            button("See it") { model.go(.mission) }
         case .openElsewhere(let other):
             title("\(other.name)’s card is still open")
-            button("See it") {
-                model.show(other.id)
-                model.go(.mission)
-            }
         case .redraw:
             title("Pick your new card")
             if let due { Text(due) }
-            button("Flip it") { model.startPick(person) }
         case .redrawElsewhere(let other):
             title("\(other.name)’s new card is waiting")
-            button("See it") {
-                model.show(other.id)
-                if let other = model.currentPerson { model.startPick(other) }
-            }
         case .tomorrow:
             title("Next card tomorrow")
             if let due { Text(due) }
         case .first:
             title("Your first card")
             Text("It’s an easy one")
-            button("Flip it") { model.startPick(person) }
         case .mystery:
             title(person.world == .garage ? "Get \(person.name) talking" : "\(person.name)’s mystery card")
             if let due { Text(due) }
-            button("Flip it") { model.startPick(person) }
         }
     }
 }
@@ -240,6 +261,9 @@ struct HomePanel: View {
 struct BlinkingCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shut = false
+    @Environment(\.openingDone) private var openingDone
+    /// Right after the opening, it winks back sooner.
+    @State private var sawOpening = false
 
     var body: some View {
         CardBack(world: .fridge)
@@ -254,9 +278,10 @@ struct BlinkingCard: View {
                 .offset(y: -4.5)
                 .opacity(shut ? 1 : 0)
             }
-            .task {
+            .task(id: openingDone) {
+                guard openingDone else { sawOpening = true; return }
                 guard !reduceMotion else { return }
-                try? await Task.sleep(for: .seconds(0.9))
+                try? await Task.sleep(for: .seconds(sawOpening ? 0.25 : 0.9))
                 shut = true
                 try? await Task.sleep(for: .seconds(0.2))
                 shut = false
@@ -335,7 +360,7 @@ struct SideStrip: View {
                     GeometryReader { space in
                         Text(label)
                             .font(.custom("Nunito-ExtraBold", fixedSize: 15))
-                            .lineLimit(1).truncationMode(.tail)
+                            .lineLimit(1).minimumScaleFactor(0.75).truncationMode(.tail)
                             .frame(width: space.size.height)
                             .rotationEffect(.degrees(leading ? -90 : 90))
                             .position(x: space.size.width / 2, y: space.size.height / 2)
@@ -385,7 +410,7 @@ struct HomeWorld: View {
         .padding(.horizontal, person.world == .fridge ? 10 : 0)
         .padding(.top, person.world == .fridge ? (compact ? 10 : 14) : 4)
         .padding(.bottom, person.world == .fridge ? (compact ? 12 : 20) : 0)
-        .frame(maxWidth: .infinity, minHeight: compact ? 236 : 306, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: compact ? 208 : 306, maxHeight: .infinity, alignment: .top)
         .background {
             if person.world == .fridge {
                 RoundedRectangle(cornerRadius: 24).fill(Color.tealEdge)
@@ -450,9 +475,9 @@ struct HomeWorld: View {
             let shown = Array(items.prefix(3)) + items.dropFirst(3).filter(\.find.isBlank).prefix(1)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 14) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
-                                        Button { open(item) } label: { PaperNote(item: item, height: compact ? 96 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
+                                        Button { open(item) } label: { PaperNote(item: item, height: compact ? 90 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
                 }
-                if shown.count < 4 { EmptySlot(text: "Next one\ngoes here", height: compact ? 96 : 112) }
+                if shown.count < 4 { EmptySlot(text: "Next one\ngoes here", height: compact ? 90 : 112) }
             }
             .padding(.trailing, 12)
         }

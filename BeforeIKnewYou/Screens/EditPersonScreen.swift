@@ -21,13 +21,27 @@ struct EditPersonScreen: View {
 
     var body: some View {
         let object = pronoun.object
-        Page(background: .teal) {
+        // The screen wears the current person's place, not the one being picked below.
+        let theme = model.currentPerson?.world ?? .fridge
+        Page(background: theme.background, ink: theme.ink, pegboard: theme == .garage) {
             HStack {
                 CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
                 Spacer()
-                Heading(text: person.map { "Edit \($0.name)" } ?? "Add someone", size: 28, centered: true)
+                Heading(text: person.map { "Edit \($0.name)" } ?? "Add someone", size: 28, world: theme, centered: true)
                 Spacer()
-                Color.clear.frame(width: 46, height: 46)
+                // Kept small and far from Save, so it isn't hit by accident.
+                if let person, !person.removed {
+                    Button { confirmingRemove = true } label: {
+                        Text("Remove").font(.body(15, heavy: true)).lineLimit(1).fixedSize()
+                            .frame(minWidth: 46, minHeight: 46).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityLabel("Remove \(person.name)")
+                    .accessibilityIdentifier("Remove \(person.name)")
+                } else {
+                    Color.clear.frame(width: 46, height: 46)
+                }
             }
             if person == nil, kinds.count > 1 {
                 HStack(spacing: 9) {
@@ -44,19 +58,16 @@ struct EditPersonScreen: View {
             if kind == .other {
                 PronounPicker(pronoun: $pronoun).padding(.top, 16)
             }
-            Heading(text: "Pick a place for \(pronoun.possessive) finds", size: 22).padding(.top, 26)
+            Heading(text: "Pick a place for \(pronoun.possessive) finds", size: 22, world: theme).padding(.top, 26)
             PlacePicker(world: $world).padding(.top, 12)
             BodyText(text: "Any place works for anyone.").padding(.top, 14)
             Spacer(minLength: 16)
         } footer: {
-            BigButton(title: "Save", height: 62) { save() }
+            BigButton(title: "Save", fill: theme.ink, height: 62) { save() }
                 .disabled(name.trimmed.isEmpty)
                 .opacity(name.trimmed.isEmpty ? 0.4 : 1)
-            if let person, !person.removed {
-                LinkButton(title: "Remove \(person.name)") { confirmingRemove = true }.padding(.top, 6)
-                BodyText(text: "Everything you saved stays.", centered: true)
-            }
         }
+        .environment(\.world, theme)
         .confirmationDialog("Remove \(person?.name ?? "")?", isPresented: $confirmingRemove, titleVisibility: .visible) {
             Button("Remove \(person?.name ?? "")", role: .destructive) {
                 if let personID { model.change { $0.removePerson(personID) } }

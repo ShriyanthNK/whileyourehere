@@ -11,7 +11,10 @@ enum Overlay: Hashable {
     case answers
 }
 
-enum BottomSheetKind: Hashable { case switcher, help }
+enum BottomSheetKind: Hashable, Identifiable {
+    case switcher, help, talkDay, reminders, secondAsk
+    var id: Self { self }
+}
 
 @MainActor @Observable
 final class AppModel {
@@ -154,6 +157,20 @@ final class AppModel {
 
     func landedOnHome() {
         if change({ $0.takeReviewRequest() }) { shouldAskReview = true }
+        offerRemindersAgain()
+    }
+
+    /// Shows our own small screen once more, a beat after the find has landed.
+    private func offerRemindersAgain() {
+        guard game.secondReminderAskIsDue else { return }
+        Task {
+            // Nothing to offer if Apple's pop-up has already been answered.
+            guard await Reminders.isUndecided() else { return }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard state.route == .tabs, overlay == nil, sheet == nil, game.secondReminderAskIsDue else { return }
+            change { $0.state.secondReminderAskDay = $0.today }
+            sheet = .secondAsk
+        }
     }
 
     func leaveSeasonDone(_ person: UUID, keepGoing: Bool, switchTo: UUID? = nil, addSomeone: Bool = false) {
@@ -176,4 +193,28 @@ final class AppModel {
         change { $0.state = state }
     }
     #endif
+}
+
+extension AppModel {
+    /// The weekday when they have a talk day, otherwise how long is left.
+    func dueDay(_ due: LocalDay) -> String {
+        let away = due - game.today
+        return state.schedule.talkDay == nil && away >= 0 ? DueDates.countdown(away) : due.weekdayName
+    }
+}
+
+extension AppModel {
+    /// A tapped reminder goes to the card it was about, or Home when the card isn't picked yet.
+    func openFromReminder() {
+        guard state.setup.step == .done else { return }
+        sheet = nil
+        overlay = nil
+        tab = .home
+        if let open = state.open {
+            show(open.personID)
+            go(.mission)
+        } else {
+            go(.tabs)
+        }
+    }
 }

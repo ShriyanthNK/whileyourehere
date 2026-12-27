@@ -241,6 +241,8 @@ struct GameState: Codable, Hashable {
     var paceOfferMade = false
     var paceOfferShowing = false
     var reminderScreenDay: LocalDay?
+    var remindersDeclined: Bool?
+    var secondReminderAskDay: LocalDay?
     var reviewCandidate: UUID?
     var lastReviewAsk: LocalDay?
     var seenSwipeTip = false

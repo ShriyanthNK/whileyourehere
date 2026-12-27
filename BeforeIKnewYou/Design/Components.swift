@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension EnvironmentValues {
+    /// Whose place the screen is themed for.
+    @Entry var world = World.fridge
     /// True on phones with a home indicator, which already gives the tab bar its bottom space.
     @Entry var hasBottomInset = true
 }
@@ -258,14 +260,35 @@ struct SecretCard: View {
     }
 }
 
-/// The overlapping pair on Welcome and setup.
+/// The overlapping pair on Welcome. Dealt in once, and fanned again with a tap.
 struct CardPair: View {
+    var dealt = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var down = false
+    @State private var fanned = false
+    @Environment(\.openingDone) private var openingDone
+
     var body: some View {
+        let there = !dealt || down || reduceMotion || !openingDone
+        let spread: Double = fanned ? 1 : 0
         ZStack(alignment: .topLeading) {
-            CardBack(world: .fridge).rotationEffect(.degrees(-9)).offset(x: 10)
-            CardBack(world: .garage).rotationEffect(.degrees(8)).offset(x: 108)
+            CardBack(world: .fridge)
+                .rotationEffect(.degrees(there ? -9 - 8 * spread : -50))
+                .offset(x: there ? 10 - 22 * spread : -240, y: there ? 0 : 120)
+            CardBack(world: .garage)
+                .rotationEffect(.degrees(there ? 8 + 8 * spread : 50))
+                .offset(x: there ? 108 + 22 * spread : 360, y: there ? 0 : 120)
         }
         .frame(width: 232, height: 168, alignment: .topLeading)
+        .contentShape(.rect)
+        .onTapGesture {
+            guard !reduceMotion else { return }
+            withAnimation(.spring(duration: 0.35, bounce: 0.5)) { fanned.toggle() }
+        }
+        .onAppear {
+            guard openingDone else { down = true; return }
+            withAnimation(.spring(duration: 0.6, bounce: 0.35).delay(0.1)) { down = true }
+        }
         .accessibilityHidden(true)
     }
 }
@@ -321,36 +344,24 @@ struct PersonPill: View {
     }
 }
 
-/// A sheet that rises from the bottom in 0.28 seconds.
+/// The inside of a bottom sheet, sized to what it holds. The system does the sliding and dragging.
 struct BottomSheet<Content: View>: View {
     let close: () -> Void
     @ViewBuilder var content: Content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var up = false
+    @State private var height: CGFloat = 460
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Color(hex: 0x0C2426, opacity: 0.6).ignoresSafeArea()
-                .onTapGesture(perform: close)
-                .accessibilityHidden(true)
-                .opacity(up ? 1 : 0)
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: 10) { content }.padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 12)
-                ScrollView { VStack(spacing: 10) { content }.padding(20) }
-            }
-            .frame(maxWidth: .infinity)
-            .font(.body())
-            .foregroundStyle(Color.ink)
-            .background {
-                UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32)
-                    .fill(.white).ignoresSafeArea(edges: .bottom)
-            }
-            .padding(.top, 40)
-            .offset(y: up || reduceMotion ? 0 : 500)
-            .opacity(up ? 1 : 0)
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape, close)
+        ScrollView {
+            VStack(spacing: 10) { content }
+                .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 12)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .onAppear { withAnimation(.easeOut(duration: 0.28)) { up = true } }
+        .scrollBounceBehavior(.basedOnSize)
+        .font(.body())
+        .foregroundStyle(Color.ink)
+        .presentationDetents([.height(height)])
+        .presentationBackground(.white)
+        .presentationCornerRadius(32)
+        .accessibilityAction(.escape, close)
     }
 }

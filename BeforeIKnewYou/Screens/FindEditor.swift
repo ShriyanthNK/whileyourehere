@@ -263,7 +263,16 @@ struct RecorderSheet: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Heading(text: voice.isRecording ? "Recording" : "Voice clip", size: 28, centered: true)
+            // Cancel sits up here, away from the button that keeps the clip.
+            HStack {
+                Color.clear.frame(width: 46, height: 46)
+                Heading(text: voice.isRecording ? "Recording" : "Voice clip", size: 28, centered: true)
+                CircleButton(kind: .close, label: "Cancel") {
+                    if voice.isRecording { _ = voice.stopRecording() }
+                    model.media.delete(name.isEmpty ? nil : name)
+                    done(nil, 0)
+                }
+            }
             BodyText(text: "Ask if it’s okay first. Up to 5 minutes.", centered: true)
             Text(VoiceClips.clock(voice.seconds)).font(.head(56)).monospacedDigit()
             if failed { BodyText(text: "Recording couldn’t start. Try again.", heavy: true, centered: true) }
@@ -280,11 +289,6 @@ struct RecorderSheet: View {
                     failed = false
                     Task { failed = await !voice.record(to: model.media.url(name)) }
                 }
-            }
-            LinkButton(title: "Cancel") {
-                if voice.isRecording { _ = voice.stopRecording() }
-                model.media.delete(name.isEmpty ? nil : name)
-                done(nil, 0)
             }
         }
         .foregroundStyle(Color.ink)

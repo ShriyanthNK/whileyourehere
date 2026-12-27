@@ -15,31 +15,33 @@ struct SettingsScreen: View {
 
     var body: some View {
         let state = model.state
+        let world = model.currentPerson?.world ?? .fridge
         let both = state.activePeople.contains { $0.kind == .mom } && state.activePeople.contains { $0.kind == .dad }
         VStack(spacing: 0) {
-            Text("Settings").font(.head(34)).frame(maxWidth: .infinity, alignment: .leading)
+            Text("Settings").font(.head(34, world)).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(alignment: .leading, spacing: 11) {
-                    section("Your people") {
+                    section(world: world, "Your people") {
                         ForEach(state.activePeople) { person in
                             PersonRow(person: person) { model.overlay = .person(person.id) }
                         }
                         Button { model.overlay = .person(nil) } label: {
                             Text("Add someone").font(.body(17, heavy: true))
-                                .frame(maxWidth: .infinity, minHeight: 46).background(Color.yellow)
+                                .frame(maxWidth: .infinity, minHeight: 46)
+                                .foregroundStyle(world.onButton).background(world.button)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Add someone")
                     }
-                    section("How often you get a card") {
-                        PaceRow(selected: state.schedule.pace, onColor: .yellow, onText: .ink) { pace in
+                    section(world: world, "How often you get a card") {
+                        PaceRow(selected: state.schedule.pace, onColor: world.button, onText: world.onButton) { pace in
                             model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
                         }
                         .padding(6)
                     }
-                    section("Reminders") {
+                    section(world: world, "Reminders") {
                         SwitchRow(title: "Nudge me before a card is due", isOn: Binding(
                             get: { state.reminders && !blocked }, set: setReminders))
                         if blocked {
@@ -51,18 +53,14 @@ struct SettingsScreen: View {
                             }
                             .padding(.horizontal, 14)
                         }
-                        Menu {
-                            ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                                Button(LocalDay.weekdayNames[day - 1]) { setDay(day) }
-                            }
-                            Button("It varies") { setDay(nil) }
-                        } label: {
+                        Button { model.sheet = .talkDay } label: {
                             row("Day we usually talk",
                                 state.schedule.talkDay.map { LocalDay.weekdayNames[$0 - 1] } ?? "It varies")
                         }
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("Day we usually talk")
                     }
-                    section("Cards and memories") {
+                    section(world: world, "Cards and memories") {
                         if both {
                             SwitchRow(title: "Cards about them as a couple", isOn: Binding(
                                 get: { state.couple },
@@ -89,20 +87,20 @@ struct SettingsScreen: View {
                 .padding(.horizontal, 20).padding(.bottom, 16)
             }
         }
-        .foregroundStyle(Color.ink)
+        .foregroundStyle(world.ink)
         .font(.body())
-        .background { PageBackground(color: .teal) }
+        .background { PageBackground(color: world.background, pegboard: world == .garage) }
         .task(id: scenePhase) { blocked = await Reminders.isBlocked() }
         .sheet(item: $export) { file in ShareSheet(items: [file.url]) }
-    }
-
-    private func setDay(_ day: Int?) {
-        model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: day) }
     }
 
     private func setReminders(_ on: Bool) {
         Task {
             if on {
+                if await Reminders.isUndecided() {
+                    model.sheet = .reminders
+                    return
+                }
                 let granted = await Reminders.requestPermission()
                 blocked = await Reminders.isBlocked()
                 model.change { $0.state.reminders = granted }
@@ -122,10 +120,11 @@ struct SettingsScreen: View {
         }
     }
 
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func section(world: World, _ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.head(20)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.head(20, world)).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content() }
+                .foregroundStyle(Color.ink)
                 .background(.white, in: .rect(cornerRadius: 20))
                 .clipShape(.rect(cornerRadius: 20))
         }

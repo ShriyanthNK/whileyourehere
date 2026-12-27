@@ -28,7 +28,8 @@ struct MissionScreen: View {
                 CircleButton(kind: .close, label: "Back to home", color: world.ink) { model.go(.tabs) }
                 Spacer()
                 if let due = model.state.schedule.nextDue {
-                    Pill(text: model.game.openCardIsMissed ? "Still got this one" : "Due \(due.weekdayName)", ink: world.ink)
+                    Pill(text: model.game.openCardIsMissed ? "Still got this one"
+                             : "Due \(model.dueDay(due))", ink: world.ink)
                 }
             }
             MissionCard(person: person, card: card).padding(.top, 18)
@@ -72,6 +73,9 @@ struct MissionScreen: View {
                 }
             }
             .padding(.top, 12)
+            if !model.game.openCardIsMissed {
+                BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, 12)
+            }
             Spacer(minLength: 14)
         } footer: {
             BigButton(title: "We talked", fill: world.button, text: world.onButton, height: 66, size: 22) {

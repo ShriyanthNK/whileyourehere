@@ -6,7 +6,8 @@ struct AnswersScreen: View {
 
     var body: some View {
         let state = model.state
-        Page(background: .teal) {
+        let world = model.currentPerson?.world ?? .fridge
+        Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
             HStack {
                 CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
                 Spacer()
@@ -21,8 +22,9 @@ struct AnswersScreen: View {
                 set { $0.obstacle = value }
             }
         } footer: {
-            BigButton(title: "Save", height: 62) { model.closeOverlay() }
+            BigButton(title: "Save", fill: world.ink, height: 62) { model.closeOverlay() }
         }
+        .environment(\.world, world)
     }
 
     private func set(_ edit: (inout GameState) -> Void) {
@@ -34,7 +36,7 @@ struct AnswersScreen: View {
     private func question<V: Hashable>(_ title: String, _ options: [(V, String)], _ selected: V?,
                                        choose: @escaping (V) -> Void) -> some View {
         VStack(spacing: 9) {
-            Heading(text: title, size: 24)
+            Heading(text: title, size: 24, world: model.currentPerson?.world ?? .fridge)
             ForEach(options, id: \.0) { option in
                 ChoiceChip(title: option.1, selected: option.0 == selected) { choose(option.0) }
             }

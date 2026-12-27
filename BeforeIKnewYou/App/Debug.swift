@@ -21,7 +21,17 @@ enum DebugLaunch {
         return nil
     }
 
+    @MainActor private static func exportLaunchCard() {
+        let renderer = ImageRenderer(content: OpeningCard().rotationEffect(.degrees(Opening.startTilt))
+            .frame(width: 220, height: 270))
+        for scale in [2, 3] {
+            renderer.scale = CGFloat(scale)
+            try? renderer.uiImage?.pngData()?.write(to: URL.documentsDirectory.appending(path: "card@\(scale)x.png"))
+        }
+    }
+
     @MainActor static func model() -> AppModel {
+        if ProcessInfo.processInfo.arguments.contains("-exportLaunchCard") { exportLaunchCard() }
         let screen = argument("-screen")
         let start = argument("-now").flatMap(date) ?? (screen == nil ? nil : date("2026-12-24"))
         var clock = AppClock.system
@@ -186,15 +196,19 @@ struct Examples {
             s.route = .itsUp(find: s.finds[0].id)
             s.reminderScreenDay = nil
             state = s
-        case "remind":
+        case "remind", "remind-varies":
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
             var owner = mom
             add([("dd-haircut", "Cut her own bangs", day(12, 24), "")], to: &owner, in: &s)
             s.people = [owner]
             s.route = .remind
+            if name == "remind-varies" { s.schedule.talkDay = nil; s.schedule.nextDue = day(12, 31) }
             state = s
-        case "home-mom", "switch":
+        case "home-mom", "switch", "day-sheet", "nudge-sheet", "second-ask":
             state = family().0
+            if name == "day-sheet" { after = { model.tab = .settings; model.sheet = .talkDay } }
+            if name == "second-ask" { after = { model.sheet = .secondAsk } }
+            if name == "nudge-sheet" { after = { model.tab = .settings; model.sheet = .reminders } }
             if name == "switch" { after = { model.sheet = .switcher } }
         case "home-dad":
             var (s, mom, dad) = family()
@@ -271,12 +285,15 @@ struct Examples {
             s.people[0] = owner
             s.route = .seasonDone(person: owner.id)
             state = s
-        case "settings", "edit-person":
-            var (s, mom, _) = family()
+        case "settings", "edit-person", "settings-dad", "answers-dad":
+            var (s, mom, dad) = family()
             s.schedule.talkDay = 1
+            if name.hasSuffix("-dad") { s.lastViewed = dad.id }
             state = s
             after = {
-                if name == "settings" { model.tab = .settings } else { model.overlay = .person(mom.id) }
+                if name.hasPrefix("settings") { model.tab = .settings }
+                else if name == "answers-dad" { model.overlay = .answers }
+                else { model.overlay = .person(mom.id) }
             }
         case "tip-swipe":
             var (s, _, _) = family()

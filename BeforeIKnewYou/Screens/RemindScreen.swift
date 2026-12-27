@@ -1,5 +1,16 @@
 import SwiftUI
 
+extension Pace {
+    /// Two short lines, so the label has room around it.
+    var stacked: String {
+        switch self {
+        case .twiceWeekly: "Twice\na week"
+        case .weekly: "Weekly"
+        case .biweekly: "Every\n2 weeks"
+        }
+    }
+}
+
 /// Pace and talk day, asked only after the first find.
 struct RemindScreen: View {
     @Environment(AppModel.self) private var model
@@ -12,7 +23,7 @@ struct RemindScreen: View {
             $0.level == .deep ? "Your card is waiting."
                 : CardText.fill($0.reminder, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
         } ?? ""
-        let day = schedule.nextDue?.weekdayName ?? "Sunday"
+        let day = schedule.nextDue.map { model.dueDay($0) } ?? "soon"
 
         Page(background: .paleBlue) {
             ZStack {
@@ -59,7 +70,10 @@ struct RemindScreen: View {
                     model.finishFlow()
                 }
             }
-            LinkButton(title: "Set it, no reminders") { model.finishFlow() }.padding(.top, 4)
+            LinkButton(title: "Set it, no reminders") {
+                model.change { $0.state.remindersDeclined = true }
+                model.finishFlow()
+            }.padding(.top, 4)
             BodyText(text: "Change it anytime in Settings.", centered: true)
         }
     }
@@ -83,15 +97,17 @@ struct PaceRow: View {
         layout {
             ForEach(Pace.allCases, id: \.self) { pace in
                 Button { pick(pace) } label: {
-                    Text(pace.title).font(.body(16, heavy: true)).multilineTextAlignment(.center)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
+                    Text(typeSize.isAccessibilitySize ? pace.title : pace.stacked)
+                        .font(.body(16, heavy: true)).multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.75)
                         .foregroundStyle(pace == selected ? onText : Color.ink)
-                        .padding(4)
-                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .padding(.horizontal, 10).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 66)
                         .background(pace == selected ? onColor : .white, in: .rect(cornerRadius: 19))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(pace == selected ? .isSelected : [])
+                .accessibilityLabel(pace.title)
                 .accessibilityIdentifier(pace.title)
             }
         }
@@ -100,7 +116,9 @@ struct PaceRow: View {
 
 struct DayGrid: View {
     let selected: Int?
+    var fill: Color = .white
     let pick: (Int?) -> Void
+    @Environment(\.world) private var world
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Monday first, then "it varies".
     private let days: [Int?] = [2, 3, 4, 5, 6, 7, 1, nil]
@@ -113,7 +131,7 @@ struct DayGrid: View {
                     Text(title).font(.body(16, heavy: true)).lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(day == selected ? .white : Color.ink)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(day == selected ? Color.ink : .white, in: .rect(cornerRadius: 19))
+                        .background(day == selected ? world.ink : fill, in: .rect(cornerRadius: 19))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(day.map { LocalDay.weekdayNames[$0 - 1] } ?? "It varies")
