@@ -5,6 +5,8 @@ extension EnvironmentValues {
     @Entry var world = World.fridge
     /// True on phones with a home indicator, which already gives the tab bar its bottom space.
     @Entry var hasBottomInset = true
+    /// The smallest phones, where the usual sizes run under the bottom button.
+    @Entry var shortScreen = false
 }
 
 struct Heading: View {

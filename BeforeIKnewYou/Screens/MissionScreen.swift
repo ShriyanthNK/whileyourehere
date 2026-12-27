@@ -3,6 +3,7 @@ import SwiftUI
 struct MissionScreen: View {
     @Environment(AppModel.self) private var model
     @State private var message: String?
+    @Environment(\.shortScreen) private var short
 
     var body: some View {
         if let open = model.openCard, let person = model.state.person(open.personID),
@@ -36,38 +37,39 @@ struct MissionScreen: View {
                              : "Due \(model.dueDay(due))", ink: world.strong)
                 }
             }
-            MissionCard(person: person, card: card)
+            // The warm-up box takes the drawing's place on the smallest phones.
+            MissionCard(person: person, card: card, showArt: !(short && open.isFirst && obstacle == .distant))
                 // The card turns over to meet you.
                 .popIn(0.05, from: .deal)
-                .padding(.top, 18)
+                .padding(.top, short ? 8 : 18)
 
             if open.isFirst && obstacle == .distant {
                 VStack(alignment: .leading, spacing: 8) {
                     BodyText(text: "Send a warm-up first")
-                    BodyText(text: "“\(warmUp)”", size: 17, heavy: true)
+                    BodyText(text: "“\(warmUp)”", size: short ? 16 : 17, heavy: true)
                     QuietButton(title: "Text the warm-up") {
                         sendingOpener = false
                         message = warmUp
                     }
                 }
                 .foregroundStyle(Color.ink)
-                .padding(.horizontal, 20).padding(.vertical, 16)
+                .padding(.horizontal, 20).padding(.vertical, short ? 10 : 16)
                 .background(.white, in: .rect(cornerRadius: 24))
-                .padding(.top, 14)
+                .padding(.top, short ? 8 : 14)
             }
 
             VStack(alignment: .leading, spacing: 5) {
                 BodyText(text: "Say this")
-                BodyText(text: "“\(opener)”", size: 19, heavy: true)
+                BodyText(text: "“\(opener)”", size: short ? 17 : 19, heavy: true)
                 if open.isFirst && obstacle == .unsure {
                     BodyText(text: "Then ask").padding(.top, 8)
                     BodyText(text: "“\(followUp)”", size: 19, heavy: true)
                 }
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 20).padding(.vertical, 16)
+            .padding(.horizontal, 20).padding(.vertical, short ? 10 : 16)
             .background(world.strong, in: .rect(cornerRadius: 24))
-            .padding(.top, 14)
+            .padding(.top, short ? 8 : 14)
             .accessibilityElement(children: .combine)
             .popIn(0.2)
 
@@ -80,14 +82,14 @@ struct MissionScreen: View {
                     model.sheet = .help
                 }
             }
-            .padding(.top, 12)
+            .padding(.top, short ? 8 : 12)
             .popIn(0.28)
             if open.missed != true {
-                BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, 12)
+                BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, short ? 6 : 12)
             }
-            Spacer(minLength: 14)
+            Spacer(minLength: short ? 0 : 14)
         } footer: {
-            BigButton(title: "We talked", fill: world.button, text: world.onButton, height: 66, size: 22, ring: world.theme.buttonRing) {
+            BigButton(title: "We talked", fill: world.button, text: world.onButton, height: short ? 56 : 66, size: 22, ring: world.theme.buttonRing) {
                 model.weTalked()
             }
         }
@@ -97,6 +99,8 @@ struct MissionScreen: View {
 struct MissionCard: View {
     let person: Person
     let card: Card
+    var showArt = true
+    @Environment(\.shortScreen) private var short
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,12 +108,14 @@ struct MissionCard: View {
                 HStack { deckTag; Spacer(); levelTag }
                 VStack { deckTag; levelTag }
             }
-            Art(name: card.icon, width: 154, height: 120).frame(height: 142)
+            if showArt {
+                Art(name: card.icon, width: short ? 100 : 154, height: short ? 78 : 120).frame(height: short ? 86 : 142)
+            }
             Heading(text: CardText.fill(card.mission, name: person.name, pronoun: person.pronoun),
-                    size: 28, world: person.world, centered: true)
+                    size: short ? 23 : 28, world: person.world, centered: true)
         }
         .foregroundStyle(person.world.strong)
-        .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 26)
+        .padding(.horizontal, 20).padding(.top, short ? 12 : 20).padding(.bottom, short ? 14 : 26)
         .background(.white, in: .rect(cornerRadius: 30))
     }
 

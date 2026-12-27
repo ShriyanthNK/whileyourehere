@@ -287,6 +287,7 @@ struct WhoTile: View {
     let selected: Bool
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.shortScreen) private var short
 
     private var art: [String] {
         switch who {
@@ -308,13 +309,13 @@ struct WhoTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            VStack(spacing: short ? 2 : 8) {
                 HStack(spacing: 4) {
                     ForEach(art, id: \.self) { name in
                         if name == "face-smile" {
-                            SmileyFace(size: 48).background(Color.yellow, in: .circle.inset(by: -4))
+                            SmileyFace(size: short ? 34 : 48).background(Color.yellow, in: .circle.inset(by: -4))
                         } else {
-                            Art(name: name, width: art.count > 1 ? 44 : 62, height: 48)
+                            Art(name: name, width: art.count > 1 ? 44 : 62, height: short ? 34 : 48)
                         }
                     }
                 }
@@ -323,8 +324,8 @@ struct WhoTile: View {
                 Text(who.title).font(.body(19, heavy: true)).lineLimit(1).minimumScaleFactor(0.7)
                     .foregroundStyle(Color.ink)
             }
-            .padding(.vertical, 12).padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 112)
+            .padding(.vertical, short ? 8 : 12).padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: short ? 80 : 112)
             .background(selected ? fill : .white, in: .rect(cornerRadius: 24))
             .overlay {
                 RoundedRectangle(cornerRadius: 24).strokeBorder(Color.ink, lineWidth: selected ? 5 : 0)
@@ -405,6 +406,7 @@ struct RelationPicker: View {
 
 struct WhoScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.shortScreen) private var short
 
     private func binding<T>(_ path: WritableKeyPath<SetupDraft, T>) -> Binding<T> {
         Binding(get: { model.state.setup[keyPath: path] },
@@ -417,8 +419,11 @@ struct WhoScreen: View {
         // Everything hangs from the top, so picking someone never moves what's already there.
         Page(background: .paleBlue) {
             SetupBar(step: 3, back: { model.change { $0.state.setup.step = .living } })
-            Heading(text: "Who do you want to get to know?").padding(.top, 26)
-            BodyText(text: "Tap a name to change it.").padding(.top, 8)
+            Heading(text: "Who do you want to get to know?").padding(.top, short ? 8 : 26)
+            // The relation question needs the room on the smallest phones.
+            if !(short && draft.who == .other) {
+                BodyText(text: "Tap a name to change it.").padding(.top, 8)
+            }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], spacing: 11) {
                 ForEach(Array(Who.allCases.enumerated()), id: \.element) { index, who in
                     WhoTile(who: who, index: index, selected: draft.who == who) {
@@ -426,7 +431,7 @@ struct WhoScreen: View {
                     }
                 }
             }
-            .padding(.top, draft.who == .other ? 12 : 20)
+            .padding(.top, draft.who == .other || short ? 10 : 20)
             VStack(spacing: 11) {
                 switch draft.who {
                 case .mom:

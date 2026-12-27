@@ -5,6 +5,7 @@ struct SeasonDoneScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.shortScreen) private var short
     @State private var landed = 0
     @State private var sharing = false
 
@@ -25,16 +26,16 @@ struct SeasonDoneScreen: View {
         let tilts = [-3.0, 2, 2, -2]
 
         return Page(background: person.world.partyFill, ink: .white) {
-            SmileyFace(world: person.world, reaction: .wink, size: 48, delay: 0.5)
-            Heading(text: "Season \(person.season), done!", size: 46, centered: true).padding(.top, 6)
+            if !short { SmileyFace(world: person.world, reaction: .wink, size: 48, delay: 0.5) }
+            Heading(text: "Season \(person.season), done!", size: short ? 36 : 46, centered: true).padding(.top, short ? 0 : 6)
             BodyText(text: "\(CardText.counted(number).capitalized) \(number == 1 ? "thing" : "things") you never knew about \(person.name).",
                      size: 18, centered: true)
-                .padding(.top, 12)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 20) {
+                .padding(.top, short ? 4 : 12)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: short ? 10 : 20) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                     Group {
                         if person.world == .fridge || person.world == .garage {
-                            PaperNote(item: item, height: items.count > 4 ? 100 : 128, tilt: tilts[i % 4])
+                            PaperNote(item: item, height: short ? 82 : items.count > 4 ? 100 : 128, tilt: tilts[i % 4])
                         } else {
                             PlaceFind(item: item, world: person.world, number: model.turn(of: item.find), scale: 0.55)
                         }
@@ -44,7 +45,7 @@ struct SeasonDoneScreen: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 14)
+            .padding(.top, short ? 10 : 14)
             if !SeasonShare.included(items.map(\.find)).isEmpty {
                 QuietButton(title: "Share it", color: .white) { sharing = true }
                     .frame(maxWidth: 200)
@@ -53,16 +54,16 @@ struct SeasonDoneScreen: View {
             Spacer(minLength: 0)
         } footer: {
             if next > 0 {
-                BodyText(text: "\(next) card\(next == 1 ? "" : "s") next. Who’s it about?", size: 22, heavy: true, centered: true)
-                    .padding(.bottom, 14)
-                BigButton(title: "Keep going with \(person.name)", fill: person.world.turnFill, text: person.world.onTurnFill, height: 62) {
+                BodyText(text: "\(next) card\(next == 1 ? "" : "s") next. Who’s it about?", size: short ? 18 : 22, heavy: true, centered: true)
+                    .padding(.bottom, short ? 8 : 14)
+                BigButton(title: "Keep going with \(person.name)", fill: person.world.turnFill, text: person.world.onTurnFill, height: short ? 52 : 62) {
                     model.leaveSeasonDone(personID, keepGoing: true)
                 }
             } else {
                 BodyText(text: "You’ve asked \(person.name) everything we’ve got.", size: 18, heavy: true, centered: true)
                     .padding(.bottom, 14)
                 if other == nil {
-                    BigButton(title: "Back home", fill: person.world.turnFill, text: person.world.onTurnFill, height: 62) {
+                    BigButton(title: "Back home", fill: person.world.turnFill, text: person.world.onTurnFill, height: short ? 52 : 62) {
                         model.leaveSeasonDone(personID, keepGoing: false)
                     }
                 }
@@ -75,7 +76,7 @@ struct SeasonDoneScreen: View {
                     }
                     .padding(.top, 11)
                 } else {
-                    BigButton(title: "\(other.name)’s turn", fill: other.world.turnFill, text: other.world.onTurnFill, height: 62) {
+                    BigButton(title: "\(other.name)’s turn", fill: other.world.turnFill, text: other.world.onTurnFill, height: short ? 52 : 62) {
                         model.leaveSeasonDone(personID, keepGoing: false, switchTo: other.id)
                     }
                 }

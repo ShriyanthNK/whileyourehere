@@ -11,6 +11,7 @@ struct ItsUpScreen: View {
     @State private var message: String?
     @State private var sent = false
     @State private var drop: Task<Void, Never>?
+    @Environment(\.shortScreen) private var short
 
     var body: some View {
         if let find = model.state.find(findID), let person = model.state.person(find.personID),
@@ -65,10 +66,10 @@ struct ItsUpScreen: View {
         let title = find.isBlank ? "It counts." : world.theme.landed
 
         return Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
-            Heading(text: title, size: 43, world: world, centered: true).padding(.top, 18)
+            Heading(text: title, size: short ? 32 : 43, world: world, centered: true).padding(.top, short ? 0 : 18)
             StuckFind(person: person, item: item, number: model.turn(of: find), settled: popped)
                 .modifier(Landing(style: world.theme.find, landed: stuck, settled: popped))
-                .padding(.top, 34)
+                .padding(.top, short ? 12 : 34)
             HStack(spacing: 12) {
                 // Grins as the find lands; a skipped card gets a nod, because it still counts.
                 SmileyFace(world: world, reaction: find.isBlank ? .nod : .grin, size: 48,
@@ -77,11 +78,11 @@ struct ItsUpScreen: View {
                     .scaleEffect(popped ? 1 : 0.7)
                     .opacity(popped ? 1 : 0)
             }
-            .padding(.top, 24)
+            .padding(.top, short ? 10 : 24)
             SeasonDots(season: find.season, done: done, total: total, size: total > 6 ? 20 : 26,
                        ink: world.theme.dotRing, emptyFill: world.theme.dotEmpty,
                        showNewest: popped)
-                .padding(.top, 20)
+                .padding(.top, short ? 10 : 20)
             BodyText(text: progress, size: 17, heavy: true, centered: true).padding(.top, 9)
             Spacer(minLength: 16)
         } footer: {
@@ -118,11 +119,12 @@ struct StuckFind: View {
     let item: FindDisplay
     var number = 1
     var settled = true
+    @Environment(\.shortScreen) private var short
 
     var body: some View {
         switch person.world.theme.find {
         case .note: note.frame(width: 270)
-        case .tool: WallTool(item: item, artHeight: 180, showCaption: true).frame(width: 270)
+        case .tool: WallTool(item: item, artHeight: short ? 110 : 180, showCaption: true).frame(width: 270)
         default:
             PlaceFind(item: item, world: person.world, number: number, showCaption: true, scale: 1, settled: settled)
                 .frame(width: person.world.theme.find == .album ? 236 : 190)
@@ -130,16 +132,16 @@ struct StuckFind: View {
     }
 
     private var note: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Art(name: item.icon, width: 120, height: 94)
+        VStack(alignment: .leading, spacing: short ? 6 : 12) {
+            Art(name: item.icon, width: short ? 76 : 120, height: short ? 60 : 94)
             Spacer(minLength: 0)
-            Heading(text: item.title, size: 26, isHeader: false)
+            Heading(text: item.title, size: short ? 22 : 26, isHeader: false)
             Text("\(person.name), \(item.find.day.short)").font(.body())
         }
         .foregroundStyle(Color.ink)
-        .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
-        .frame(maxHeight: 286)
+        .padding(short ? 14 : 22)
+        .frame(maxWidth: .infinity, minHeight: short ? 210 : 250, alignment: .leading)
+        .frame(maxHeight: short ? 224 : 286)
         .background(item.find.isBlank ? .white : item.color)
         .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(14) } }
         .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.2)).offset(y: 8) }

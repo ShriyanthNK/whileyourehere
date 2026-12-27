@@ -126,3 +126,4 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - No more than the last two decks used are locked, so most of the nine stay open.
 - The App Store name is “While You’re Here: Family”, because the shorter one was taken. The name on the phone stays While You’re Here.
 - Every deck holds 19 cards (171 total).
+- Phones under 700 points tall (iPhone SE) get tighter sizes; two notes on Home instead of three, no drawing on a warm-up card.

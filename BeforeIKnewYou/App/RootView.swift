@@ -20,6 +20,7 @@ struct RootView: View {
                     }
                 }
                 .environment(\.hasBottomInset, proxy.safeAreaInsets.bottom > 0)
+                .environment(\.shortScreen, proxy.size.height < 700)
         }
         // Above everything that changes, so the page on its way out isn't swept away with it.
         if let leaving = model.leaving {

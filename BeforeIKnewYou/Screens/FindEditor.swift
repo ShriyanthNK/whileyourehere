@@ -18,6 +18,7 @@ struct FindFields: View {
     @State private var problem: MediaProblem?
     @State private var voice = VoiceClips()
     @FocusState private var typingTitle: Bool
+    @Environment(\.shortScreen) private var short
 
     enum MediaProblem { case camera, microphone, photo }
 
@@ -38,7 +39,7 @@ struct FindFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            field("In a few words", text: oneParagraph(text(\.title)), size: 21, lines: 4)
+            field("In a few words", text: oneParagraph(text(\.title)), size: 21, lines: short ? 2 : 4)
                 .focused($typingTitle)
             if showDetails {
                 field("More details", text: text(\.details), size: 17, lines: 5).padding(.top, 14)
@@ -124,7 +125,7 @@ struct FindFields: View {
                 Text(title).font(.body(16, heavy: true))
             }
         }
-        .buttonStyle(ChunkyButtonStyle(fill: .white, text: .ink, radius: 22, minHeight: 96))
+        .buttonStyle(ChunkyButtonStyle(fill: .white, text: .ink, radius: 22, minHeight: short ? 80 : 96))
         .accessibilityIdentifier(title)
     }
 

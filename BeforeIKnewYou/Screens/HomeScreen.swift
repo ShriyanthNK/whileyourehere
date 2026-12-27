@@ -36,6 +36,7 @@ struct NobodyHome: View {
 }
 
 struct HomePage: View {
+    @Environment(\.shortScreen) private var short
     let person: Person
     @Environment(AppModel.self) private var model
     /// Where the finds sit, so the land or counter behind them can line up.
@@ -48,8 +49,8 @@ struct HomePage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    HomeHeader(person: person).padding(.horizontal, 20).padding(.top, compact(proxy) ? 8 : 12)
-                    HomePanel(person: person, compact: compact(proxy)).padding(.horizontal, 20).padding(.top, compact(proxy) ? 10 : 18)
+                    HomeHeader(person: person).padding(.horizontal, 20).padding(.top, short ? 0 : compact(proxy) ? 8 : 12)
+                    HomePanel(person: person, compact: compact(proxy)).padding(.horizontal, 20).padding(.top, short ? 6 : compact(proxy) ? 10 : 18)
                     if people.count > 1, !model.state.seenSwipeTip {
                         TipLine(text: "Swipe sideways to switch between them.") {
                             model.change { $0.state.seenSwipeTip = true }
@@ -69,11 +70,11 @@ struct HomePage: View {
                             .padding(.trailing, 12)
                         if let after { SideStrip(person: after, leading: false) }
                     }
-                    .padding(.top, compact(proxy) ? 10 : 16)
+                    .padding(.top, short ? 6 : compact(proxy) ? 10 : 16)
                     .frame(maxHeight: .infinity)
                     // The first day has one thing to do: flip that card.
                     if !out, !model.state.finds.isEmpty {
-                        DeckShelf(person: person).padding(.top, compact(proxy) ? 8 : 16)
+                        DeckShelf(person: person).padding(.top, short ? 4 : compact(proxy) ? 8 : 16)
                     } else {
                         Color.clear.frame(height: 16)
                     }
@@ -138,6 +139,7 @@ struct HomePanel: View {
     var compact = false
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.shortScreen) private var short
 
     private enum Mode {
         case out, open(Card, missed: Bool), redraw, locked(Person), tomorrow, first, mystery
@@ -195,14 +197,14 @@ struct HomePanel: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 22))
         return layout {
             // Smaller on shorter screens, so the decks stay in view above the big button.
-            picture.scaleEffect(compact ? 0.74 : 1)
-                .frame(width: compact ? 88 : nil, height: compact ? 116 : nil)
+            picture.scaleEffect(short ? 0.58 : compact ? 0.74 : 1)
+                .frame(width: short ? 68 : compact ? 88 : nil, height: short ? 92 : compact ? 116 : nil)
             VStack(alignment: .leading, spacing: 8) { words }
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(world.theme.panelText)
-        .padding(.leading, 24).padding(.trailing, 18).padding(.vertical, compact ? 10 : 18)
-        .frame(maxWidth: .infinity, minHeight: compact ? 136 : 182)
+        .padding(.leading, 24).padding(.trailing, 18).padding(.vertical, short ? 6 : compact ? 10 : 18)
+        .frame(maxWidth: .infinity, minHeight: short ? 104 : compact ? 136 : 182)
         .background(world.theme.panel, in: .rect(cornerRadius: 26))
         // The card still works if tapped; the button below is the labelled way in.
         .contentShape(.rect(cornerRadius: 26))
@@ -356,6 +358,7 @@ struct PaceOffer: View {
 
 /// The other world peeking in at the edge.
 struct SideStrip: View {
+    @Environment(\.shortScreen) private var short
     let person: Person
     let leading: Bool
     @Environment(AppModel.self) private var model
@@ -402,7 +405,7 @@ struct SideStrip: View {
             }
             .padding(.vertical, 14)
             .frame(width: 46)
-            .frame(minHeight: 250, maxHeight: 306)
+            .frame(minHeight: short ? 160 : 250, maxHeight: 306)
             .foregroundStyle(person.world.ink)
             .background(person.world.background, in: shape)
             .overlay { if person.world == model.currentPerson?.world { shape.stroke(person.world.ink, lineWidth: 2) } }
@@ -427,6 +430,7 @@ struct SideStrip: View {
 
 /// The fridge door or the garage wall with the newest finds.
 struct HomeWorld: View {
+    @Environment(\.shortScreen) private var short
     let person: Person
     var compact = false
     @Environment(AppModel.self) private var model
@@ -447,7 +451,7 @@ struct HomeWorld: View {
         .padding(.horizontal, person.world == .fridge ? 10 : 0)
         .padding(.top, person.world == .fridge ? (compact ? 10 : 14) : 4)
         .padding(.bottom, person.world == .fridge ? (compact ? 12 : 20) : 0)
-        .frame(maxWidth: .infinity, minHeight: compact ? 208 : 306, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: short ? 130 : compact ? 208 : 306, maxHeight: .infinity, alignment: .top)
         .background {
             if person.world == .fridge {
                 RoundedRectangle(cornerRadius: 24).fill(Color.tealEdge)
@@ -509,12 +513,13 @@ struct HomeWorld: View {
         } else {
             let tilts = [-2.0, 2, 1, 1.5]
             // The newest three, then any older note still waiting to be filled in.
-            let shown = Array(items.prefix(3)) + items.dropFirst(3).filter(\.find.isBlank).prefix(1)
+            let newest = short ? 2 : 3
+            let shown = Array(items.prefix(newest)) + items.dropFirst(newest).filter(\.find.isBlank).prefix(short ? 0 : 1)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 14) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
-                                        Button { open(item) } label: { PaperNote(item: item, height: compact ? 90 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
+                                        Button { open(item) } label: { PaperNote(item: item, height: short ? 84 : compact ? 90 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
                 }
-                if shown.count < 4 { EmptySlot(text: "Next one\ngoes here", height: compact ? 90 : 112) }
+                if shown.count < (short ? 2 : 4) { EmptySlot(text: "Next one\ngoes here", height: short ? 84 : compact ? 90 : 112) }
             }
             .padding(.trailing, 12)
         }
@@ -536,7 +541,7 @@ struct HomeWorld: View {
         } else {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3)) {
                 ForEach(items.prefix(3)) { item in
-                    Button { open(item) } label: { WallTool(item: item) }.buttonStyle(.plain)
+                    Button { open(item) } label: { WallTool(item: item, artHeight: short ? 72 : 112) }.buttonStyle(.plain)
                 }
             }
         }
@@ -545,6 +550,7 @@ struct HomeWorld: View {
 
 /// The three decks, or the lock when it isn't time to pick.
 struct DeckShelf: View {
+    @Environment(\.shortScreen) private var short
     let person: Person
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -609,7 +615,7 @@ struct DeckShelf: View {
                             }
                         }
                         .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
-                                                       radius: person.world.theme.deckRadius, minHeight: 74))
+                                                       radius: person.world.theme.deckRadius, minHeight: short ? 56 : 74))
                         // Three and a bit fit, so it's clear the row slides.
                         .containerRelativeFrame(.horizontal) { width, _ in max(0, (width - 30) / 3.25) }
                         .disabled(!available)
@@ -634,10 +640,12 @@ struct DeckShelf: View {
                 .mask(alignment: .top) { Rectangle().frame(height: 26) }
                 .frame(height: 26, alignment: .top)
                 .accessibilityHidden(true)
+                // No room for the handle on the smallest phones.
+                .frame(height: short ? 0 : 26).opacity(short ? 0 : 1)
             decks
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
-                .padding(.top, 22).padding(.bottom, 20)
+                .padding(.top, short ? 14 : 22).padding(.bottom, short ? 8 : 20)
                 .background(alignment: .top) {
                     UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22)
                         .fill(Color.redShine)
