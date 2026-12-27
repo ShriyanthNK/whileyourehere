@@ -52,7 +52,7 @@ struct SwitchSheet: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("Add someone else")
-            BodyText(text: "You pick who, the app picks the card. One open card at a time, and one streak for everyone.")
+            BodyText(text: "You pick who, the app picks the card. Everyone has their own, and there’s one streak.")
                 .padding(.top, 6)
         }
     }

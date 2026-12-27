@@ -37,7 +37,7 @@ struct PickCardScreen: View {
                 }
                 Spacer(minLength: 8)
             } footer: {
-                if model.game.dealer.deepAllowed(person, model.state), model.state.pendingRedraw == nil {
+                if model.game.dealer.deepAllowed(person, model.state), model.state.pendingRedraw?.personID != person.id {
                     Button { wantDeep.toggle() } label: {
                         Text(wantDeep ? "A deep one it is. Pick a card." : "Give me a deep one")
                             .font(.body(16, heavy: true))

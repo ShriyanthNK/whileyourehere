@@ -86,7 +86,7 @@ Build all 25. Numbers match the pictures.
 15. **Home, fridge.**
 16. **Home, garage.**
 17. **Who are you playing with?** A sheet.
-18. **Home with an open card.** Decks are locked.
+18. **Home with an open card.** That person's decks are locked. Everyone else's are not.
 19. **Your mission in the garage theme.**
 20. **Collection, fridge.** With deck filters.
 21. **Collection, garage.**
@@ -97,9 +97,9 @@ Build all 25. Numbers match the pictures.
 
 States with no picture. Build them in the same style:
 
-- **Home after today's card is done:** the card panel says "Next card tomorrow" and the decks show the lock.
-- **Home of the other parent while a card is open:** the panel says "Mom's card is still open" with "See it".
-- **Missed card:** the panel says "Still got this one" with "See it". The streak label says "Paused at 3".
+- **Home after that person's card is done:** their panel says "Next card tomorrow" and their decks show the lock.
+- **Home of the other people before the first find:** their cards come after the first person's.
+- **Missed card** (a due date passed with nothing done at all): the panel says "Still got this one" with "See it". The streak label says "Paused at 3".
 - **After two missed due dates in a row:** offer a slower pace once, with "Slow it down" and "Keep it as is".
 - **Empty collection**, a filter with nothing in it, a deck with no cards left for this person, no camera or microphone permission, reminders blocked in iOS Settings (with a link there), a photo that fails to load, and very long names.
 
@@ -107,13 +107,16 @@ States with no picture. Build them in the same style:
 
 ### Everyone and seasons
 
-- Each person has their own world, finds, dots and season. There is one streak and one open card across everyone.
+- Each person has their own world, finds, dots and season. Every person has their own card, face down and ready to flip, and can have at most one open. Any number of people can have one open at once, and there is no pop-up or question about anyone else's. There is one streak across everyone.
+- Until the very first find goes up, only the first person has a card. Then everyone's unlocks.
+- After finishing a card, that person's next one is ready the day after. Everyone else's is unaffected.
+- The edge of the next person peeking in on Home shows a tiny face-down card when theirs is ready, a small dot when theirs is open, and nothing when they're done for now. VoiceOver says which.
 - Season 1 is 4 cards with five dots. The first dot is filled by setup. Later seasons are 8 cards with nine dots, the first filled for finishing the season before. Dots never empty.
 - Finishing a season shows screen 23. "Keep going" starts that person's next season. The other parent's button switches to them. "Someone new" opens screen 25. With one parent, leave out the other parent's button.
-- The app opens on whoever has the open card, otherwise on the last person viewed.
+- The app opens on whoever's open card was flipped first, otherwise on the last person viewed.
 - Swiping sideways on Home, or tapping the side strip, switches people. With one person, there is no strip and no trace of an empty spot. With three or more, swiping goes in order and wraps around.
 - If someone in play has had no finished card for three card periods (3 weeks at weekly), their side strip says "quiet 3 weeks". Use the real number of weeks.
-- Removing a person hides them and keeps their finds. Their finds still show in Collection under their name and in exports. If their card was open, close it without hurting the streak.
+- Removing a person hides them and keeps their finds. Their finds still show in Collection under their name and in exports. Only their card closes, without hurting the streak.
 
 ### Dealing a card
 
@@ -163,15 +166,17 @@ First card path: Ready, Pick a card, mission, text, Sent, find out, it's up, the
 
 - Paces: twice a week, weekly, every 2 weeks. Default weekly.
 - A card is due at the end of the person's usual talk day. The first due date after setup is the next talk day at least 2 days away. After that, add 7 or 14 days. Twice a week uses the talk day and the day 3 days later. "It varies" counts from the day the last card was finished.
-- Finishing early lets them flip the next card the next calendar day. The next due date still follows the schedule.
-- Finishing by the due date adds 1 to the streak. Missing it pauses the streak. Finishing the late card resumes it and adds 1. The streak never resets to zero.
+- Everyone shares one pace and one due day. Each card counts toward the next due date that person hasn't done a card for yet. Finishing early lets them flip their next card the next calendar day.
+- One streak. The first card finished for a due date adds 1, no matter whose it is. More cards for that date fill their dots and go up, but don't add.
+- If at least one card is done by the due date, nothing is late, and other open cards just wait. If none is, the streak pauses; finishing any card resumes it. Cards nobody flipped never count as missed. The streak never resets to zero.
+- Offer a slower pace only after two due dates in a row with nothing done.
 - Changing pace or day keeps the streak and moves the next due date.
 - Use the phone's calendar and time zone. Handle midnight, daylight saving and travel without ever costing someone their streak.
 
 ### Reminders
 
-- One reminder per open or upcoming card: two days before it's due at 6 pm, or one day before at twice a week. If that time has passed, use the due day at noon, or skip it.
-- Cancel it as soon as the card is done. Reschedule when pace, day or person changes.
+- One reminder per due date, never one per person: two days before it's due at 6 pm, or one day before at twice a week. If that time has passed, use the due day at noon, or skip it.
+- Cancel it as soon as any card for that date is done. If several cards are open, use one friendly line. Reschedule when pace, day or person changes.
 - Copy names the parent and the card in a playful way, like "Mom's worst haircut? Go ask." For Deep cards, use "Your card's due Sunday" and nothing about the topic, since it can show on a lock screen.
 - Ask for permission only when they tap "Set it and remind me" on screen 14, or turn reminders on in Settings. Never at launch.
 - No guilt. Never "you missed", "don't forget your mom" or anything about time running out.

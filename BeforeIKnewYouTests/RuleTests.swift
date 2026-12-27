@@ -17,9 +17,9 @@ struct DealingTests {
     @Test func flipRecordsTheOpenCardAndASecondFlipDoesNothing() {
         var game = makeGame()
         let card = game.flip(person: game.first.id, deck: .loveStory)!
-        #expect(game.state.open?.cardID == card.id)
+        #expect(game.state.openCards.map(\.cardID) == [card.id])
         #expect(game.flip(person: game.first.id, deck: .dumbDecisions) == nil)
-        #expect(game.state.open?.cardID == card.id)
+        #expect(game.state.openCards.map(\.cardID) == [card.id])
     }
 
     @Test func skippedAnswersUseTheSafestDefault() {
@@ -119,15 +119,15 @@ struct RedrawTests {
             game.play(); time.advance(days: 1)
             let old = game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!, wantDeep: true)!
             let due = game.state.schedule.nextDue
-            #expect(game.canRedraw)
-            let pending = game.redraw()!
-            #expect(game.state.open == nil)
+            #expect(game.canRedraw(game.first.id))
+            let pending = game.redraw(game.first.id)!
+            #expect(game.state.openCards.isEmpty)
             #expect(game.state.schedule.nextDue == due)
             let new = game.flip(person: pending.personID, deck: pending.deck, wantDeep: true)!
             #expect(new.id != old.id)
             #expect(new.level != .deep)
             #expect(game.redrawsLeft == 0)
-            #expect(game.canRedraw == false)
+            #expect(game.canRedraw(game.first.id) == false)
             #expect(game.dealer.unused(game.first, game.state).contains { $0.id == old.id } == false)
         }
     }
@@ -136,7 +136,7 @@ struct RedrawTests {
         let time = TestClock(2026, 12, 7)
         var game = makeGame(clock: time)
         game.flip(person: game.first.id, deck: .loveStory)
-        let pending = game.redraw()!
+        let pending = game.redraw(game.first.id)!
         game.flip(person: pending.personID, deck: pending.deck)
         time.set(LocalDay(year: 2027, month: 1, day: 1))
         #expect(game.redrawsLeft == 1)
@@ -217,8 +217,12 @@ struct DateTests {
     }
 
     @Test func itVariesCountsFromTheFinish() {
-        let due = DueDates.afterFinishing(due: monday.adding(7), today: monday.adding(2), pace: .weekly, talkDay: nil)
-        #expect(due == monday.adding(9))
+        let time = TestClock(2026, 12, 7)
+        var game = makeGame(clock: time)
+        game.setSchedule(pace: .weekly, talkDay: nil)
+        time.advance(days: 2)
+        game.play()
+        #expect(game.due(for: game.first) == monday.adding(9))
     }
 
     @Test(arguments: Pace.allCases)
@@ -227,11 +231,11 @@ struct DateTests {
         var game = makeGame(pace: pace, clock: time)
         for count in 1...6 {
             // Late on the due day itself.
-            time.set(game.state.schedule.nextDue!, hour: 23)
+            time.set(game.due(for: game.first)!, hour: 23)
             game.play()
             #expect(game.state.streak.count == count)
             #expect(game.state.streak.paused == false)
-            #expect(game.state.schedule.nextDue! > time.today)
+            #expect(game.due(for: game.first)! > time.today)
             if let p = game.seasonToCelebrate { game.markCelebrated(p.id); game.startNextSeason(p.id) }
         }
     }
@@ -243,7 +247,7 @@ struct DateTests {
         #expect(game.canFlip(game.first) == false)
         time.set(time.today.adding(1), hour: 0)
         #expect(game.canFlip(game.first))
-        #expect(game.state.schedule.nextDue == monday.adding(13))
+        #expect(game.due(for: game.first) == monday.adding(13))
     }
 
     @Test func missedCardPausesAndLateFinishResumes() {
@@ -251,17 +255,17 @@ struct DateTests {
         var game = makeGame(clock: time)
         game.play(); time.advance(days: 1)
         game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
-        let due = game.state.schedule.nextDue!
+        // Their second card counts toward the date after the one already done.
+        let due = game.due(for: game.first)!
         time.set(due.adding(1))
         game.refresh()
-        #expect(game.openCardIsMissed)
+        #expect(game.cardIsMissed(game.first.id))
         #expect(game.state.streak.paused)
         #expect(game.state.streak.count == 1)
-        #expect(game.state.schedule.nextDue == due)
-        game.finishOpenCard()
+        game.finishCard(for: game.first.id)
         #expect(game.state.streak.count == 2)
         #expect(game.state.streak.paused == false)
-        #expect(game.state.schedule.nextDue! >= time.today.adding(2))
+        #expect(game.due(for: game.first)! > time.today)
     }
 
     @Test func slowerPaceIsOfferedOnceAfterTwoMisses() {
@@ -292,7 +296,7 @@ struct DateTests {
         time.set(game.state.schedule.nextDue!, hour: 23)
         game.play()
         #expect(game.state.streak.paused == false)
-        #expect(game.state.schedule.nextDue == LocalDay(year: 2027, month: 3, day: 21))
+        #expect(game.due(for: game.first) == LocalDay(year: 2027, month: 3, day: 21))
     }
 
     @Test func flyingEastNeverCostsTheStreak() {
@@ -305,7 +309,7 @@ struct DateTests {
         time.zone = TimeZone(identifier: "Asia/Tokyo")!
         game.refresh()
         #expect(game.state.streak.paused == false)
-        game.finishOpenCard()
+        game.finishCard(for: game.first.id)
         #expect(game.state.streak.missedInRow == 0)
         #expect(game.state.streak.count == 1)
     }
@@ -318,7 +322,7 @@ struct DateTests {
         let mom = game.first.id
         game.flip(person: mom, deck: game.randomOpenDeck(game.first)!)
         game.removePerson(mom)
-        #expect(game.state.open == nil)
+        #expect(game.state.openCards.isEmpty)
         #expect(game.state.streak.count == 1 && game.state.streak.paused == false)
         #expect(game.state.finds.count == 1)
     }

@@ -141,6 +141,8 @@ struct Person: Codable, Identifiable, Hashable {
     var deals: [Deal] = []
     var lockedDecks: [Deck] = []
     var lastFinished: LocalDay?
+    /// The latest due date they've done a card for. Their next card counts toward the one after.
+    var coveredThrough: LocalDay?
 
     var kept: [Deal] { deals.filter { !$0.redrawn } }
     var finishedThisSeason: Int { deals.filter { $0.season == season && $0.finished }.count }
@@ -169,6 +171,8 @@ struct OpenCard: Codable, Hashable {
     var cardID: String
     /// This was the person's very first card, so the "gets in the way" answer shapes it.
     var isFirst: Bool
+    /// A due date went by with nothing done while this was waiting.
+    var missed: Bool?
 }
 
 struct PendingRedraw: Codable, Hashable {
@@ -183,8 +187,16 @@ struct Schedule: Codable, Hashable {
     var nextDue: LocalDay?
     /// The zone the due day was set in, so travelling never makes a card late early.
     var dueZone: String = ""
-    /// Due dates before this one have already been counted as missed.
+    /// Only read from older saves, which kept one open card's date.
     var countedThrough: LocalDay?
+    /// Due dates, this one or later, that already have a finished card.
+    var done: [DoneDate]?
+}
+
+struct DoneDate: Codable, Hashable {
+    var due: LocalDay
+    /// When its first card was finished. "It varies" counts from here.
+    var on: LocalDay
 }
 
 struct Streak: Codable, Hashable {
@@ -231,7 +243,10 @@ struct GameState: Codable, Hashable {
     var finds: [Find] = []
     var schedule = Schedule()
     var streak = Streak()
+    /// Only read from older saves, which had one open card across everyone.
     var open: OpenCard?
+    /// Open cards in the order they were flipped, one per person at most.
+    var flipped: [OpenCard]?
     var pendingRedraw: PendingRedraw?
     var redrawMonth: Int?
     var lastFinished: LocalDay?
@@ -250,6 +265,11 @@ struct GameState: Codable, Hashable {
     var seenRedrawTip = false
     var stripVisits = 0
 
+    var openCards: [OpenCard] {
+        get { flipped ?? [] }
+        set { flipped = newValue }
+    }
+    func openCard(for id: UUID?) -> OpenCard? { openCards.first { $0.personID == id } }
     var activePeople: [Person] { people.filter { !$0.removed } }
     func person(_ id: UUID?) -> Person? { people.first { $0.id == id } }
     func find(_ id: UUID) -> Find? { finds.first { $0.id == id } }

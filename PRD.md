@@ -109,8 +109,8 @@ V1 ships with 30 cards in 3 decks of 10: **Before You Existed**, **Dumb Decision
 
 ### Reminders and streaks
 
-- One reminder two days before a card is due, or one day before at twice a week, if it isn’t done.
-- A missed card pauses the streak. Finishing it starts the streak again.
+- One reminder per due date, two days before, or one day before at twice a week, if no card for that date is done.
+- A due date with nothing done pauses the streak. Finishing any card starts it again.
 - No guilt-based notifications.
 
 ### Asking for reminders and reviews
@@ -158,7 +158,7 @@ Every card, label and joke is about that parent. The app never shows an empty sp
 
 ### Playing with both
 
-- There’s one open card at a time across both parents, not one each.
+- Each person has their own card. Any number can be open at once, never two for the same person.
 - People pick the parent, and the app picks the card.
 - If one parent goes quiet for a while (3 weeks at the weekly pace), the app gives a small nudge, like “Dad’s garage has been quiet for 3 weeks.”
 - Some cards ask each parent the same question separately, so the answers can be compared.
@@ -168,10 +168,10 @@ Every card, label and joke is about that parent. The app never shows an empty sp
 
 - Swiping sideways on Home goes from one parent to the other. The other world peeks in at the edge, and tapping it works too.
 - Tapping the name at the top opens the full list, which is also where people add someone.
-- The app opens on whoever has the current card.
+- The app opens on whoever’s open card was flipped first, or the last person viewed.
 - Finds stay in the world of the parent they came from.
-- There’s one streak, no matter who they’re playing with.
-- An open card waits. They can’t flip a new one until it’s done or redrawn, so switching isn’t a way to dodge a card.
+- There’s one streak and one due day, no matter who they’re playing with. The first card for a due date counts; more of them fill dots but don’t add.
+- An open card waits. It never blocks anyone else’s. Until the first find goes up, only the first person has a card.
 - Removing a person never deletes what was saved.
 
 ## Making it less awkward

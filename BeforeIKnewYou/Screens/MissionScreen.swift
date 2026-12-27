@@ -5,7 +5,7 @@ struct MissionScreen: View {
     @State private var message: String?
 
     var body: some View {
-        if let open = model.state.open, let person = model.state.person(open.personID),
+        if let open = model.openCard, let person = model.state.person(open.personID),
            let card = model.game.dealer.card(open.cardID) {
             content(open: open, person: person, card: card)
                 .texting($message) { if sendingOpener { model.go(.sent) } }
@@ -27,8 +27,8 @@ struct MissionScreen: View {
             HStack {
                 CircleButton(kind: .close, label: "Back to home", color: world.ink) { model.go(.tabs) }
                 Spacer()
-                if let due = model.state.schedule.nextDue {
-                    Pill(text: model.game.openCardIsMissed ? "Still got this one"
+                if let due = model.game.due(for: person) {
+                    Pill(text: open.missed == true ? "Still got this one"
                              : "Due \(model.dueDay(due))", ink: world.ink)
                 }
             }
@@ -78,7 +78,7 @@ struct MissionScreen: View {
             }
             .padding(.top, 12)
             .popIn(0.28)
-            if !model.game.openCardIsMissed {
+            if open.missed != true {
                 BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, 12)
             }
             Spacer(minLength: 14)
@@ -120,7 +120,7 @@ struct HelpSheet: View {
 
     var body: some View {
         BottomSheet(close: close) {
-            if let open = model.state.open, let person = model.state.person(open.personID),
+            if let open = model.openCard, let person = model.state.person(open.personID),
                let card = model.game.dealer.card(open.cardID) {
                 lines(person: person, card: card)
             }
@@ -157,7 +157,7 @@ struct HelpSheet: View {
             BodyText(text: "One redraw a month, shared by everyone.", heavy: true, centered: true).padding(.top, 8)
         }
         BodyText(text: "Does this one hit something painful?", centered: true).padding(.top, 8)
-        if model.game.canRedraw {
+        if model.game.canRedraw(person.id) {
             BigButton(title: "Redraw it, 1 left this month", height: 58) {
                 close()
                 model.redraw()

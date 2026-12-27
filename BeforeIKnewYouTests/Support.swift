@@ -45,7 +45,7 @@ extension Game {
         let person = state.person(id) ?? first
         guard let deck = randomOpenDeck(person),
               let card = flip(person: person.id, deck: deck, wantDeep: wantDeep) else { return nil }
-        finishOpenCard()
+        finishCard(for: person.id)
         return card
     }
 }

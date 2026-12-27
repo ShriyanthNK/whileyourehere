@@ -37,7 +37,7 @@ struct ReminderSheet: View {
                 .popIn(0.15, tilt: -30)
             Heading(text: "Want a nudge?", size: 30, world: world, centered: true).padding(.top, 8)
             BodyText(text: "One before a card is due. Nothing else.", size: 17, centered: true)
-            if again, let person = model.currentPerson, let due = model.state.schedule.nextDue {
+            if again, let person = model.currentPerson, let due = model.game.reminderDue {
                 VStack(spacing: 0) {
                     BodyText(text: "Your card’s due \(model.dueDay(due))", heavy: true, centered: true)
                     BodyText(text: "\(person.name)’s mystery card is waiting.", centered: true)

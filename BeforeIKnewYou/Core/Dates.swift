@@ -41,16 +41,6 @@ enum DueDates {
         case .biweekly: return due.adding(14)
         }
     }
-
-    /// The next due date once a card due on `due` is finished today.
-    static func afterFinishing(due: LocalDay, today: LocalDay, pace: Pace, talkDay: Int?) -> LocalDay {
-        guard talkDay != nil else { return first(pace: pace, talkDay: nil, from: today) }
-        var nextDue = following(due, pace: pace, talkDay: talkDay)
-        if today > due {
-            while nextDue < today.adding(2) { nextDue = following(nextDue, pace: pace, talkDay: talkDay) }
-        }
-        return nextDue
-    }
 }
 
 /// When a card's one reminder goes off.

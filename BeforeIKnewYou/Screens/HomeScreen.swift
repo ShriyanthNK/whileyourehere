@@ -125,29 +125,26 @@ struct HomePanel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private enum Mode {
-        case out, open(Card, missed: Bool), openElsewhere(Person), redraw, redrawElsewhere(Person), tomorrow, first, mystery
+        case out, open(Card, missed: Bool), redraw, locked(Person), tomorrow, first, mystery
     }
 
     private var mode: Mode {
         let state = model.state
-        if let open = state.open {
-            if open.personID == person.id, let card = model.game.dealer.card(open.cardID) {
-                return .open(card, missed: model.game.openCardIsMissed)
-            }
-            if let other = state.person(open.personID) { return .openElsewhere(other) }
+        if let open = state.openCard(for: person.id), let card = model.game.dealer.card(open.cardID) {
+            return .open(card, missed: open.missed == true)
         }
         if model.game.isOut(person) { return .out }
-        if let redraw = state.pendingRedraw {
-            if redraw.personID == person.id { return .redraw }
-            if let other = state.person(redraw.personID) { return .redrawElsewhere(other) }
+        if !model.game.isUnlocked(person), let first = state.activePeople.first(where: { !model.game.isOut($0) }) {
+            return .locked(first)
         }
-        if model.game.finishedToday { return .tomorrow }
+        if model.game.finishedToday(person) { return .tomorrow }
+        if state.pendingRedraw?.personID == person.id { return .redraw }
         if person.deals.isEmpty { return .first }
         return .mystery
     }
 
     private var due: String? {
-        guard let due = model.state.schedule.nextDue else { return nil }
+        guard let due = model.game.due(for: person) else { return nil }
         let away = due - model.game.today
         if away == 0 { return "Due today" }
         if away > 0, model.state.schedule.talkDay == nil { return "Due \(DueDates.countdown(away))" }
@@ -222,15 +219,8 @@ struct HomePanel: View {
     private var action: (title: String, run: () -> Void)? {
         switch mode {
         case .open: ("See it", { model.go(.mission) })
-        case .openElsewhere(let other):
-            ("See it", { model.show(other.id); model.go(.mission) })
         case .redraw, .first, .mystery: ("Flip it", { model.startPick(person) })
-        case .redrawElsewhere(let other):
-            ("See it", {
-                model.show(other.id)
-                if let other = model.currentPerson { model.startPick(other) }
-            })
-        case .out, .tomorrow: nil
+        case .out, .tomorrow, .locked: nil
         }
     }
 
@@ -241,13 +231,12 @@ struct HomePanel: View {
         case .open(_, let missed):
             title(missed ? "Still got this one" : "Your card is open")
             if let due, !missed { Text(due) }
-        case .openElsewhere(let other):
-            title("\(other.name)’s card is still open")
         case .redraw:
             title("Pick your new card")
             if let due { Text(due) }
-        case .redrawElsewhere(let other):
-            title("\(other.name)’s new card is waiting")
+        case .locked(let first):
+            title("\(person.name)’s cards come next")
+            Text("After your first one with \(first.name)")
         case .tomorrow:
             title("Next card tomorrow")
             if let due { Text(due) }
@@ -352,6 +341,9 @@ struct SideStrip: View {
         return text
     }
 
+    private var isOpen: Bool { model.state.openCard(for: person.id) != nil }
+    private var isReady: Bool { model.game.canFlip(person) }
+
     var body: some View {
         let shape = UnevenRoundedRectangle(
             topLeadingRadius: leading ? 0 : 26, bottomLeadingRadius: leading ? 0 : 26,
@@ -372,7 +364,14 @@ struct SideStrip: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if leading { Art(name: "car", width: 34, height: 29) }
+                if isReady {
+                    CardBack(world: person.world, width: 24, height: 33, border: 3, radius: 6)
+                        .rotationEffect(.degrees(leading ? 6 : -6))
+                } else if isOpen {
+                    Circle().fill(person.world.ink).frame(width: 11, height: 11)
+                } else if leading {
+                    Art(name: "car", width: 34, height: 29)
+                }
             }
             .padding(.vertical, 14)
             .frame(width: 46)
@@ -384,7 +383,7 @@ struct SideStrip: View {
         }
         .buttonStyle(.plain)
         .offset(x: nudge)
-        .accessibilityLabel("Go to \(label)")
+        .accessibilityLabel("Go to \(label)\(isReady ? ", card ready" : isOpen ? ", card open" : "")")
         .accessibilityIdentifier("side strip")
         .task {
             // Nudges out on the first three visits, to hint at swiping.
@@ -542,7 +541,7 @@ struct DeckShelf: View {
     }
 
     private var locked: some View {
-        let tomorrow = model.state.open == nil && model.game.finishedToday
+        let tomorrow = model.state.openCard(for: person.id) == nil && model.game.finishedToday(person)
         return HStack(spacing: 16) {
             Art(name: "lock", width: 44, height: 52)
             VStack(alignment: .leading, spacing: 4) {

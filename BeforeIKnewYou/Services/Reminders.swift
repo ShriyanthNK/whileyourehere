@@ -7,27 +7,32 @@ struct PlannedReminder: Equatable {
 }
 
 enum ReminderBuilder {
-    /// The one reminder for the open or upcoming card, or none.
+    /// The one reminder for a due date, never one per person.
     static func plan(_ game: Game) -> PlannedReminder? {
         let state = game.state
-        guard state.reminders, state.setup.step == .done, let due = state.schedule.nextDue,
-              let person = state.person(state.open?.personID ?? state.pendingRedraw?.personID) ?? upcoming(game),
+        guard state.reminders, state.setup.step == .done, let due = game.reminderDue,
               let fire = ReminderPlan.fireDate(due: due, pace: state.schedule.pace,
                                                now: game.clock.now(), zone: game.clock.zone())
         else { return nil }
         let title = "Your card’s due \(due.weekdayName)"
-        guard let open = state.open, let card = game.dealer.card(open.cardID) else {
-            return PlannedReminder(title: title, body: "\(person.name)’s mystery card is waiting.", fireDate: fire)
+        let waiting = state.openCards.filter { card in state.activePeople.contains { $0.id == card.personID } }
+        if waiting.count > 1 {
+            return PlannedReminder(title: title, body: "A few cards are waiting. Any one of them counts.", fireDate: fire)
         }
-        // A Deep card says nothing about its topic: this can show on a lock screen.
-        let body = card.level == .deep ? "" : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
-        return PlannedReminder(title: title, body: body, fireDate: fire)
+        if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
+            // A Deep card says nothing about its topic: this can show on a lock screen.
+            let body = card.level == .deep ? "" : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
+            return PlannedReminder(title: title, body: body, fireDate: fire)
+        }
+        guard let person = upcoming(game) else { return nil }
+        return PlannedReminder(title: title, body: "\(person.name)’s mystery card is waiting.", fireDate: fire)
     }
 
     private static func upcoming(_ game: Game) -> Person? {
+        let has = { (person: Person) in !game.isOut(person) && game.isUnlocked(person) }
         let last = game.state.activePeople.first { $0.id == game.state.lastViewed }
-        if let last, !game.isOut(last) { return last }
-        return game.state.activePeople.first { !game.isOut($0) }
+        if let last, has(last) { return last }
+        return game.state.activePeople.first(where: has)
     }
 }
 

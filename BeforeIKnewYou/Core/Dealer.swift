@@ -48,7 +48,7 @@ struct Dealer {
     func seasonLength(_ person: Person, _ state: GameState) -> Int {
         let standard = Dealer.standardLength(season: person.season)
         if person.celebratedSeason >= person.season { return person.finishedThisSeason }
-        let openNow = state.open?.personID == person.id ? 1 : 0
+        let openNow = state.openCard(for: person.id) == nil ? 0 : 1
         return min(standard, person.finishedThisSeason + openNow + remaining(person, state).count)
     }
 

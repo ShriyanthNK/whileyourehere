@@ -89,3 +89,14 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Swiping only goes toward someone who peeks in from that side; it no longer wraps around.
 - Opening your card ("See it") turns it over onto the page.
 - Every button that moves to another page slides the old page away (Design/PageTurn.swift); tabs rise in under the bar; setup, person switches and the reminder drop keep their own.
+
+## Everyone has their own card
+- Replaces "one open card across everyone". One open card per person; flipping one never blocks another.
+- A card counts toward the first due date that person hasn't done one for. The shared date only moves once it passes.
+- "It varies": the date after a done one counts from the day its first card was finished.
+- Changing pace keeps a date that already had its card done, so it can't earn the streak twice.
+- Before the first find, other people's panel reads "Dad's cards come next / After your first one with Mom".
+- Several open cards share one reminder: "A few cards are waiting. Any one of them counts." A tapped reminder opens Home on the card flipped first.
+- The peeking edge shows a tiny face-down card (ready), a dot (open) or neither (the car stays on the fridge side).
+- The switcher line now reads "Everyone has their own, and there's one streak."
+- Saves from before keep their open card: it becomes that person's card.

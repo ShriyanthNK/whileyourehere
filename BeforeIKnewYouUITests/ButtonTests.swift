@@ -128,8 +128,10 @@ final class ButtonTests: XCTestCase {
         XCTAssertTrue(blank.waitForExistence(timeout: 5), "No blank note")
         blank.tap(); see("In a few words")
 
+        // Mom's card is open; Dad still has his own to flip.
         open("other-open")
-        tap("See it"); see("We talked"); see("Text her")
+        tap("Flip it"); see("card 1"); tap("Close"); see("switch person")
+        tap("side strip"); tap("See it"); see("We talked"); see("Text her")
 
         open("pace-offer")
         tap("Slow it down"); gone("Keep it as is")

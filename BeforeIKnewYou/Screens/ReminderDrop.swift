@@ -20,7 +20,7 @@ struct ReminderBox: View {
             $0.level == .deep ? "Your card is waiting."
                 : CardText.fill($0.reminder, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
         } ?? ""
-        let day = model.state.schedule.nextDue.map { model.dueDay($0) } ?? "soon"
+        let day = model.game.reminderDue.map { model.dueDay($0) } ?? "soon"
         let world = person?.world ?? .fridge
 
         HStack(spacing: 12) {

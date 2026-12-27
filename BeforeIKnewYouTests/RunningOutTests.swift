@@ -24,7 +24,7 @@ struct RunningOutTests {
                         }
                         #expect(turns < 200)
                         #expect(game.state.activePeople.allSatisfy { game.isOut($0) })
-                        #expect(game.state.open == nil)
+                        #expect(game.state.openCards.isEmpty)
                         #expect(game.state.schedule.nextDue == nil, "no due date once everyone is out")
                         for person in game.state.activePeople {
                             #expect(game.dealer.openDecks(person, game.state).isEmpty)

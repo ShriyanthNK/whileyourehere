@@ -12,6 +12,22 @@ struct Game {
         self.dealer = Dealer(cards: cards)
         self.clock = clock
         self.random = random
+        adoptOldSave()
+    }
+
+    /// Older saves held one open card for everyone. It becomes that person's card.
+    mutating func adoptOldSave() {
+        guard let old = state.open else { return }
+        var card = old
+        // Its date had already been counted as missed, so the schedule moves on from there.
+        if let counted = state.schedule.countedThrough {
+            card.missed = true
+            state.schedule.nextDue = counted
+        }
+        state.openCards = [card]
+        if state.route == .mission || state.route == .sent { state.lastViewed = card.personID }
+        state.open = nil
+        state.schedule.countedThrough = nil
     }
 
     var today: LocalDay { clock.today }
@@ -72,8 +88,8 @@ struct Game {
     mutating func removePerson(_ id: UUID) {
         guard let i = index(id) else { return }
         state.people[i].removed = true
-        // Their open card closes without touching the streak. It stays used.
-        if state.open?.personID == id { state.open = nil }
+        // Only their card closes, without touching the streak. It stays used.
+        state.openCards.removeAll { $0.personID == id }
         if state.pendingRedraw?.personID == id { state.pendingRedraw = nil }
         if state.lastViewed == id { state.lastViewed = state.activePeople.first?.id }
         if state.activePeople.isEmpty {
@@ -82,26 +98,34 @@ struct Game {
         ensureDueDate()
     }
 
-    /// Who Home should show when the app opens.
+    /// Who Home should show when the app opens: whoever's open card was flipped first.
     var openingPerson: Person? {
         let active = state.activePeople
-        let owed = state.open?.personID ?? state.pendingRedraw?.personID
-        return active.first { $0.id == owed } ?? active.first { $0.id == state.lastViewed } ?? active.first
+        let first = state.openCards.lazy.compactMap { card in active.first { $0.id == card.personID } }.first
+        return first ?? active.first { $0.id == state.lastViewed } ?? active.first
     }
 
     // MARK: Availability
 
     func isOut(_ person: Person) -> Bool {
-        state.open?.personID != person.id && dealer.remaining(person, state).isEmpty
+        state.openCard(for: person.id) == nil && dealer.remaining(person, state).isEmpty
     }
 
-    private var anyoneHasCards: Bool { state.open != nil || state.activePeople.contains { !isOut($0) } }
+    private var anyoneHasCards: Bool { !state.openCards.isEmpty || state.activePeople.contains { !isOut($0) } }
 
-    var finishedToday: Bool { state.lastFinished.map { $0 >= today } ?? false }
+    func finishedToday(_ person: Person) -> Bool {
+        state.person(person.id)?.lastFinished.map { $0 >= today } ?? false
+    }
+
+    /// Until the very first find goes up, only the first person has a card.
+    func isUnlocked(_ person: Person) -> Bool {
+        !state.finds.isEmpty || state.activePeople.first { !isOut($0) }?.id == person.id
+    }
 
     func canFlip(_ person: Person) -> Bool {
-        if state.open != nil || finishedToday || person.removed { return false }
-        if let redraw = state.pendingRedraw, redraw.personID != person.id { return false }
+        if person.removed || state.openCard(for: person.id) != nil || finishedToday(person) || !isUnlocked(person) {
+            return false
+        }
         return !dealer.openDecks(person, state).isEmpty
     }
 
@@ -109,6 +133,38 @@ struct Game {
         if let redraw = state.pendingRedraw, redraw.personID == person.id,
            dealer.openDecks(person, state).contains(redraw.deck) { return redraw.deck }
         return random.pick(dealer.openDecks(person, state))
+    }
+
+    // MARK: Due dates
+
+    private func isDone(_ date: LocalDay) -> Bool { state.schedule.done?.contains { $0.due == date } ?? false }
+
+    private func date(after due: LocalDay) -> LocalDay {
+        let pace = state.schedule.pace
+        if let later = state.schedule.done?.map(\.due).filter({ $0 > due }).min() { return later }
+        if state.schedule.talkDay != nil {
+            return DueDates.following(due, pace: pace, talkDay: state.schedule.talkDay)
+        }
+        // With no talk day, the next one counts from when this one's first card was finished.
+        let days = pace == .twiceWeekly ? 3 : Int(pace.periodDays)
+        guard let done = state.schedule.done?.first(where: { $0.due == due }) else { return due.adding(days) }
+        return max(done.on.adding(days), due.adding(1))
+    }
+
+    /// The date this person's next card counts toward: the first one they haven't done.
+    func due(for person: Person) -> LocalDay? {
+        guard var date = state.schedule.nextDue else { return nil }
+        if let covered = state.person(person.id)?.coveredThrough {
+            while date <= covered { date = self.date(after: date) }
+        }
+        return date
+    }
+
+    /// The next due date with nothing done, which is the one worth a reminder.
+    var reminderDue: LocalDay? {
+        guard var date = state.schedule.nextDue else { return nil }
+        while isDone(date) { date = self.date(after: date) }
+        return date
     }
 
     // MARK: The card loop
@@ -123,42 +179,42 @@ struct Game {
         let isFirst = state.people[i].kept.isEmpty
         state.people[i].lockedDecks = dealer.locks(after: card.deck, state.people[i], state)
         state.people[i].deals.append(Deal(cardID: card.id, deck: card.deck, level: card.level, season: state.people[i].season))
-        state.open = OpenCard(personID: id, cardID: card.id, isFirst: isFirst)
-        state.pendingRedraw = nil
+        state.openCards.append(OpenCard(personID: id, cardID: card.id, isFirst: isFirst))
+        if state.pendingRedraw?.personID == id { state.pendingRedraw = nil }
         state.lastViewed = id
         ensureDueDate()
         return card
     }
 
-    /// Marks the open card done. The streak moves now, with a blank find saved.
+    /// Marks one person's open card done. The streak moves now, with a blank find saved.
     @discardableResult
-    mutating func finishOpenCard() -> Find? {
+    mutating func finishCard(for id: UUID) -> Find? {
         refresh()
-        guard let open = state.open, let i = index(open.personID),
+        guard let open = state.openCard(for: id), let i = index(id),
               let d = state.people[i].deals.lastIndex(where: { $0.cardID == open.cardID }) else { return nil }
         let deal = state.people[i].deals[d]
         let day = today
-        let late = state.schedule.nextDue.map { isPast($0) } ?? false
+        let late = state.streak.paused
+        let target = due(for: state.people[i]) ?? day
 
         state.people[i].deals[d].finished = true
         state.people[i].lastFinished = day
-        state.open = nil
+        state.people[i].coveredThrough = target
+        state.openCards.removeAll { $0.personID == id }
         state.lastFinished = day
-        state.streak.count += 1
+        // Only the first card for a due date adds to the streak, whoever it's about.
+        if !isDone(target) {
+            state.streak.count += 1
+            state.schedule.done = (state.schedule.done ?? []) + [DoneDate(due: target, on: day)]
+        }
         state.streak.paused = false
-        if !late { state.streak.missedInRow = 0 }
+        state.streak.missedInRow = 0
+        for n in state.openCards.indices { state.openCards[n].missed = nil }
 
-        // On time counts even if travel has already moved the local day past the due day.
-        let due = state.schedule.nextDue ?? day
-        state.schedule.nextDue = DueDates.afterFinishing(
-            due: due, today: late ? day : min(day, due), pace: state.schedule.pace, talkDay: state.schedule.talkDay)
-        state.schedule.dueZone = clock.zone().identifier
-        state.schedule.countedThrough = nil
-
-        let find = Find(personID: open.personID, cardID: open.cardID, deck: deal.deck, level: deal.level,
+        let find = Find(personID: id, cardID: open.cardID, deck: deal.deck, level: deal.level,
                         day: day, season: deal.season, late: late)
         state.finds.append(find)
-        if !anyoneHasCards { state.schedule.nextDue = nil }
+        ensureDueDate()
         return find
     }
 
@@ -172,28 +228,18 @@ struct Game {
     mutating func refresh() {
         guard state.setup.step == .done else { return }
         ensureDueDate()
-        guard let due = state.schedule.nextDue else { return }
+        guard var date = state.schedule.nextDue, isPast(date) else { return }
         var missed = 0
-        if state.open != nil {
-            // The open card keeps its date. Count each schedule date that has gone by.
-            var date = state.schedule.countedThrough ?? due
-            while isPast(date) {
-                missed += 1
-                date = DueDates.following(date, pace: state.schedule.pace, talkDay: state.schedule.talkDay)
-            }
-            if missed > 0 { state.schedule.countedThrough = date }
-        } else {
-            var date = due
-            while isPast(date) {
-                missed += 1
-                date = DueDates.following(date, pace: state.schedule.pace, talkDay: state.schedule.talkDay)
-            }
-            if missed > 0 {
-                state.schedule.nextDue = date
-                state.schedule.dueZone = clock.zone().identifier
-            }
+        while isPast(date) {
+            // A date with any card done is never late, and the others just wait.
+            if !isDone(date) { missed += 1 }
+            date = self.date(after: date)
         }
+        state.schedule.nextDue = date
+        state.schedule.dueZone = clock.zone().identifier
+        state.schedule.done?.removeAll { $0.due < date }
         guard missed > 0 else { return }
+        for n in state.openCards.indices { state.openCards[n].missed = true }
         state.streak.paused = true
         state.streak.missedInRow += missed
         if state.streak.missedInRow >= 2, !state.paceOfferMade, state.schedule.pace.slower != nil {
@@ -202,17 +248,15 @@ struct Game {
         }
     }
 
-    /// Is the open card past its due day?
-    var openCardIsMissed: Bool {
-        guard state.open != nil, let due = state.schedule.nextDue else { return false }
-        return isPast(due)
-    }
+    /// Did a date go by with nothing done while this person's card was open?
+    func cardIsMissed(_ id: UUID) -> Bool { state.openCard(for: id)?.missed == true }
 
     private mutating func ensureDueDate() {
         guard state.setup.step == .done else { return }
         if !anyoneHasCards {
             state.schedule.nextDue = nil
-            state.schedule.countedThrough = nil
+            state.schedule.done = nil
+            for n in state.people.indices { state.people[n].coveredThrough = nil }
         } else if state.schedule.nextDue == nil {
             state.schedule.nextDue = DueDates.first(pace: state.schedule.pace, talkDay: state.schedule.talkDay, from: today)
             state.schedule.dueZone = clock.zone().identifier
@@ -225,10 +269,17 @@ struct Game {
         let changed = pace != state.schedule.pace || talkDay != state.schedule.talkDay
         state.schedule.pace = pace
         state.schedule.talkDay = talkDay
-        guard changed, state.schedule.nextDue != nil else { return }
-        state.schedule.nextDue = DueDates.first(pace: pace, talkDay: talkDay, from: today)
+        guard changed, let old = state.schedule.nextDue else { return }
+        let new = DueDates.first(pace: pace, talkDay: talkDay, from: today)
+        // A date that already had its card stays done when it moves.
+        let done = state.schedule.done?.first { $0.due == old }
+        state.schedule.done = done.map { [DoneDate(due: new, on: $0.on)] }
+        for n in state.people.indices {
+            let covered = state.people[n].coveredThrough.map { $0 >= old } ?? false
+            state.people[n].coveredThrough = covered ? new : nil
+        }
+        state.schedule.nextDue = new
         state.schedule.dueZone = clock.zone().identifier
-        state.schedule.countedThrough = nil
     }
 
     mutating func answerPaceOffer(slowDown: Bool) {
@@ -244,20 +295,20 @@ struct Game {
     var redrawsLeft: Int { state.redrawMonth == today.monthKey ? 0 : 1 }
 
     /// A redraw needs one left this month and a non-Deep card to replace it with.
-    var canRedraw: Bool {
-        guard redrawsLeft > 0, let open = state.open, let person = state.person(open.personID) else { return false }
+    func canRedraw(_ id: UUID) -> Bool {
+        guard redrawsLeft > 0, state.openCard(for: id) != nil, let person = state.person(id) else { return false }
         return dealer.unused(person, state).contains { $0.level != .deep }
     }
 
     @discardableResult
-    mutating func redraw() -> PendingRedraw? {
-        guard canRedraw, let open = state.open, let i = index(open.personID),
+    mutating func redraw(_ id: UUID) -> PendingRedraw? {
+        guard canRedraw(id), let open = state.openCard(for: id), let i = index(id),
               let d = state.people[i].deals.lastIndex(where: { $0.cardID == open.cardID }) else { return nil }
         state.people[i].deals[d].redrawn = true
         let deck = state.people[i].deals[d].deck
-        state.open = nil
+        state.openCards.removeAll { $0.personID == id }
         state.redrawMonth = today.monthKey
-        state.pendingRedraw = PendingRedraw(personID: open.personID, deck: deck)
+        state.pendingRedraw = PendingRedraw(personID: id, deck: deck)
         let decks = dealer.openDecks(state.people[i], state)
         if !decks.contains(deck), let other = random.pick(decks) { state.pendingRedraw?.deck = other }
         return state.pendingRedraw
@@ -296,7 +347,7 @@ struct Game {
 
     /// Whole weeks without a finished card, once it has been three card periods.
     func quietWeeks(_ person: Person) -> Int? {
-        if isOut(person) || state.open?.personID == person.id { return nil }
+        if isOut(person) || state.openCard(for: person.id) != nil { return nil }
         let days = today - (person.lastFinished ?? person.addedDay)
         guard Double(days) >= state.schedule.pace.periodDays * 3 else { return nil }
         return max(1, days / 7)

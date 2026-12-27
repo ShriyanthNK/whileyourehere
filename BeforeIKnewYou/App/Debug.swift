@@ -81,7 +81,7 @@ struct Examples {
     private func open(_ cardID: String, for person: inout Person, in state: inout GameState, first: Bool = false) {
         guard let card = model.game.dealer.card(cardID) else { return }
         person.deals.append(Deal(cardID: cardID, deck: card.deck, level: card.level, season: person.season))
-        state.open = OpenCard(personID: person.id, cardID: cardID, isFirst: first)
+        state.openCards.append(OpenCard(personID: person.id, cardID: cardID, isFirst: first))
     }
 
     private func base(_ state: inout GameState) {
@@ -246,7 +246,7 @@ struct Examples {
             s.people[0] = owner
             if name == "other-open" { s.lastViewed = dad.id }
             if name == "missed" {
-                s.schedule.nextDue = day(12, 20)
+                s.openCards[0].missed = true
                 s.streak.paused = true
             }
             state = s

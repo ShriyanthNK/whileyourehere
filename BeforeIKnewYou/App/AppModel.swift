@@ -52,11 +52,15 @@ final class AppModel {
         change { game in
             game.refresh()
             // Closing the app mid-flip lands on the card that was already saved.
-            if case .pick = game.state.route, game.state.open != nil { game.state.route = .mission }
-            if game.state.route == .mission || game.state.route == .sent, game.state.open == nil {
+            if case .pick(let person, _) = game.state.route, game.state.openCard(for: person) != nil {
+                game.state.lastViewed = person
+                game.state.route = .mission
+            }
+            if game.state.route == .mission || game.state.route == .sent,
+               game.state.openCard(for: game.state.lastViewed) == nil {
                 game.state.route = .tabs
             }
-            if let person = game.openingPerson { game.state.lastViewed = person.id }
+            if game.state.route == .tabs, let person = game.openingPerson { game.state.lastViewed = person.id }
         }
         if state.route == .tabs, state.setup.step == .done { celebrateIfNeeded() }
         homeBlinks += 1
@@ -114,16 +118,21 @@ final class AppModel {
         }
     }
 
+    /// The card of the person on screen.
+    var openCard: OpenCard? { state.openCard(for: currentPerson?.id) }
+
     func weTalked() {
+        guard let id = currentPerson?.id else { return }
         change { game in
-            if let find = game.finishOpenCard() { game.state.route = .save(find: find.id) }
+            if let find = game.finishCard(for: id) { game.state.route = .save(find: find.id) }
         }
     }
 
     func redraw() {
         sheet = nil
+        guard let id = currentPerson?.id else { return }
         change { game in
-            if let pending = game.redraw() {
+            if let pending = game.redraw(id) {
                 game.state.route = .pick(person: pending.personID, deck: pending.deck)
             }
         }
@@ -250,16 +259,17 @@ extension AppModel {
 }
 
 extension AppModel {
-    /// A tapped reminder goes to the card it was about, or Home when the card isn't picked yet.
+    /// A tapped reminder goes to the card it was about, or Home when there are none or several.
     func openFromReminder() {
         guard state.setup.step == .done else { return }
         sheet = nil
         overlay = nil
         tab = .home
-        if let open = state.open {
+        if state.openCards.count == 1, let open = state.openCards.first {
             show(open.personID)
             go(.mission)
         } else {
+            if let person = game.openingPerson { show(person.id) }
             go(.tabs)
         }
     }

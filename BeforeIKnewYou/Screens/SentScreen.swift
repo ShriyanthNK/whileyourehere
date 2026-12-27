@@ -7,7 +7,7 @@ struct SentScreen: View {
     @State private var shown = false
 
     var body: some View {
-        if let open = model.state.open, let person = model.state.person(open.personID),
+        if let open = model.openCard, let person = model.state.person(open.personID),
            let card = model.game.dealer.card(open.cardID) {
             let world = person.world
             let they = person.pronoun
