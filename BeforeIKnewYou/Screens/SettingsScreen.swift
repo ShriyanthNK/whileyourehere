@@ -63,7 +63,9 @@ struct SettingsScreen: View {
                     }
                     section(world: world, "Cards and memories") {
                         if both {
-                            SwitchRow(title: "Cards about them as a couple", isOn: Binding(
+                            SwitchRow(title: CoupleTitle.text(
+                                mom: state.activePeople.first { $0.kind == .mom }?.name ?? "",
+                                dad: state.activePeople.first { $0.kind == .dad }?.name ?? ""), isOn: Binding(
                                 get: { state.couple },
                                 set: { on in
                                     model.change { $0.setAnswers(age: $0.state.age, living: $0.state.living,

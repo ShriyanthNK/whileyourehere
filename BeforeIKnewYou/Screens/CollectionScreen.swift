@@ -11,6 +11,13 @@ struct CollectionScreen: View {
 
     var body: some View {
         if let person {
+            PersonSlide(person: person) { page($0) }
+        } else {
+            NobodyHome()
+        }
+    }
+
+    @ViewBuilder private func page(_ person: Person) -> some View {
             let world = person.world
             let all = model.displays(for: person.id)
             let shown = all.filter { filter == nil || $0.find.deck == filter }
@@ -44,9 +51,6 @@ struct CollectionScreen: View {
             .foregroundStyle(world.ink)
             .font(.body())
             .background { PageBackground(color: world.background, pegboard: world == .garage) }
-        } else {
-            NobodyHome()
-        }
     }
 
     private func grid(_ items: [FindDisplay], world: World) -> some View {

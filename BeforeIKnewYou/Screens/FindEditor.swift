@@ -9,6 +9,8 @@ struct FindFields: View {
     let person: Person
     @Environment(AppModel.self) private var model
     @State private var photoItem: PhotosPickerItem?
+    /// What was picked on our sheet; Apple's screen opens once the sheet has gone.
+    @State private var wantsCamera: Bool?
     @State private var choosingSource = false
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -67,9 +69,10 @@ struct FindFields: View {
                 }
             }
         }
-        .confirmationDialog("Add a photo", isPresented: $choosingSource) {
-            Button("Take a photo") { openCamera() }
-            Button("Choose from library") { showLibrary = true }
+        .sheet(isPresented: $choosingSource, onDismiss: openChosenSource) {
+            ChoiceSheet(title: "Add a photo", world: model.currentPerson?.world ?? .fridge,
+                        choices: [.init(title: "Take a photo") { wantsCamera = true },
+                                  .init(title: "Choose from library", fill: .paleTeal, text: .ink) { wantsCamera = false }])
         }
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
@@ -133,6 +136,12 @@ struct FindFields: View {
         model.media.delete(find?.photoFile)
         model.updateFind(findID) { $0.photoFile = name }
         problem = nil
+    }
+
+    private func openChosenSource() {
+        guard let camera = wantsCamera else { return }
+        wantsCamera = nil
+        if camera { openCamera() } else { showLibrary = true }
     }
 
     private func openCamera() {

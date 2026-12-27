@@ -120,9 +120,16 @@ struct SwitchRow: View {
                 Spacer(minLength: 0)
                 Capsule().fill(Color(hex: isOn ? 0x1F7F72 : 0x7D8F90))
                     .frame(width: 54, height: 32)
-                    .overlay(alignment: isOn ? .trailing : .leading) {
-                        Circle().fill(.white).padding(4)
+                    .overlay {
+                        Circle().fill(.white).frame(width: 24, height: 24).offset(x: isOn ? 11 : -11)
                     }
+                    .contentShape(.rect)
+                    // It can be slid as well as tapped.
+                    .highPriorityGesture(DragGesture(minimumDistance: 6).onEnded { drag in
+                        let wanted = drag.translation.width > 0
+                        if wanted != isOn { isOn = wanted }
+                    })
+                    .animation(.glide, value: isOn)
             }
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 14)
@@ -131,6 +138,7 @@ struct SwitchRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isOn)
         .accessibilityRepresentation { Toggle(title, isOn: $isOn) }
         .accessibilityIdentifier(title)
     }

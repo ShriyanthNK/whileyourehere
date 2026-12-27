@@ -68,13 +68,12 @@ struct EditPersonScreen: View {
                 .opacity(name.trimmed.isEmpty ? 0.4 : 1)
         }
         .environment(\.world, theme)
-        .confirmationDialog("Remove \(person?.name ?? "")?", isPresented: $confirmingRemove, titleVisibility: .visible) {
-            Button("Remove \(person?.name ?? "")", role: .destructive) {
-                if let personID { model.change { $0.removePerson(personID) } }
-                model.closeOverlay()
-            }
-        } message: {
-            Text("Everything you saved stays.")
+        .sheet(isPresented: $confirmingRemove) {
+            ChoiceSheet(title: "Remove \(person?.name ?? "")?", message: "Everything you saved stays.", world: theme,
+                        choices: [.init(title: "Remove \(person?.name ?? "")", fill: .red) {
+                            if let personID { model.change { $0.removePerson(personID) } }
+                            model.closeOverlay()
+                        }])
         }
         .onAppear(perform: load)
     }

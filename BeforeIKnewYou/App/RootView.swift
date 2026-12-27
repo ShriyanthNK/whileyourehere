@@ -79,6 +79,8 @@ struct MainTabs: View {
 struct TabBar: View {
     @Environment(AppModel.self) private var model
     @Environment(\.hasBottomInset) private var hasBottomInset
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pill
 
     var body: some View {
         // Every tab takes the person's world.
@@ -91,6 +93,7 @@ struct TabBar: View {
             tab("Collection", .collection, world)
             tab("Settings", .settings, world)
         }
+        .animation(reduceMotion ? nil : .glide, value: model.tab)
         .padding(.horizontal, 16)
         .padding(.top, 8)
         // Phones with a home indicator already keep 34 points clear underneath. The tabs sit
@@ -106,6 +109,7 @@ struct TabBar: View {
     private func tab(_ title: String, _ value: AppTab, _ world: World) -> some View {
         let selected = model.tab == value
         return Button {
+            if model.tab != value { Haptics.select() }
             model.tab = value
             if value == .home {
                 model.collectionPerson = nil
@@ -116,10 +120,15 @@ struct TabBar: View {
                 .foregroundStyle(selected ? (world == .fridge ? Color.ink : .brown) : world.tabText)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 // All four corners round: the bar's 26, less the 10 or so the tab sits inside it.
-                .background(selected ? world.tabSelected : .clear, in: .rect(cornerRadius: 18))
+                .background {
+                    if selected {
+                        RoundedRectangle(cornerRadius: 18).fill(world.tabSelected)
+                            .matchedGeometryEffect(id: "tab", in: pill)
+                    }
+                }
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("tab \(title)")
     }

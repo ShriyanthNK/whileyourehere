@@ -79,3 +79,10 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The blue edge is flat behind the box and curls up 18 points toward the screen sides.
 - If big text puts the box below the fold, the page scrolls so it lands in view. VoiceOver skips the drop; Reduce Motion gets a 0.2 s fade.
 - On home-button phones screen 14 closes up (smaller cards and heading, shorter main button) so it fits without scrolling.
+- Switching person slides their whole place in, the way you swiped (a fade with Reduce Motion).
+- "Remove" and "Add a photo" use our own sheet. Apple's own screens stay where only Apple's will do: permission pop-ups, review, share, Messages, photo library, camera, keyboard.
+- The couple switch names them ("Cards about Amma and Dad as a couple"). This replaces the designs' wording.
+- One reminder per card stays; no follow-up.
+- Tab and pace highlights glide to the choice. Switches can be slid or tapped.
+- Each setup page arrives its own way: drop and rise, grow and slide from the sides, dealt tiles, flip-down answers.
+- The app is called "While You’re Here" everywhere a person sees it. Folder, scheme and target names stay.

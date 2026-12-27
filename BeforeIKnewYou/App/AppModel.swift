@@ -28,6 +28,8 @@ final class AppModel {
     var sheet: BottomSheetKind?
     var collectionPerson: UUID?
     var shouldAskReview = false
+    /// Which way the last sideways swipe went, so the page can slide to match.
+    @ObservationIgnored var swipeStep = 0
     /// Set only while the "Reminder drop" has a page to play over.
     var dropFrom: UIImage?
     @ObservationIgnored private var reviewWait: Task<Void, Never>?
@@ -83,6 +85,7 @@ final class AppModel {
         let people = state.activePeople
         guard people.count > 1, let current = currentPerson,
               let i = people.firstIndex(where: { $0.id == current.id }) else { return }
+        swipeStep = step
         show(people[(i + step + people.count) % people.count].id)
     }
 

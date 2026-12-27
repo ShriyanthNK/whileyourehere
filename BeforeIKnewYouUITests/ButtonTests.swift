@@ -68,8 +68,8 @@ final class ButtonTests: XCTestCase {
         XCTAssertFalse(app.buttons["Next"].isEnabled, "Next before choosing anyone")
         tap("Mom"); see("Call her")
         tap("Dad"); see("Call him")
-        tap("Both"); see("Include cards about them as a couple")
-        let couple = app.switches["Include cards about them as a couple"]
+        tap("Both"); see("Include cards about Mom and Dad as a couple")
+        let couple = app.switches["Include cards about Mom and Dad as a couple"]
         let before = couple.value as? String
         couple.tap()
         XCTAssertNotEqual(couple.value as? String, before, "Couple switch didn't flip")
@@ -302,7 +302,7 @@ final class ButtonTests: XCTestCase {
         for pace in ["Twice a week", "Every 2 weeks", "Weekly"] {
             tap(pace); XCTAssertTrue(app.buttons[pace].isSelected, pace)
         }
-        for toggle in ["Nudge me before a card is due", "Cards about them as a couple"] {
+        for toggle in ["Nudge me before a card is due", "Cards about Mom and Dad as a couple"] {
             let control = app.switches[toggle]
             let before = control.value as? String
             control.tap()

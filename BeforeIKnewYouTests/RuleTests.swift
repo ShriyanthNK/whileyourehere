@@ -470,3 +470,21 @@ struct ReminderDropTests {
         }
     }
 }
+
+struct TalkDayReminderTests {
+    /// Every choice of talk day moves the one reminder to two evenings before it.
+    @Test func theDayWeUsuallyTalkMovesTheReminder() {
+        let zone = TimeZone(identifier: "America/Chicago")!
+        let today = LocalDay(year: 2027, month: 3, day: 1)
+        for talkDay in 1...7 {
+            let due = DueDates.first(pace: .weekly, talkDay: talkDay, from: today)
+            #expect(due.weekday == talkDay)
+            let fire = ReminderPlan.fireDate(due: due, pace: .weekly, now: today.date(hour: 10, in: zone), zone: zone)
+            #expect(fire == due.adding(-2).date(hour: 18, in: zone) || fire == due.date(hour: 12, in: zone))
+        }
+    }
+
+    @Test func theCoupleSwitchSaysWhoItMeans() {
+        #expect(CoupleTitle.text(mom: "Amma", dad: "") == "Cards about Amma and Dad as a couple")
+    }
+}

@@ -34,8 +34,25 @@ struct SetupBar: View {
     }
 }
 
-/// Drops a piece onto the page with a little bounce. Plays once; nothing loops.
+/// How a piece arrives. Each setup page has its own.
+enum Entrance {
+    /// Pops up from just below.
+    case rise
+    /// Falls from the top and bounces.
+    case drop
+    /// Grows up out of the ground.
+    case grow
+    /// Slides in from a side.
+    case left, right
+    /// Flips down like a card on a board.
+    case flip
+    /// Turns over as if dealt.
+    case deal
+}
+
+/// Brings a piece onto the page. Plays once; nothing loops.
 struct PopIn: ViewModifier {
+    var entrance = Entrance.rise
     var delay: Double = 0
     var rise: CGFloat = 18
     var tilt: Double = 0
@@ -48,20 +65,27 @@ struct PopIn: ViewModifier {
     func body(content: Content) -> some View {
         let there = shown || covered || reduceMotion || !openingDone
         content
-            .scaleEffect(there ? 1 : 0.8)
-            .rotationEffect(.degrees(there ? 0 : tilt))
-            .offset(y: there ? 0 : rise)
+            .scaleEffect(there || (entrance != .rise && entrance != .deal) ? 1 : 0.8)
+            .scaleEffect(y: there || entrance != .grow ? 1 : 0.05, anchor: .bottom)
+            .rotationEffect(.degrees(there || entrance != .rise ? 0 : tilt))
+            .rotation3DEffect(.degrees(there || entrance != .flip ? 0 : -95), axis: (1, 0, 0), anchor: .top)
+            .rotation3DEffect(.degrees(there || entrance != .deal ? 0 : -100), axis: (0, 1, 0))
+            .offset(x: there ? 0 : entrance == .left ? -340 : entrance == .right ? 340 : 0,
+                    y: there ? 0 : entrance == .rise ? rise : entrance == .drop ? -260 : 0)
             .opacity(shown || covered || !openingDone ? 1 : 0)
             .onAppear {
                 guard openingDone else { covered = true; return }
-                withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.4).delay(delay)) { shown = true }
+                withAnimation(reduceMotion ? nil : .spring(duration: entrance == .rise ? 0.45 : 0.55,
+                                                        bounce: entrance == .left || entrance == .right ? 0.2 : 0.4)
+                    .delay(delay)) { shown = true }
             }
     }
 }
 
 extension View {
-    func popIn(_ delay: Double = 0, rise: CGFloat = 18, tilt: Double = 0) -> some View {
-        modifier(PopIn(delay: delay, rise: rise, tilt: tilt))
+    func popIn(_ delay: Double = 0, rise: CGFloat = 18, tilt: Double = 0,
+               from entrance: Entrance = .rise) -> some View {
+        modifier(PopIn(entrance: entrance, delay: delay, rise: rise, tilt: tilt))
     }
 }
 
@@ -71,6 +95,7 @@ struct AnswerButton: View {
     let art: String
     let index: Int
     var selected = false
+    var entrance = Entrance.rise
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -98,7 +123,8 @@ struct AnswerButton: View {
         }
         .buttonStyle(ChunkyButtonStyle(fill: selected ? .ink : .white, text: selected ? .white : .ink,
                                        radius: 22, minHeight: 64))
-        .popIn(0.12 + Double(index) * 0.06, rise: 24, tilt: index.isMultiple(of: 2) ? -3 : 3)
+        .popIn(0.12 + Double(index) * (entrance == .flip ? 0.09 : 0.06), rise: 24, tilt: index.isMultiple(of: 2) ? -3 : 3,
+               from: entrance == .left && !index.isMultiple(of: 2) ? .right : entrance)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(title)
     }
@@ -114,6 +140,8 @@ struct QuestionScreen<Value: Hashable, Drawing: View>: View {
     let selected: Value?
     let back: () -> Void
     let choose: (Value?) -> Void
+    var drawingEntrance = Entrance.drop
+    var answerEntrance = Entrance.rise
     @ViewBuilder var drawing: Drawing
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The answer just tapped, held for a beat so it can be seen.
@@ -126,14 +154,14 @@ struct QuestionScreen<Value: Hashable, Drawing: View>: View {
                 .scaleEffect(picked == nil || reduceMotion ? 1 : 1.12)
                 .rotationEffect(.degrees(picked == nil || reduceMotion ? 0 : -6))
                 .animation(.spring(duration: 0.3, bounce: 0.6), value: picked)
-                .popIn(0.05, rise: -30, tilt: -10)
+                .popIn(0.05, from: drawingEntrance)
                 .frame(minHeight: 140, maxHeight: .infinity).accessibilityHidden(true)
             Heading(text: title).padding(.top, 10)
             BodyText(text: subtitle).padding(.top, 8)
             VStack(spacing: 11) {
                 ForEach(Array(options.enumerated()), id: \.element.0) { index, option in
                     AnswerButton(title: option.1, art: option.2, index: index,
-                                 selected: option.0 == (picked ?? selected)) { tap(option.0) }
+                                 selected: option.0 == (picked ?? selected), entrance: answerEntrance) { tap(option.0) }
                 }
             }
             .padding(.top, 20)
@@ -198,7 +226,8 @@ struct SetupFlow: View {
                            subtitle: "So we know if you can ask in person.",
                            options: Living.allCases.map { ($0, $0.title, $0.art) }, selected: draft.living,
                            back: { move(.age) },
-                           choose: { value in model.change { $0.state.setup.living = value; $0.state.setup.step = .who } }) {
+                           choose: { value in model.change { $0.state.setup.living = value; $0.state.setup.step = .who } },
+                           drawingEntrance: .grow, answerEntrance: .left) {
                 Art(name: "house", width: 190, height: 160)
             }
         case .who:
@@ -208,8 +237,9 @@ struct SetupFlow: View {
                            subtitle: "Your first card will work around it.",
                            options: Obstacle.allCases.map { ($0, $0.title, $0.art) }, selected: draft.obstacle,
                            back: { move(.who) },
-                           choose: { value in model.change { $0.state.setup.obstacle = value; $0.state.setup.step = .ready } }) {
-                SmileyFace(size: 130)
+                           choose: { value in model.change { $0.state.setup.obstacle = value; $0.state.setup.step = .ready } },
+                           drawingEntrance: .deal, answerEntrance: .flip) {
+                SmileyFace(reaction: .wink, size: 130, delay: 0.7)
             }
         case .ready:
             ReadyScreen()
@@ -303,7 +333,7 @@ struct WhoTile: View {
             .animation(.spring(duration: 0.3, bounce: 0.55), value: selected)
         }
         .buttonStyle(.plain)
-        .popIn(0.12 + Double(index) * 0.06, tilt: index.isMultiple(of: 2) ? -8 : 8)
+        .popIn(0.12 + Double(index) * 0.09, from: .deal)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(who.title)
     }
@@ -429,7 +459,8 @@ struct WhoScreen: View {
                         NameField(label: "Call her", prompt: "Mom", text: binding(\.momName))
                         NameField(label: "Call him", prompt: "Dad", text: binding(\.dadName))
                     }
-                    SwitchRow(title: "Include cards about them as a couple", isOn: binding(\.couple))
+                    SwitchRow(title: CoupleTitle.text(mom: draft.momName, dad: draft.dadName, include: true),
+                              isOn: binding(\.couple))
                         .background(.white, in: .rect(cornerRadius: 20))
                 case .other:
                     NameField(label: "Their name", prompt: "What you call them", text: binding(\.otherName))

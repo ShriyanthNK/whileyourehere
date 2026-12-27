@@ -40,7 +40,7 @@ struct ReadyScreen: View {
             list.append(.init(id: label, effect: "Cards about who \(they.subject) \(they == .they ? "were" : "was") at your age."))
         }
         if draft.who == .both && draft.couple {
-            list.append(.init(id: "Cards about them as a couple", effect: "Some cards ask about the two of them."))
+            list.append(.init(id: CoupleTitle.text(mom: draft.momName, dad: draft.dadName), effect: "Some cards ask about the two of them."))
         }
         return list
     }
@@ -71,7 +71,7 @@ struct ReadyScreen: View {
                     .padding(.vertical, 13)
                     .background(.white, in: .rect(cornerRadius: 22))
                     .accessibilityElement(children: .combine)
-                    .popIn(0.65 + Double(index) * 0.12, rise: 28)
+                    .popIn(0.65 + Double(index) * 0.14, from: .left)
                 }
             }
             .padding(.top, 18)

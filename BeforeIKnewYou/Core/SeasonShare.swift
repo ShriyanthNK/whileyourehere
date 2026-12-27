@@ -29,3 +29,12 @@ enum SeasonShare {
         }
     }
 }
+
+/// The couple switch, saying who it means. Blank names fall back to Mom and Dad.
+enum CoupleTitle {
+    static func text(mom: String, dad: String, include: Bool = false) -> String {
+        let her = mom.trimmed.isEmpty ? "Mom" : mom.trimmed
+        let him = dad.trimmed.isEmpty ? "Dad" : dad.trimmed
+        return "\(include ? "Include cards" : "Cards") about \(her) and \(him) as a couple"
+    }
+}

@@ -6,8 +6,7 @@ struct HomeScreen: View {
 
     var body: some View {
         if let person = model.currentPerson {
-            HomePage(person: person)
-                .id(person.id)
+            PersonSlide(person: person) { HomePage(person: $0) }
                 .contentShape(.rect)
                 .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
                     guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }

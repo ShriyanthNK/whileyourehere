@@ -2,7 +2,7 @@ import Foundation
 
 enum AppInfo {
     /// The working title. The home screen name is the `APP_DISPLAY_NAME` build setting.
-    static let name = "Before I Knew You"
+    static let name = "While You’re Here"
     /// Fill in once the app exists in App Store Connect. Until then "Rate the app" stays hidden.
     static let appStoreID = ""
     /// Where feedback goes. Until it's filled in, "Tell us what you think" stays hidden.

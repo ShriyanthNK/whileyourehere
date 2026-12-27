@@ -101,6 +101,10 @@ struct PaceRow: View {
     var inside: (outer: CGFloat, gap: CGFloat)?
     let pick: (Pace) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pill
+
+    private var corner: CGFloat { inside.map { max($0.outer - $0.gap, 0) } ?? 19 }
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 9)) : AnyLayout(HStackLayout(spacing: 9))
@@ -113,9 +117,15 @@ struct PaceRow: View {
                         .foregroundStyle(pace == selected ? onText : Color.ink)
                         .padding(.horizontal, 10).padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: 66)
-                        .nestedBackground(pace == selected ? onColor : .white, outer: inside?.outer ?? 19, gap: inside?.gap ?? 0)
+                        .background {
+                            if pace == selected {
+                                RoundedRectangle(cornerRadius: corner).fill(onColor)
+                                    .matchedGeometryEffect(id: "pace", in: pill)
+                            }
+                        }
+                        .background(.white, in: .rect(cornerRadius: corner))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressStyle())
                 .accessibilityAddTraits(pace == selected ? .isSelected : [])
                 .accessibilityLabel(pace.title)
                 .accessibilityIdentifier(pace.title)
