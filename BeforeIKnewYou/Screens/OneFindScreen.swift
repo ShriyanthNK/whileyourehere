@@ -10,7 +10,7 @@ struct OneFindScreen: View {
             let world = person.world
             Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
                 HStack {
-                    CircleButton(kind: .back, label: "Back to collection", color: world.ink) { model.closeOverlay() }
+                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.closeOverlay() }
                     Spacer()
                     Button { model.overlay = .editFind(findID) } label: {
                         Text("Edit").font(.body(16, heavy: true)).padding(.horizontal, 20)

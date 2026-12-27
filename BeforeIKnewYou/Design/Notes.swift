@@ -93,7 +93,7 @@ struct WallTool: View {
             .padding(.vertical, 7)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(.white, in: .rect(cornerRadius: 10))
-            .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().padding(4) } }
+            .overlay(alignment: .topTrailing) { if item.find.level == .deep { DeepMagnet().offset(x: 6, y: -8) } }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)

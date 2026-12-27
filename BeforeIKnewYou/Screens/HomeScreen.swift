@@ -446,11 +446,11 @@ struct HomeWorld: View {
             .padding(.trailing, 20)
         } else {
             let tilts = [-2.0, 2, 1, 1.5]
-            let shown = Array(items.prefix(person.world == .fridge && items.count >= 4 && items[0].find.isBlank ? 4 : 3))
+            // The newest three, then any older note still waiting to be filled in.
+            let shown = Array(items.prefix(3)) + items.dropFirst(3).filter(\.find.isBlank).prefix(1)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 14) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
-                    // A blank note sits last, waiting to be filled in.
-                    Button { open(item) } label: { PaperNote(item: item, height: compact ? 96 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
+                                        Button { open(item) } label: { PaperNote(item: item, height: compact ? 96 : 112, tilt: tilts[i % 4]) }.buttonStyle(.plain)
                 }
                 if shown.count < 4 { EmptySlot(text: "Next one\ngoes here", height: compact ? 96 : 112) }
             }

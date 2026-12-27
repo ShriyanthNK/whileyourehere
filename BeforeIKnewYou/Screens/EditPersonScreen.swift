@@ -23,7 +23,7 @@ struct EditPersonScreen: View {
         let object = pronoun.object
         Page(background: .teal) {
             HStack {
-                CircleButton(kind: .back, label: "Back to settings") { model.closeOverlay() }
+                CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
                 Spacer()
                 Heading(text: person.map { "Edit \($0.name)" } ?? "Add someone", size: 28, centered: true)
                 Spacer()

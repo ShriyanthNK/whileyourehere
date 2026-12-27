@@ -68,6 +68,7 @@ final class SystemTests: XCTestCase {
     }
 
     func testRecordingAVoiceClip() {
+        app.resetAuthorizationStatus(for: .microphone)
         open("save")
         tap("Voice clip")
         allow()
@@ -77,6 +78,56 @@ final class SystemTests: XCTestCase {
         XCTAssertTrue(app.buttons["Play voice clip"].waitForExistence(timeout: 8))
         keep("voice")
         tap("Play voice clip")
+    }
+
+    private func refuse() {
+        let button = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Don")).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 6), "No permission question")
+        button.tap()
+    }
+
+    private func expectIOSSettings() {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10), "iOS Settings didn't open")
+        settings.terminate()
+    }
+
+    func testRecorderCancelAndKeep() {
+        app.resetAuthorizationStatus(for: .microphone)
+        open("save")
+        tap("Voice clip")
+        allow()
+        tap("Cancel")
+        XCTAssertFalse(app.buttons["Play voice clip"].waitForExistence(timeout: 2), "Cancel kept a clip")
+        tap("Voice clip")
+        tap("Start recording")
+        Thread.sleep(forTimeInterval: 1)
+        tap("Cancel")
+        XCTAssertFalse(app.buttons["Play voice clip"].waitForExistence(timeout: 2), "Cancel kept a clip")
+    }
+
+    /// Run on a fresh install, so iOS still has the question to ask.
+    func testMicrophoneRefused() {
+        app.resetAuthorizationStatus(for: .microphone)
+        open("save")
+        tap("Voice clip")
+        refuse()
+        tap("Open iOS Settings")
+        expectIOSSettings()
+    }
+
+    /// iOS asks about notifications once per install, so this only runs when nothing has answered yet.
+    /// Run it on its own after removing the app.
+    func testZRemindersRefused() throws {
+        open("remind")
+        tap("Set it and remind me")
+        let question = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Don")).firstMatch
+        try XCTSkipUnless(question.waitForExistence(timeout: 6), "Notifications were already answered on this install")
+        question.tap()
+        XCTAssertTrue(app.buttons["switch person"].waitForExistence(timeout: 8))
+        tap("tab Settings")
+        tap("Open iOS Settings")
+        expectIOSSettings()
     }
 
     func testSettingAReminderAsksOnlyThen() {

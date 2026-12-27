@@ -33,7 +33,10 @@ Choices the project files didn't cover, or where I departed from them. One line 
 
 ## People and finds
 - Removing Mom or Dad and adding them back restores their finds and used cards.
-- Going back from "What'd you find out?" goes Home and leaves a blank note.
+- Going back from "What'd you find out?" goes Home and leaves a blank note; on the very first find it goes to screen 14 first.
+- Saving or backing out of Edit returns to the find, or closes it if the note is still blank.
+- Return in "In a few words" closes the keyboard, and so does tapping empty space.
+- A blank note older than the newest three keeps the fourth place on the fridge until it's filled in.
 - Tapping a blank note opens it for filling in.
 - The export groups finds by person, so two people with the same name stay separate.
 

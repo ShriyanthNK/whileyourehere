@@ -8,7 +8,7 @@ struct AnswersScreen: View {
         let state = model.state
         Page(background: .teal) {
             HStack {
-                CircleButton(kind: .back, label: "Back to settings") { model.closeOverlay() }
+                CircleButton(kind: .back, label: "Back") { model.closeOverlay() }
                 Spacer()
             }
             question("How old are you?", AgeGroup.allCases.map { ($0, $0.title) }, state.age) { value in

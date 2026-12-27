@@ -132,6 +132,11 @@ struct Page<Content: View, Footer: View>: View {
                         .padding(.top, 12)
                         .padding(.bottom, 8)
                         .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
+                        .contentShape(.rect)
+                        .onTapGesture {
+                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                            to: nil, from: nil, for: nil)
+                        }
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)

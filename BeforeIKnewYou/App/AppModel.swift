@@ -114,6 +114,11 @@ final class AppModel {
     /// "Done" on the screen where the find goes up.
     func doneWithFind(_ id: UUID) {
         change { $0.state.reviewCandidate = id }
+        leaveFind()
+    }
+
+    /// Leaving a find that was just made. The very first one asks about pace on the way out.
+    func leaveFind() {
         if state.finds.count == 1, state.reminderScreenDay == nil {
             change { game in
                 game.state.reminderScreenDay = game.today
@@ -121,6 +126,15 @@ final class AppModel {
             }
         } else {
             finishFlow()
+        }
+    }
+
+    /// Editing lands on the find it changed; a note that's still blank has nothing to show.
+    func finishEditing(_ id: UUID) {
+        if let find = state.find(id), !find.isBlank {
+            overlay = .find(id)
+        } else {
+            closeOverlay()
         }
     }
 

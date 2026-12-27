@@ -168,12 +168,14 @@ struct Examples {
         case "mission", "help", "sent":
             state = openState("dd-haircut", first: true, route: name == "sent" ? .sent : .mission, filled: false)
             if name == "help" { after = { model.sheet = .help } }
-        case "save":
+        case "save", "save-empty":
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
             var owner = mom
             add([("dd-haircut", "Cut her own bangs the night before prom", day(12, 27), "")], to: &owner, in: &s)
             s.people[0] = owner
             s.route = .save(find: s.finds[0].id)
+            s.reminderScreenDay = nil
+            if name == "save-empty" { s.finds[0].title = "" }
             state = s
         case "itsup":
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
@@ -182,6 +184,7 @@ struct Examples {
             s.people = [owner]
             s.streak.count = 1
             s.route = .itsUp(find: s.finds[0].id)
+            s.reminderScreenDay = nil
             state = s
         case "remind":
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
@@ -235,6 +238,7 @@ struct Examples {
                     to: &owner, in: &s)
             }
             if name == "coll-filter" { s.finds.removeAll { $0.deck == .loveStory } }
+            owner.celebratedSeason = owner.season
             s.people[0] = owner
             state = s
             after = { model.tab = .collection }
@@ -244,6 +248,7 @@ struct Examples {
             add([("by-saved", "Blew the school’s power", day(10, 4), ""),
                  ("by-talent", "Lied about a fish", day(10, 11), "voice"),
                  ("dd-wrong", "Painted the wrong house", day(10, 18), "photo")] + dadFinds, to: &owner, in: &s)
+            owner.celebratedSeason = owner.season
             s.people[1] = owner
             s.lastViewed = dad.id
             state = s
@@ -281,6 +286,26 @@ struct Examples {
             state = openState("dd-haircut", first: true, route: .mission, filled: false)
             state.seenRedrawTip = false
             after = { model.sheet = .help }
+        case "season-done-last":
+            // Only Mom, with no cards left after this season.
+            var (s, mom, _) = family(momCount: 0, dadCount: 0)
+            var owner = mom
+            add(momFinds + [("dd-haircut", "Cut her own bangs", day(12, 24), "")], to: &owner, in: &s)
+            let used = Set(owner.deals.map(\.cardID))
+            owner.deals += model.game.dealer.cards.filter { !used.contains($0.id) }.map {
+                Deal(cardID: $0.id, deck: $0.deck, level: $0.level, season: 1, redrawn: true)
+            }
+            s.people = [owner]
+            s.route = .seasonDone(person: owner.id)
+            state = s
+        case "nobody":
+            var (s, _, _) = family()
+            s.people[0].removed = true
+            s.people[1].removed = true
+            state = s
+        case "mission-warmup":
+            state = openState("dd-haircut", first: true, route: .mission, filled: false)
+            state.obstacle = .distant
         case "tomorrow":
             var (s, _, _) = family()
             s.lastFinished = day(12, 24)

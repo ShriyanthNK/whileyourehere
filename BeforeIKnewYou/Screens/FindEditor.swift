@@ -15,6 +15,7 @@ struct FindFields: View {
     @State private var showRecorder = false
     @State private var problem: MediaProblem?
     @State private var voice = VoiceClips()
+    @FocusState private var typingTitle: Bool
 
     enum MediaProblem { case camera, microphone, photo }
 
@@ -25,9 +26,18 @@ struct FindFields: View {
                 set: { value in model.updateFind(findID) { $0[keyPath: path] = value } })
     }
 
+    /// A return means "done", not a new line.
+    private func oneParagraph(_ text: Binding<String>) -> Binding<String> {
+        Binding(get: { text.wrappedValue }, set: { value in
+            if value.contains("\n") { typingTitle = false }
+            text.wrappedValue = value.replacing("\n", with: "")
+        })
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            field("In a few words", text: text(\.title), size: 21, lines: 4)
+            field("In a few words", text: oneParagraph(text(\.title)), size: 21, lines: 4)
+                .focused($typingTitle)
             if showDetails {
                 field("More details", text: text(\.details), size: 17, lines: 5).padding(.top, 14)
             }
@@ -326,7 +336,7 @@ struct SaveFindScreen: View {
             Page(background: world == .fridge ? .yellow : world.background, ink: world.ink, pegboard: world == .garage) {
                 HStack {
                     // The card already counts, so going back goes home and leaves the note up.
-                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.finishFlow() }
+                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.leaveFind() }
                     Spacer()
                 }
                 Heading(text: "Nice. What’d you find out?", size: 42, world: world).padding(.top, 22)
@@ -355,14 +365,14 @@ struct EditFindScreen: View {
             let world = person.world
             Page(background: world.background, ink: world.ink, pegboard: world == .garage) {
                 HStack {
-                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.closeOverlay() }
+                    CircleButton(kind: .back, label: "Back", color: world.ink) { model.finishEditing(findID) }
                     Spacer()
                 }
                 Heading(text: "What’d you find out?", size: 34, world: world).padding(.top, 18)
                 FindFields(findID: findID, showDetails: true, person: person).padding(.top, 18)
                 Spacer(minLength: 12)
             } footer: {
-                BigButton(title: "Save", fill: world.ink) { model.closeOverlay() }
+                BigButton(title: "Save", fill: world.ink) { model.finishEditing(findID) }
             }
         }
     }
