@@ -29,7 +29,7 @@ Not for: estranged or unsafe relationships. Never market with guilt or "before i
 - Only one side installs it, so parents don't pull anyone back in.
 - No analytics, so you won't know where people drop off. Ask testers directly.
 - iPhone only. No income yet.
-- The name: "While You're Here" can read as being about loss. "Before I Knew You" is warmer and matches the idea. Worth testing on five friends. Search the App Store for both before choosing.
+- The name: "While You're Here" can read as being about loss. Name is decided; watch for this when five friends try it. Search the App Store for both before choosing.
 
 ## Ideas, best first
 1. **Home-for-the-holidays deck.** Questions that only work in the same room. Seasonal reason to post.

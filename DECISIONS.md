@@ -113,3 +113,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - "Someone else" in setup no longer asks for a place; editing a person shows one place row, and adding shows the picker.
 - Someone removed and added back keeps the place they had.
 - Added a "Privacy" row in Settings that reads offline, because Apple expects the policy inside the app. New wording, not from the designs.
+- The app’s name is While You’re Here (confirmed 2026-12-27). Older docs that say Before I Knew You mean the same app.
+- Season finished keeps each new place’s own dark color; the fridge and garage stay purple (confirmed 2026-12-27).
