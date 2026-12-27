@@ -52,7 +52,7 @@ struct FindFields: View {
                 }
             }
             .padding(.top, 12)
-            BodyText(text: "Recording \(person.pronoun.object)? Ask if it’s okay first.").padding(.top, 12)
+            BodyText(text: "Recording \(person.name)? Ask if it’s okay first.").padding(.top, 12)
             if let problem { MediaNotice(problem: problem).padding(.top, 12) }
             if let file = find?.photoFile {
                 FindPhoto(file: file).padding(.top, 12)

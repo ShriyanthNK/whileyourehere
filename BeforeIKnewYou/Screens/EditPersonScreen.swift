@@ -30,7 +30,6 @@ struct EditPersonScreen: View {
     }
 
     private var form: some View {
-        let object = pronoun.object
         // The screen wears the current person's place, not the one being picked below.
         let theme = model.currentPerson?.world ?? .fridge
         return Page(background: theme.background, ink: theme.ink, scenery: theme.theme.scenery) {
@@ -62,12 +61,9 @@ struct EditPersonScreen: View {
                 }
                 .padding(.top, 24)
             }
-            NameField(label: "What do you call \(object)?", prompt: "Their name", text: $name)
+            NameField(label: "What do you call them?", prompt: "Their name", text: $name)
                 .padding(.top, person == nil ? 20 : 30)
             BodyText(text: "Mama, Amma, Linda. Whatever you actually say.").padding(.top, 8)
-            if kind == .other {
-                PronounPicker(pronoun: $pronoun).padding(.top, 16)
-            }
             if person != nil {
                 Button { model.turnWithin(forward: true); picking = true } label: {
                     HStack(spacing: 12) {

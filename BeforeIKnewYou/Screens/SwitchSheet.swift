@@ -22,7 +22,7 @@ struct SwitchSheet: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(person.name).font(.head(24, person.world)).lineLimit(2)
                             Text(person.removed ? "Removed, finds kept"
-                                 : "\(person.pronoun.possessive.capitalized) \(person.world.placeName)")
+                                 : "The \(person.world.placeName)")
                         }
                         Spacer()
                         Circle().fill(.white)

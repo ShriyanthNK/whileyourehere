@@ -72,7 +72,7 @@ struct MissionScreen: View {
             .popIn(0.2)
 
             HStack(spacing: 11) {
-                QuietButton(title: "Text \(person.pronoun.object)\(open.texted == true ? " again" : "")", color: world.ink, fill: world == .garage ? .white : .clear) {
+                QuietButton(title: "Text \(person.name)\(open.texted == true ? " again" : "")", color: world.ink, fill: world == .garage ? .white : .clear) {
                     sendingOpener = true
                     message = opener
                 }
@@ -149,10 +149,10 @@ struct HelpSheet: View {
             Heading(text: "If it gets weird", size: 29, world: person.world)
             CircleButton(kind: .close, label: "Close", fill: Color(hex: 0xE4F4F1)) { close() }
         }
-        HelpLine(title: "Warm \(they.object) up first",
+        HelpLine(title: "Warm \(person.name) up first",
                  line: "“\(CardText.fill(card.warmUp, name: person.name, pronoun: they, day: day))”",
                  color: Color(hex: 0xFFF0B8))
-        HelpLine(title: "\(they.subject.capitalized) \(they == .they ? "ask" : "asks") why you’re asking",
+        HelpLine(title: "\(person.name) asks why you’re asking",
                  line: "“I realized I don’t really know much about you before me.”", color: Color(hex: 0xFFD9E6))
         HelpLine(title: "You get a one-word answer", line: "“What happened after that?”", color: Color(hex: 0xD8E8FF))
         HelpLine(title: "It gets heavy", line: "“You don’t have to get into it.” Stopping still counts as done.",

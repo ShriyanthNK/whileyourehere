@@ -37,7 +37,7 @@ struct SentScreen: View {
                         .foregroundStyle(world.strong)
                         .background(world == .garage ? Color.white : world.theme.avatar, in: .circle)
                         .accessibilityHidden(true)
-                    Text("\(they.possessive.capitalized) answer goes here")
+                    Text("\(person.name)’s answer goes here")
                         .font(.body(16, heavy: true))
                         .padding(.horizontal, 22).padding(.vertical, 17)
                         .overlay {
@@ -53,7 +53,7 @@ struct SentScreen: View {
             } footer: {
                 BodyText(text: "No answer by tomorrow? Just ask on your next call.", centered: true)
                     .padding(.bottom, 16)
-                BigButton(title: "\(they.subject.capitalized) answered!", fill: world.button, text: world.onButton, ring: world.theme.buttonRing) {
+                BigButton(title: "\(person.name) answered!", fill: world.button, text: world.onButton, ring: world.theme.buttonRing) {
                     model.weTalked()
                 }
                 LinkButton(title: "I’ll come back", color: world.ink) { model.go(.tabs) }.padding(.top, 4)

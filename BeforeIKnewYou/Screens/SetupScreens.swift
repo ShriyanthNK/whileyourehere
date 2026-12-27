@@ -384,18 +384,6 @@ struct ChoiceChip: View {
     }
 }
 
-struct PronounPicker: View {
-    @Binding var pronoun: Pronoun
-
-    var body: some View {
-        HStack(spacing: 9) {
-            ForEach(Pronoun.allCases, id: \.self) { value in
-                ChoiceChip(title: value.rawValue.capitalized, selected: pronoun == value) { pronoun = value }
-            }
-        }
-    }
-}
-
 struct WhoScreen: View {
     @Environment(AppModel.self) private var model
 
@@ -423,20 +411,19 @@ struct WhoScreen: View {
             VStack(spacing: 11) {
                 switch draft.who {
                 case .mom:
-                    NameField(label: "Call her", prompt: "Mom", text: binding(\.momName))
+                    NameField(label: "Call Mom", prompt: "Mom", text: binding(\.momName))
                 case .dad:
-                    NameField(label: "Call him", prompt: "Dad", text: binding(\.dadName))
+                    NameField(label: "Call Dad", prompt: "Dad", text: binding(\.dadName))
                 case .both:
                     HStack(spacing: 11) {
-                        NameField(label: "Call her", prompt: "Mom", text: binding(\.momName))
-                        NameField(label: "Call him", prompt: "Dad", text: binding(\.dadName))
+                        NameField(label: "Call Mom", prompt: "Mom", text: binding(\.momName))
+                        NameField(label: "Call Dad", prompt: "Dad", text: binding(\.dadName))
                     }
                     SwitchRow(title: CoupleTitle.text(mom: draft.momName, dad: draft.dadName, include: true),
                               isOn: binding(\.couple))
                         .background(.white, in: .rect(cornerRadius: 20))
                 case .other:
                     NameField(label: "Their name", prompt: "What you call them", text: binding(\.otherName))
-                    PronounPicker(pronoun: binding(\.otherPronoun))
                 case nil:
                     EmptyView()
                 }

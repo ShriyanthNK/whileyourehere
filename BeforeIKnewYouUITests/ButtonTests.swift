@@ -66,8 +66,8 @@ final class ButtonTests: XCTestCase {
         }
         tap("Skip"); see("Who do you want to get to know?")
         XCTAssertFalse(app.buttons["Next"].isEnabled, "Next before choosing anyone")
-        tap("Mom"); see("Call her")
-        tap("Dad"); see("Call him")
+        tap("Mom"); see("Call Mom")
+        tap("Dad"); see("Call Dad")
         tap("Both"); see("Include cards about Mom and Dad as a couple")
         let couple = app.switches["Include cards about Mom and Dad as a couple"]
         let before = couple.value as? String
@@ -131,7 +131,7 @@ final class ButtonTests: XCTestCase {
         // Mom's card is open; Dad still has his own to flip.
         open("other-open")
         tap("Flip it"); see("card 1"); tap("Close"); see("switch person")
-        tap("side strip"); tap("See it"); see("We talked"); see("Text her")
+        tap("side strip"); tap("See it"); see("We talked"); see("Text Mom")
 
         open("pace-offer")
         tap("Slow it down"); gone("Keep it as is")
@@ -144,9 +144,9 @@ final class ButtonTests: XCTestCase {
         tap("tip"); gone("tip")
 
         open("nobody")
-        tap("Add someone"); see("What do you call her?")
+        tap("Add someone"); see("What do you call them?")
         tap("Back"); see("Nobody here yet")
-        tap("tab Collection"); tap("tab Settings"); tap("Add someone"); see("What do you call her?")
+        tap("tab Collection"); tap("tab Settings"); tap("Add someone"); see("What do you call them?")
     }
 
     // MARK: Places
@@ -181,11 +181,11 @@ final class ButtonTests: XCTestCase {
         tap("card 2"); tap("I’m in"); see("We talked")
         tap("It’s awkward"); gone("Redraw it, 1 left this month", "only one a month")
         tap("Close")
-        tap("Text her"); dismissShareSheet(); see("We talked")
+        tap("Text Mom"); dismissShareSheet(); see("We talked")
         tap("We talked"); see("In a few words")
 
         open("mission-dad")
-        tap("Text him"); dismissShareSheet()
+        tap("Text Dad"); dismissShareSheet()
         tap("We talked"); see("Put it on the wall")
 
         open("sent")

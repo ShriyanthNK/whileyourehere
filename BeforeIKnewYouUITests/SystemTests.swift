@@ -40,7 +40,7 @@ final class SystemTests: XCTestCase {
     /// The simulator can't send texts, so this is the share sheet fallback.
     func testTextingWithoutMessagesOpensTheShareSheet() {
         open("mission")
-        tap("Text her")
+        tap("Text Mom")
         XCTAssertTrue(shareSheet.waitForExistence(timeout: 10))
         keep("text-fallback")
     }

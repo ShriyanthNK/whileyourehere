@@ -22,11 +22,10 @@ struct ReadyScreen: View {
 
     private var changes: [Change] {
         var list: [Change] = []
-        let they = lead.pronoun
         switch draft.obstacle {
         case .awkward: list.append(.init(id: Obstacle.awkward.title, effect: "Your first card is one text. No call needed."))
         case .unsure: list.append(.init(id: Obstacle.unsure.title, effect: "Your first card gives you the exact words."))
-        case .busy: list.append(.init(id: Obstacle.busy.title, effect: "Your first card is one text \(they.subject) can answer whenever."))
+        case .busy: list.append(.init(id: Obstacle.busy.title, effect: "Your first card is one text \(lead.name) can answer whenever."))
         case .distant: list.append(.init(id: Obstacle.distant.title, effect: "Your first card is a light one, with a warm-up text first."))
         case .curious, nil: break
         }
@@ -38,7 +37,7 @@ struct ReadyScreen: View {
         }
         if let age = draft.age {
             let label = age == .older ? "You’re 30 or older" : "You’re \(age.title)"
-            list.append(.init(id: label, effect: "Cards about who \(they.subject) \(they == .they ? "were" : "was") at your age."))
+            list.append(.init(id: label, effect: "Cards about who \(lead.name) was at your age."))
         }
         if draft.who == .both && draft.couple {
             list.append(.init(id: CoupleTitle.text(mom: draft.momName, dad: draft.dadName), effect: "Some cards ask about the two of them."))
