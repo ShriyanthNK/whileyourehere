@@ -124,3 +124,4 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - 53 cards were added, with six new decks: Food Stories, First Jobs, Growing Up, At My Age, When I Was Little and Right Now. The deck buttons on Home slide sideways.
 - Adding someone who isn’t Mom or Dad asks “Who are they to you?”. Parents get every card; grandparents, aunts and uncles skip parent-only ones; brothers, sisters and friends get only cards anyone can answer. Older saves are guessed from the name.
 - No more than the last two decks used are locked, so most of the nine stay open.
+- The App Store name is “While You’re Here: Family”, because the shorter one was taken. The name on the phone stays While You’re Here.

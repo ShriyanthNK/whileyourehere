@@ -2,7 +2,7 @@
 
 Paste into [App Store Connect](https://appstoreconnect.apple.com) when you create the app.
 
-**Name** (30 max): While You’re Here
+**Name** (30 max): While You’re Here: Family
 **Subtitle** (30 max): Get to know your parents
 **Primary category:** Lifestyle  **Secondary:** Entertainment
 **Price:** Free
