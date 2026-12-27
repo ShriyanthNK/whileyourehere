@@ -6,7 +6,7 @@ enum AppInfo {
     /// Fill in once the app exists in App Store Connect. Until then "Rate the app" stays hidden.
     static let appStoreID = ""
     /// Where feedback goes. Until it's filled in, "Tell us what you think" stays hidden.
-    static let feedbackEmail = ""
+    static let feedbackEmail = "shriyanthnandakumar@gmail.com"
 
     /// A new email with the app version already written in. Never tied to the review pop-up.
     static var feedbackURL: URL? {

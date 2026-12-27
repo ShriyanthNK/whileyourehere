@@ -1,6 +1,6 @@
 # While You’re Here: Privacy Policy
 
-Effective date: [DATE YOU PUBLISH]
+Effective date: December 27, 2026
 
 While You’re Here does not collect your information. There is no account, no server of ours, no analytics and no ads. The app does not connect to the internet by itself.
 
@@ -50,4 +50,4 @@ If this policy changes, this page will show the new date.
 
 ## Contact
 
-[YOUR FEEDBACK EMAIL]
+shriyanthnandakumar@gmail.com

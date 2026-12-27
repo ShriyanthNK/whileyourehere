@@ -28,6 +28,6 @@ Private by design. No account, no ads, no tracking. What you save stays on your 
 
 **What’s new (1.0):** First release.
 
-**Support URL:** [a page with your contact email, required]
-**Privacy Policy URL:** [where you put privacy-policy.html, required]
+**Support URL:** https://shriyanthnk.github.io/whileyourehere-site/
+**Privacy Policy URL:** https://shriyanthnk.github.io/whileyourehere-site/privacy.html
 **Marketing URL:** optional
