@@ -119,3 +119,4 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Dad’s face has the same round eyes as every other face, not the flat bars in the card art (asked for on 2026-12-27).
 - On the card picking screen the six cards are dealt in from below, and one winks and wiggles every couple of seconds. With Reduce Motion they are simply there and stay still.
 - Once the opener has been texted, “See it” and a tapped reminder go back to the waiting screen. The back button there still shows the card.
+- After the opener has been texted, the card’s button reads “Text him again” (or her, them).

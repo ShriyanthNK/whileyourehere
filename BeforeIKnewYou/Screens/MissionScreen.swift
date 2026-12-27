@@ -72,7 +72,7 @@ struct MissionScreen: View {
             .popIn(0.2)
 
             HStack(spacing: 11) {
-                QuietButton(title: "Text \(person.pronoun.object)", color: world.ink, fill: world == .garage ? .white : .clear) {
+                QuietButton(title: "Text \(person.pronoun.object)\(open.texted == true ? " again" : "")", color: world.ink, fill: world == .garage ? .white : .clear) {
                     sendingOpener = true
                     message = opener
                 }
