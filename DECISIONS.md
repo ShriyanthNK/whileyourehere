@@ -109,7 +109,7 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Season's end and the shared picture use the place's dark shade for new places; fridge and garage stay purple.
 - A find's number on a diner ticket, and which flower, shirt, cover, poster or lantern it gets, comes from the order it went up for that person.
 - The app opening stays teal for everyone: it's the app's own face, not a person's place.
-- Family words that pick a place include a few in other languages (nani, abuela, thatha and so on). Matched as whole words only.
+- "Nanna" picks no place of its own, because it means dad in Telugu. Family words that pick a place include a few in other languages (nani, abuela, thatha and so on). Matched as whole words only.
 - "Someone else" in setup no longer asks for a place; editing a person shows one place row, and adding shows the picker.
 - Someone removed and added back keeps the place they had.
 - Added a "Privacy" row in Settings that reads offline, because Apple expects the policy inside the app. New wording, not from the designs.

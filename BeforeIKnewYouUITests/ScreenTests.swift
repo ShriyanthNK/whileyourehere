@@ -35,6 +35,9 @@ final class ScreenTests: XCTestCase {
         tap("Skip, put up a blank note")
         tap("Done")
         tap("Set it, no reminders")
+        // A touch while the reminder page is still dropping in only finishes the drop.
+        let again = app.buttons["Set it, no reminders"]
+        if !again.waitForNonExistence(timeout: 2) { again.tap() }
     }
 
     /// One person means no side strip.
@@ -75,8 +78,12 @@ final class ScreenTests: XCTestCase {
                        "sent", "save", "itsup", "remind", "home-mom", "home-dad", "switch", "home-open", "coll-mom",
                        "coll-dad", "onefind", "season-done", "settings", "edit-person", "pace-offer"]
         var problems: [String] = []
-        for screen in screens {
-            app.launchArguments = ["-screen", screen]
+        // The picker, and Home in every place that came after the fridge and garage.
+        let places = ["garden", "backyard", "records", "oldRoom", "campsite", "diner"]
+        let runs = screens.map { [$0] } + [["picker"]] + places.map { ["home-mom", "-place", $0] }
+        for run in runs {
+            let screen = run.joined(separator: " ")
+            app.launchArguments = ["-screen"] + run
             app.launch()
             Thread.sleep(forTimeInterval: 1.5)
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion]) { issue in

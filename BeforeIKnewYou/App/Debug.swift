@@ -170,11 +170,13 @@ struct Examples {
                        ("dd-trouble", "Crashed grandpa’s car", "voice"),
                        ("dd-haircut", "Cut her own bangs the night before prom and told everyone it was on purpose", ""),
                        ("by-saved", "First job lasted 3 days", "photo"), ("ls-impress", "Got kicked out of prom", "")]
+        // Read before changing: the model can't be read while it's being written.
+        let dealer = model.game.dealer
         model.change { game in
             game.state.finds.removeAll { $0.personID == person.id }
             for i in 0..<count {
                 let (cardID, title, kind) = samples[i % samples.count]
-                guard let card = model.game.dealer.card(cardID) else { continue }
+                guard let card = dealer.card(cardID) else { continue }
                 var find = Find(personID: person.id, cardID: cardID, deck: card.deck, level: card.level,
                                 day: day(10, 1 + i), season: 1, title: title)
                 if kind == "voice" { find.audioFile = "example.m4a"; find.audioSeconds = 42 }

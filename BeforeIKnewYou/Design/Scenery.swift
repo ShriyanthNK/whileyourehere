@@ -21,7 +21,7 @@ struct PageBackground: View {
             case .backyard:
                 if let ground { hill(ground) }
             case .diner:
-                if let ground { counter(from: ground.maxY - 16) }
+                if let ground { counter(from: ground.maxY - 30) }
             case .plain: EmptyView()
             }
         }

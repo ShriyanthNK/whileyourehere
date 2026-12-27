@@ -123,6 +123,8 @@ struct HomeHeader: View {
             }
             Spacer(minLength: 0)
             Pill(text: status).accessibilityIdentifier("status")
+                // A long name gives way first, never the streak.
+                .layoutPriority(1)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }

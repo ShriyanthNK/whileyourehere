@@ -18,6 +18,8 @@ struct PlaceTests {
         #expect(World.starting(kind: .other, name: "Linda", used: []) == .fridge)
         #expect(World.starting(kind: .other, name: "Linda", used: [.fridge, .garage]) == .garden)
         #expect(World.starting(kind: .other, name: "Linda", used: World.allCases) == .garden)
+        // "Nanna" is dad in Telugu, so it isn't read as a grandma.
+        #expect(World.starting(kind: .other, name: "Nanna", used: []) == .fridge)
         // A name that only contains a family word isn't one.
         #expect(World.starting(kind: .other, name: "Nanami", used: []) == .fridge)
     }

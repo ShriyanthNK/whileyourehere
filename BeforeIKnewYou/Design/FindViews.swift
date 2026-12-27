@@ -35,7 +35,7 @@ struct PlaceFind: View {
 
     private var label: some View {
         VStack(spacing: 2) {
-            Text(CardText.balanced(title)).lineLimit(3)
+            Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
         }
         .font(.body(16, heavy: true))
@@ -84,7 +84,7 @@ struct PlaceFind: View {
             VStack(alignment: .leading, spacing: 4) {
                 Art(name: item.icon, width: 40 * scale, height: 40 * scale)
                 Spacer(minLength: 0)
-                Text(CardText.balanced(title)).lineLimit(3)
+                Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
             }
             .font(.body(15, heavy: true))
@@ -105,7 +105,7 @@ struct PlaceFind: View {
             Art(name: item.icon, width: 76 * scale, height: 76 * scale).padding(.top, 24 * scale)
             Spacer(minLength: 0)
             VStack(spacing: 2) {
-                Text(CardText.balanced(title)).lineLimit(3)
+                Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
             }
             .font(.head(17, .oldRoom))
@@ -134,7 +134,7 @@ struct PlaceFind: View {
             DashedLine().stroke(Color(hex: 0xD9A79A), style: StrokeStyle(lineWidth: 4, dash: [8, 5])).frame(height: 4)
             Art(name: item.icon, width: 56 * scale, height: 56 * scale).padding(.vertical, 6 * scale)
             VStack(spacing: 2) {
-                Text(CardText.balanced(title)).lineLimit(3)
+                Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
             }
             .font(.body(16, heavy: true))

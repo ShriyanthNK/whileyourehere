@@ -6,7 +6,7 @@ extension World {
     var placeName: String { self == .oldRoom ? "old room" : rawValue }
 
     private static let words: [(World, Set<String>)] = [
-        (.garden, ["grandma", "granny", "gran", "grandmother", "grammy", "nana", "nani", "nanna", "nonna", "oma",
+        (.garden, ["grandma", "granny", "gran", "grandmother", "grammy", "nana", "nani", "nonna", "oma",
                    "abuela", "ammamma", "paati", "patti", "ajji", "dadi", "lola", "yiayia", "bubbe", "halmoni"]),
         (.campsite, ["grandpa", "grandad", "granddad", "grandfather", "gramps", "grampa", "papaw", "nonno", "opa",
                      "abuelo", "thatha", "tatha", "ajoba", "lolo", "pappous", "zayde", "harabeoji"]),
@@ -26,7 +26,7 @@ extension World {
     /// Words for family, where "Mom before Mom" reads right. A first name would not.
     static func isFamilyTitle(_ name: String) -> Bool {
         let titles: Set<String> = ["mom", "mum", "mommy", "mummy", "mama", "mamma", "ma", "amma", "ammi", "mami",
-                                   "dad", "daddy", "papa", "pa", "appa", "abba", "baba", "papi", "pops"]
+                                   "nanna", "dad", "daddy", "papa", "pa", "appa", "abba", "baba", "papi", "pops"]
         let all = words.reduce(titles) { $0.union($1.1) }
         return name.lowercased().split { !$0.isLetter }.contains { all.contains(String($0)) }
     }
