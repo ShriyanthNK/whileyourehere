@@ -11,33 +11,45 @@ extension Pace {
     }
 }
 
+private extension View {
+    /// Swings down from its top edge into place.
+    func swingIn(_ p: Double) -> some View {
+        rotationEffect(.degrees(-42 * (1 - p)), anchor: .top).opacity(min(1, p * 3))
+    }
+
+    func popped(_ p: Double) -> some View { scaleEffect(0.7 + 0.3 * p).opacity(min(1, p * 2)) }
+}
+
 /// Pace and talk day, asked only after the first find.
 struct RemindScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dropTime) private var dropTime
+    @Environment(\.dropReport) private var report
+    @AccessibilityFocusState private var headingFocused: Bool
+    @Environment(\.hasBottomInset) private var hasBottomInset
+    /// Home-button phones are short, so everything closes up to keep the whole page in view.
+    private var short: Bool { !hasBottomInset }
 
     var body: some View {
         let schedule = model.state.schedule
-        let find = model.state.finds.last
-        let person = find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
-        let example = find.flatMap { model.game.dealer.card($0.cardID) }.map {
-            $0.level == .deep ? "Your card is waiting."
-                : CardText.fill($0.reminder, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
-        } ?? ""
-        let day = schedule.nextDue.map { model.dueDay($0) } ?? "soon"
-
         Page(background: .paleBlue) {
             ZStack {
                 RoundedRectangle(cornerRadius: 16).fill(Color.pink).frame(width: 116, height: 158)
                     .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
                     .rotationEffect(.degrees(-13)).offset(x: -63)
+                    .swingIn(DropTimeline.card(0, dropTime))
                 RoundedRectangle(cornerRadius: 16).fill(Color.blue).frame(width: 116, height: 158)
                     .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
+                    .swingIn(DropTimeline.card(1, dropTime))
                 CardBack(world: .fridge).rotationEffect(.degrees(12)).offset(x: 63)
+                    .swingIn(DropTimeline.card(2, dropTime))
             }
-            .scaleEffect(0.72)
-            .frame(height: 118)
+            .scaleEffect(short ? 0.4 : 0.72)
+            .frame(height: short ? 62 : 118)
+            .padding(.top, short ? -8 : 0)
             .accessibilityHidden(true)
-            Heading(text: "One down. When’s the next one?", size: 34, centered: true).padding(.top, 10)
+            Heading(text: "One down. When’s the next one?", size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
+                .accessibilityFocused($headingFocused)
             label("How often")
             PaceRow(selected: schedule.pace) { pace in
                 model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
@@ -46,24 +58,14 @@ struct RemindScreen: View {
             DayGrid(selected: schedule.talkDay) { talkDay in
                 model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: talkDay) }
             }
-            HStack(spacing: 12) {
-                SmileyFace(world: person?.world ?? .fridge, size: 30)
-                    .frame(width: 44, height: 44)
-                    .nestedBackground((person?.world ?? .fridge).cardBack, outer: 22, gap: 12)
-                VStack(alignment: .leading, spacing: 0) {
-                    BodyText(text: "Your card’s due \(day)", heavy: true)
-                    BodyText(text: example)
-                }
-            }
-            .padding(.horizontal, 14).padding(.vertical, 12)
-            .background(.white, in: .rect(cornerRadius: 22))
-            .containerShape(.rect(cornerRadius: 22))
-            .padding(.top, 20)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("What a reminder looks like. Your card’s due \(day). \(example)")
-            Spacer(minLength: 12)
+            ReminderBox()
+                .opacity(dropTime < DropTimeline.end ? 0 : 1)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.box, $0) }
+                .padding(.top, short ? 8 : 20)
+                .id(DropPart.box)
+            Spacer(minLength: short ? 0 : 12)
         } footer: {
-            BigButton(title: "Set it and remind me") {
+            BigButton(title: "Set it and remind me", height: short ? 54 : 64) {
                 Task {
                     // Apple's pop-up only shows after this tap.
                     let granted = await Reminders.requestPermission()
@@ -71,17 +73,22 @@ struct RemindScreen: View {
                     model.finishFlow()
                 }
             }
+            .popped(DropTimeline.button(0, dropTime))
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.footer, $0) }
             LinkButton(title: "Set it, no reminders") {
                 model.change { $0.state.remindersDeclined = true }
                 model.finishFlow()
             }.padding(.top, 4)
+                .popped(DropTimeline.button(1, dropTime))
             BodyText(text: "Change it anytime in Settings.", centered: true)
+                .popped(DropTimeline.button(2, dropTime))
         }
+        .onAppear { if UIAccessibility.isVoiceOverRunning { headingFocused = true } }
     }
 
     private func label(_ text: String) -> some View {
         Text(text).font(.head(20)).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 18).padding(.bottom, 9)
+            .padding(.top, short ? 6 : 18).padding(.bottom, short ? 4 : 9)
             .accessibilityAddTraits(.isHeader)
     }
 }

@@ -75,3 +75,7 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Every font follows the text size setting; icons and card art are capped so they stay inside their shapes. The shared picture is the one fixed size, since it's an exported image.
 - The tab bar sits 18 points above the bottom edge on home-indicator phones (10 on others) instead of 34.
 - Home uses its tighter layout whenever the decks show and the screen is under 820 points tall, so the decks are not covered by the main button.
+- "Reminder drop" plays only on the way from the first find to screen 14, over a picture of the page being left. Timings are in Core/DropTimeline.swift.
+- The blue edge is flat behind the box and curls up 18 points toward the screen sides.
+- If big text puts the box below the fold, the page scrolls so it lands in view. VoiceOver skips the drop; Reduce Motion gets a 0.2 s fade.
+- On home-button phones screen 14 closes up (smaller cards and heading, shorter main button) so it fits without scrolling.

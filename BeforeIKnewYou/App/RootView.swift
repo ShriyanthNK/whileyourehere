@@ -51,7 +51,7 @@ struct RootView: View {
             case .sent: SentScreen()
             case .save(let id): SaveFindScreen(findID: id).id(id)
             case .itsUp(let id): ItsUpScreen(findID: id).id(id)
-            case .remind: RemindScreen()
+            case .remind: ReminderDrop()
             case .seasonDone(let id): SeasonDoneScreen(personID: id)
             }
         }

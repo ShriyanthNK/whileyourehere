@@ -144,3 +144,28 @@ final class AskTests: XCTestCase {
         answerApple(allow: true)
     }
 }
+
+final class ReminderDropTests: XCTestCase {
+    /// A tap during the drop jumps to the end, and that tap presses nothing underneath.
+    func testATapSkipsTheDropWithoutPressingAnything() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-screen", "drop", "-noOpening"]
+        app.launch()
+        // As soon as screen 14 is underneath, the drop is running. Tap where "Set it, no reminders" will be.
+        XCTAssertTrue(app.staticTexts["One down. When’s the next one?"].waitForExistence(timeout: 8))
+        let began = Date.now
+        Thread.sleep(forTimeInterval: 0.2)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.91)).tap()
+        XCTAssertLessThan(Date.now.timeIntervalSince(began), 1.6, "The tap has to land while the drop is playing")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "after-tap"
+        shot.lifetime = .keepAlways
+        add(shot)
+        Thread.sleep(forTimeInterval: 2.0)
+        XCTAssertTrue(app.staticTexts["One down. When’s the next one?"].exists)
+        // And the page is live afterwards: the same button now works.
+        let link = app.buttons["Set it, no reminders"]
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["tab Home"].waitForExistence(timeout: 5))
+    }
+}

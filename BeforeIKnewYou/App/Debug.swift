@@ -196,6 +196,24 @@ struct Examples {
             s.route = .itsUp(find: s.finds[0].id)
             s.reminderScreenDay = nil
             state = s
+        case "drop", "drop-dad":
+            // The "It's on the fridge!" page, then Done is tapped for you, so the drop can be replayed.
+            var (s, mom, dad) = family(momCount: 0, dadCount: 0)
+            var owner = name == "drop" ? mom : dad
+            add([(name == "drop" ? "dd-haircut" : "by-wanted", name == "drop" ? "Cut her own bangs the night before prom" : "Wanted to be a drummer",
+                  day(12, 27), "")], to: &owner, in: &s)
+            s.people = [owner]
+            s.lastViewed = owner.id
+            s.streak.count = 1
+            s.route = .itsUp(find: s.finds[0].id)
+            s.reminderScreenDay = nil
+            state = s
+            after = {
+                Task {
+                    try? await Task.sleep(for: .seconds(1.8))
+                    if let find = model.state.finds.first { model.doneWithFind(find.id) }
+                }
+            }
         case "remind", "remind-varies":
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
             var owner = mom

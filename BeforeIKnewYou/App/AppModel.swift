@@ -1,3 +1,4 @@
+import UIKit
 import Observation
 import SwiftUI
 
@@ -27,6 +28,8 @@ final class AppModel {
     var sheet: BottomSheetKind?
     var collectionPerson: UUID?
     var shouldAskReview = false
+    /// Set only while the "Reminder drop" has a page to play over.
+    var dropFrom: UIImage?
     @ObservationIgnored private var reviewWait: Task<Void, Never>?
     var homeBlinks = 0
 
@@ -124,6 +127,8 @@ final class AppModel {
     /// Leaving a find that was just made. The very first one asks about pace on the way out.
     func leaveFind() {
         if state.finds.count == 1, state.reminderScreenDay == nil {
+            // A picture of the page being left, for the reminder to drop over. VoiceOver skips the show.
+            if !UIAccessibility.isVoiceOverRunning { dropFrom = Screenshot.ofWindow() }
             change { game in
                 game.state.reminderScreenDay = game.today
                 game.state.route = .remind

@@ -436,3 +436,37 @@ struct SecondReminderAskTests {
         #expect(due(finds: 5))
     }
 }
+
+struct ReminderDropTests {
+    let phone = DropTimeline.Layout(restTop: 68, targetTop: 560, height: 70, screenHeight: 874)
+    var times: [Double] { stride(from: 0, through: DropTimeline.end, by: 1.0 / 120).map { $0 } }
+
+    @Test func theBoxStartsOffScreenAndEndsExactlyOnItsSpot() {
+        #expect(DropTimeline.boxTop(0, phone) <= -phone.height)
+        #expect(DropTimeline.boxTop(0.5, phone) == phone.restTop)
+        #expect(DropTimeline.boxTop(DropTimeline.end, phone) == phone.targetTop)
+    }
+
+    @Test func theBlueEdgeStaysBehindTheBoxWhileItPulls() {
+        for t in times where t >= DropTimeline.pullStart + DropTimeline.lift && t <= DropTimeline.pullEnd {
+            let top = DropTimeline.boxTop(t, phone), edge = DropTimeline.edge(t, phone)
+            #expect(edge >= top && edge <= top + phone.height, "gap at \(t)")
+        }
+    }
+
+    @Test func nothingJumps() {
+        for (a, b) in zip(times, times.dropFirst()) {
+            #expect(abs(DropTimeline.boxTop(b, phone) - DropTimeline.boxTop(a, phone)) < 45, "box at \(b)")
+            #expect(abs(DropTimeline.edge(b, phone) - DropTimeline.edge(a, phone)) < 75, "edge at \(b)")
+        }
+    }
+
+    @Test func thePageIsWholeAndEverythingIsInPlaceAtTheEnd() {
+        #expect(DropTimeline.edge(DropTimeline.end, phone) >= phone.screenHeight)
+        #expect(DropTimeline.angle(DropTimeline.end) == 0)
+        for i in 0..<3 {
+            #expect(DropTimeline.card(i, DropTimeline.end) == 1)
+            #expect(DropTimeline.button(i, DropTimeline.end) == 1)
+        }
+    }
+}
