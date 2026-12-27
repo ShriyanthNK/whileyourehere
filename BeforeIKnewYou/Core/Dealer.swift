@@ -20,9 +20,11 @@ struct Dealer {
     func fits(_ card: Card, _ person: Person, _ state: GameState) -> Bool {
         // A skipped question takes the safest answer.
         if card.deck == .loveStory, person.skipLove == true { return false }
-        // Someone added under their own name may be a brother or a friend.
-        if let from = card.from, person.kind == .other, !World.isParentTitle(person.name),
-           !(from == "elder" && World.isElderTitle(person.name)) { return false }
+        // "parent" cards are for parents. "elder" ones also suit grandparents, aunts and uncles.
+        if let from = card.from {
+            let relation = World.relation(of: person)
+            if relation != .parent && !(from == "elder" && relation == .elder) { return false }
+        }
         if !card.ages.contains(state.age ?? .teen) { return false }
         if card.needsInPerson, (state.living ?? .no) == .no { return false }
         if card.aboutCouple, !(state.couple && person.kind != .other) { return false }

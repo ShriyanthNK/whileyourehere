@@ -367,20 +367,39 @@ struct NameField: View {
 struct ChoiceChip: View {
     let title: String
     let selected: Bool
+    var size: CGFloat = 19
+    var height: CGFloat = 60
     let action: () -> Void
     @Environment(\.world) private var world
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.body(19, heavy: true)).multilineTextAlignment(.center)
+            Text(title).font(.body(size, heavy: true)).multilineTextAlignment(.center)
                 .foregroundStyle(selected ? .white : Color.ink)
-                .frame(maxWidth: .infinity, minHeight: 60)
+                .frame(maxWidth: .infinity, minHeight: height)
                 .background(selected ? world.strong : .white, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(title)
+    }
+}
+
+/// Asked for anyone who isn't Mom or Dad, so their cards make sense.
+struct RelationPicker: View {
+    @Binding var relation: Relation?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Who are they to you?").font(.body(16, heavy: true))
+            // Two by two, so all four show without scrolling.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
+                ForEach(Relation.allCases, id: \.self) { value in
+                    ChoiceChip(title: value.title, selected: relation == value, size: 15, height: 48) { relation = value }
+                }
+            }
+        }
     }
 }
 
@@ -394,7 +413,7 @@ struct WhoScreen: View {
 
     var body: some View {
         let draft = model.state.setup
-        let canGo = draft.who != nil && (draft.who != .other || !draft.otherName.trimmed.isEmpty)
+        let canGo = draft.who != nil && (draft.who != .other || (!draft.otherName.trimmed.isEmpty && draft.otherRelation != nil))
         // Everything hangs from the top, so picking someone never moves what's already there.
         Page(background: .paleBlue) {
             SetupBar(step: 3, back: { model.change { $0.state.setup.step = .living } })
@@ -407,7 +426,7 @@ struct WhoScreen: View {
                     }
                 }
             }
-            .padding(.top, 20)
+            .padding(.top, draft.who == .other ? 12 : 20)
             VStack(spacing: 11) {
                 switch draft.who {
                 case .mom:
@@ -424,14 +443,15 @@ struct WhoScreen: View {
                         .background(.white, in: .rect(cornerRadius: 20))
                 case .other:
                     NameField(label: "Their name", prompt: "What you call them", text: binding(\.otherName))
+                    RelationPicker(relation: binding(\.otherRelation)).padding(.top, -3)
                 case nil:
                     EmptyView()
                 }
             }
             .id(draft.who)
             .transition(.opacity)
-            .padding(.top, 16)
-            .padding(.bottom, 14)
+            .padding(.top, draft.who == .other ? 8 : 16)
+            .padding(.bottom, draft.who == .other ? 6 : 14)
             .animation(.easeOut(duration: 0.2), value: draft.who)
             Spacer(minLength: 0)
         } footer: {

@@ -153,7 +153,9 @@ struct HelpSheet: View {
                  line: "“\(CardText.fill(card.warmUp, name: person.name, pronoun: they, day: day))”",
                  color: Color(hex: 0xFFF0B8))
         HelpLine(title: "\(person.name) asks why you’re asking",
-                 line: "“I realized I don’t really know much about you before me.”", color: Color(hex: 0xFFD9E6))
+                 line: World.relation(of: person) == .parent || World.relation(of: person) == .elder
+                     ? "“I realized I don’t really know much about you before me.”"
+                     : "“I realized there’s a lot about you I don’t know.”", color: Color(hex: 0xFFD9E6))
         HelpLine(title: "You get a one-word answer", line: "“What happened after that?”", color: Color(hex: 0xD8E8FF))
         HelpLine(title: "It gets heavy", line: "“You don’t have to get into it.” Stopping still counts as done.",
                  color: .paleTeal)

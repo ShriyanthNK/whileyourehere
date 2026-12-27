@@ -122,5 +122,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - After the opener has been texted, the card’s button reads “Text him again” (or her, them).
 - The app never uses he or she for a person. It uses their name, or “them”, so a wrong guess can’t misgender anyone; the pronoun choice is gone. This replaces the wording in the designs.
 - 53 cards were added, with six new decks: Food Stories, First Jobs, Growing Up, At My Age, When I Was Little and Right Now. The deck buttons on Home slide sideways.
-- Cards that assume a parent or an older relative go only to Mom, Dad, or someone whose name is a family word, so a brother or friend never gets them.
+- Adding someone who isn’t Mom or Dad asks “Who are they to you?”. Parents get every card; grandparents, aunts and uncles skip parent-only ones; brothers, sisters and friends get only cards anyone can answer. Older saves are guessed from the name.
 - No more than the last two decks used are locked, so most of the nine stay open.

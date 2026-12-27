@@ -75,7 +75,7 @@ final class ButtonTests: XCTestCase {
         XCTAssertNotEqual(couple.value as? String, before, "Couple switch didn't flip")
         tap("Someone else"); see("Their name")
         XCTAssertFalse(app.buttons["Next"].isEnabled, "Next with no name")
-        for choice in ["He", "They", "She"] {
+        for choice in ["Parent or step-parent", "Grandparent, aunt, uncle", "Friend or other", "Brother or sister"] {
             tap(choice)
             XCTAssertTrue(app.buttons[choice].isSelected, "\(choice) not selected")
         }
@@ -308,7 +308,7 @@ final class ButtonTests: XCTestCase {
         XCTAssertFalse(app.buttons["Next"].isEnabled, "Next with no name")
         let name = app.textFields.firstMatch
         name.tap(); name.typeText("Linda\n")
-        tap("He"); tap("Next"); tap("The garage"); tap("place done")
+        tap("Brother or sister"); tap("Next"); tap("The garage"); tap("place done")
         see("On Linda’s wall")
 
         open("settings")

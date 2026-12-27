@@ -25,6 +25,7 @@ final class ScreenTests: XCTestCase {
             let field = app.textFields["Their name"]
             field.tap()
             field.typeText(name + "\n")
+            tap("Parent or step-parent")
         }
         tap("Next")
         tap("Skip")

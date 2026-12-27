@@ -71,6 +71,19 @@ enum Who: String, Codable, CaseIterable {
 }
 
 enum PersonKind: String, Codable { case mom, dad, other }
+
+/// Who someone added by name is to you. It decides which cards make sense for them.
+enum Relation: String, Codable, CaseIterable {
+    case parent, elder, sibling, friend
+    var title: String {
+        switch self {
+        case .parent: "Parent or step-parent"
+        case .elder: "Grandparent, aunt, uncle"
+        case .sibling: "Brother or sister"
+        case .friend: "Friend or other"
+        }
+    }
+}
 enum World: String, Codable, CaseIterable { case fridge, garage, garden, backyard, records, oldRoom, campsite, diner }
 
 enum Pronoun: String, Codable, CaseIterable {
@@ -144,6 +157,8 @@ struct Person: Codable, Identifiable, Hashable {
     var removed = false
     /// No Love Story cards for them. Optional so older saves still load.
     var skipLove: Bool?
+    /// Only asked for someone added by name. Older saves don’t have it.
+    var relation: Relation?
     var addedDay: LocalDay
     var season = 1
     /// The last season whose "done" screen has been dealt with.
@@ -230,6 +245,7 @@ struct SetupDraft: Codable, Hashable {
     var otherName = ""
     var otherWorld: World = .fridge
     var otherPronoun: Pronoun = .they
+    var otherRelation: Relation?
     var obstacle: Obstacle?
 }
 

@@ -37,7 +37,10 @@ struct ReadyScreen: View {
         }
         if let age = draft.age {
             let label = age == .older ? "You’re 30 or older" : "You’re \(age.title)"
-            list.append(.init(id: label, effect: "Cards about who \(lead.name) was at your age."))
+            // A brother or a friend doesn't get the "at your age" cards.
+            let older = draft.who != .other || draft.otherRelation == .parent || draft.otherRelation == .elder
+            list.append(.init(id: label, effect: older ? "Cards about who \(lead.name) was at your age."
+                                                  : "Cards that fit where you are in life."))
         }
         if draft.who == .both && draft.couple {
             list.append(.init(id: CoupleTitle.text(mom: draft.momName, dad: draft.dadName), effect: "Some cards ask about the two of them."))

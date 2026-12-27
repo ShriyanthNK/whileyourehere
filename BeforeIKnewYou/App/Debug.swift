@@ -194,6 +194,11 @@ struct Examples {
         case "setup1": state = setupState(.age)
         case "setup2": state = setupState(.living)
         case "setup3": state = setupState(.who)
+        case "setup3-other":
+            state = setupState(.who)
+            state.setup.who = .other
+            state.setup.otherName = "Larry"
+            state.setup.otherRelation = .sibling
         case "setup4": state = setupState(.obstacle)
         case "ready": state = setupState(.ready)
         case "home-empty":

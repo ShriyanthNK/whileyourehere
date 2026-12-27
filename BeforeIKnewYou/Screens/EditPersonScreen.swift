@@ -9,6 +9,7 @@ struct EditPersonScreen: View {
     @State private var world = World.fridge
     @State private var pronoun = Pronoun.they
     @State private var skipLove = false
+    @State private var relation: Relation?
     @State private var confirmingRemove = false
     @State private var loaded = false
     @State private var picking = false
@@ -64,6 +65,9 @@ struct EditPersonScreen: View {
             NameField(label: "What do you call them?", prompt: "Their name", text: $name)
                 .padding(.top, person == nil ? 20 : 30)
             BodyText(text: "Mama, Amma, Linda. Whatever you actually say.").padding(.top, 8)
+            if kind == .other {
+                RelationPicker(relation: $relation).padding(.top, 16)
+            }
             if person != nil {
                 Button { model.turnWithin(forward: true); picking = true } label: {
                     HStack(spacing: 12) {
@@ -94,8 +98,8 @@ struct EditPersonScreen: View {
         } footer: {
             BigButton(title: person == nil ? "Next" : "Save", fill: theme.theme.primary, text: theme.theme.onPrimary,
                       height: 62) { person == nil ? next() : save() }
-                .disabled(name.trimmed.isEmpty)
-                .opacity(name.trimmed.isEmpty ? 0.4 : 1)
+                .disabled(unfinished)
+                .opacity(unfinished ? 0.4 : 1)
         }
         .environment(\.world, theme)
         .sheet(isPresented: $confirmingRemove) {
@@ -108,6 +112,8 @@ struct EditPersonScreen: View {
         .onAppear(perform: load)
     }
 
+    private var unfinished: Bool { name.trimmed.isEmpty || (kind == .other && relation == nil) }
+
     private func load() {
         guard !loaded else { return }
         loaded = true
@@ -117,6 +123,7 @@ struct EditPersonScreen: View {
             world = person.world
             pronoun = person.pronoun
             skipLove = person.skipLove == true
+            relation = person.kind == .other ? World.relation(of: person) : nil
         } else {
             choose(kinds.first ?? .other)
         }
@@ -145,6 +152,7 @@ struct EditPersonScreen: View {
         } else {
             let id = model.change { $0.addPerson(kind: kind, name: name.trimmed, world: place, pronoun: pronoun) }
             if skipLove { model.change { $0.setSkipLove(id, true) } }
+            if kind == .other, let relation { model.change { $0.setRelation(id, relation) } }
             model.show(id)
             model.tab = .home
             model.closeOverlay()
@@ -156,6 +164,7 @@ struct EditPersonScreen: View {
             model.change {
                 $0.updatePerson(personID, name: name, world: world, pronoun: pronoun)
                 $0.setSkipLove(personID, skipLove)
+                if kind == .other, let relation { $0.setRelation(personID, relation) }
             }
         }
         model.closeOverlay()

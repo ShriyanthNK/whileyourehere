@@ -35,6 +35,13 @@ extension World {
     /// Grandparents, aunts and uncles.
     static func isElderTitle(_ name: String) -> Bool { says(name, words.reduce([]) { $0.union($1.1) }) }
 
+    /// Mom and Dad are known. Anyone else is what you said, or failing that what their name suggests.
+    static func relation(of person: Person) -> Relation {
+        if person.kind != .other { return .parent }
+        if let said = person.relation { return said }
+        return isParentTitle(person.name) ? .parent : isElderTitle(person.name) ? .elder : .friend
+    }
+
     /// Words for family, where "Mom before Mom" reads right. A first name would not.
     static func isFamilyTitle(_ name: String) -> Bool { isParentTitle(name) || isElderTitle(name) }
 }

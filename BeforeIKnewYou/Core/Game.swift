@@ -55,6 +55,7 @@ struct Game {
             let name = draft.otherName.trimmed
             addPerson(kind: .other, name: name, world: World.starting(kind: .other, name: name, used: []),
                       pronoun: draft.otherPronoun)
+            if let i = state.people.indices.last { state.people[i].relation = draft.otherRelation }
         }
         state.lastViewed = state.people.first?.id
         state.setup.step = .done
@@ -93,12 +94,24 @@ struct Game {
         state.people[i].world = world
     }
 
-    /// Turning it on also takes back a Love Story card that's waiting, without using a redraw.
     mutating func setSkipLove(_ id: UUID, _ on: Bool) {
         guard let i = index(id) else { return }
         state.people[i].skipLove = on
-        guard on, let open = state.openCard(for: id), dealer.card(open.cardID)?.deck == .loveStory else { return }
-        state.openCards.removeAll { $0.personID == id }
+        takeBackUnfitCard(i)
+    }
+
+    mutating func setRelation(_ id: UUID, _ relation: Relation) {
+        guard let i = index(id) else { return }
+        state.people[i].relation = relation
+        takeBackUnfitCard(i)
+    }
+
+    /// A waiting card that no longer suits them goes back, without using a redraw.
+    private mutating func takeBackUnfitCard(_ i: Int) {
+        let person = state.people[i]
+        guard let open = state.openCard(for: person.id), let card = dealer.card(open.cardID),
+              !dealer.fits(card, person, state) else { return }
+        state.openCards.removeAll { $0.personID == person.id }
         state.people[i].deals.removeAll { $0.cardID == open.cardID }
     }
 

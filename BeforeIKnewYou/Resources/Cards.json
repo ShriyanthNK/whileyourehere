@@ -433,7 +433,8 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "from": "elder"
  },
  {
   "id": "by-brave",
@@ -595,7 +596,8 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "from": "elder"
  },
  {
   "id": "ls-met",
