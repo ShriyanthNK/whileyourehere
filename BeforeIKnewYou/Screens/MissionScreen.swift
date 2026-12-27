@@ -8,7 +8,11 @@ struct MissionScreen: View {
         if let open = model.openCard, let person = model.state.person(open.personID),
            let card = model.game.dealer.card(open.cardID) {
             content(open: open, person: person, card: card)
-                .texting($message) { if sendingOpener { model.go(.sent) } }
+                .texting($message) {
+                    guard sendingOpener else { return }
+                    model.change { $0.markTexted(person.id) }
+                    model.go(.sent)
+                }
         }
     }
 

@@ -313,6 +313,11 @@ struct Game {
         }
     }
 
+    mutating func markTexted(_ id: UUID) {
+        guard let i = state.openCards.firstIndex(where: { $0.personID == id }) else { return }
+        state.openCards[i].texted = true
+    }
+
     // MARK: Redraw
 
     var redrawsLeft: Int { state.redrawMonth == today.monthKey ? 0 : 1 }

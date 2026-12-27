@@ -265,6 +265,11 @@ extension AppModel {
 }
 
 extension AppModel {
+    /// Back to where this card was left: waiting for an answer, or the card itself.
+    func showCard() {
+        go(openCard?.texted == true ? .sent : .mission)
+    }
+
     /// A tapped reminder goes to the card it was about, or Home when there are none or several.
     func openFromReminder() {
         guard state.setup.step == .done else { return }
@@ -273,7 +278,7 @@ extension AppModel {
         tab = .home
         if state.openCards.count == 1, let open = state.openCards.first {
             show(open.personID)
-            go(.mission)
+            showCard()
         } else {
             if let person = game.openingPerson { show(person.id) }
             go(.tabs)

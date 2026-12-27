@@ -175,6 +175,8 @@ struct OpenCard: Codable, Hashable {
     var isFirst: Bool
     /// A due date went by with nothing done while this was waiting.
     var missed: Bool?
+    /// The opener has been texted, so opening the card goes back to waiting.
+    var texted: Bool?
 }
 
 struct PendingRedraw: Codable, Hashable {

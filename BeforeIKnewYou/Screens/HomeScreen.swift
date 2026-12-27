@@ -244,7 +244,7 @@ struct HomePanel: View {
     /// What the big button by the thumb does right now, if there's anything to do.
     private var action: (title: String, run: () -> Void)? {
         switch mode {
-        case .open: ("See it", { model.go(.mission) })
+        case .open: ("See it", { model.showCard() })
         case .redraw, .first, .mystery: ("Flip it", { model.startPick(person) })
         case .out, .tomorrow, .locked: nil
         }
