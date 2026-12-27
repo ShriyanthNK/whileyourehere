@@ -9,13 +9,14 @@ struct ItsUpScreen: View {
     @State private var popped = false
     @State private var burst = false
     @State private var message: String?
+    @State private var sent = false
     @State private var drop: Task<Void, Never>?
 
     var body: some View {
         if let find = model.state.find(findID), let person = model.state.person(find.personID),
            let item = model.displays(for: person.id).first(where: { $0.id == findID }) {
             content(find: find, person: person, item: item)
-                .texting($message)
+                .texting($message) { sent = true }
                 .onAppear { play(quiet: find.isBlank) }
                 .onDisappear { drop?.cancel() }
         }
@@ -93,13 +94,16 @@ struct ItsUpScreen: View {
                 .padding(.bottom, 12)
                 .accessibilityElement(children: .combine)
             }
-            HStack(spacing: 11) {
-                if !find.isBlank {
-                    BigButton(title: "Send it", fill: .white, text: .ink, height: 60) { message = CardText.thanks }
-                }
+            // Sending is the next step until it's done; then leaving is.
+            if find.isBlank || sent {
                 BigButton(title: "Done", fill: world.button, text: world.onButton, height: 60) {
                     model.doneWithFind(findID)
                 }
+            } else {
+                BigButton(title: "Send it", fill: world.button, text: world.onButton, height: 60) {
+                    message = CardText.thanks
+                }
+                LinkButton(title: "Done", color: world.ink) { model.doneWithFind(findID) }.padding(.top, 4)
             }
         }
         .simultaneousGesture(TapGesture().onEnded(finish))

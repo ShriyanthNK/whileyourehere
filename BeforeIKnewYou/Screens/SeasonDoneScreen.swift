@@ -6,6 +6,7 @@ struct SeasonDoneScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var landed = 0
+    @State private var sharing = false
 
     var body: some View {
         if let person = model.state.person(personID) {
@@ -37,6 +38,11 @@ struct SeasonDoneScreen: View {
             }
             .padding(.horizontal, 8)
             .padding(.top, 34)
+            if !SeasonShare.included(items.map(\.find)).isEmpty {
+                QuietButton(title: "Share it", color: .white) { sharing = true }
+                    .frame(maxWidth: 200)
+                    .padding(.top, 22)
+            }
             Spacer(minLength: 20)
         } footer: {
             if next > 0 {
@@ -55,15 +61,25 @@ struct SeasonDoneScreen: View {
                 }
             }
             if let other {
-                BigButton(title: "\(other.name)’s turn", fill: other.world.background, text: other.world.ink, height: 62) {
-                    model.leaveSeasonDone(personID, keepGoing: false, switchTo: other.id)
+                // Only one button stands out: theirs, unless there's nothing left to keep going with.
+                if next > 0 {
+                    QuietButton(title: "\(other.name)’s turn", color: .white) {
+                        model.leaveSeasonDone(personID, keepGoing: false, switchTo: other.id)
+                    }
+                    .padding(.top, 11)
+                } else {
+                    BigButton(title: "\(other.name)’s turn", fill: other.world.background, text: other.world.ink, height: 62) {
+                        model.leaveSeasonDone(personID, keepGoing: false, switchTo: other.id)
+                    }
                 }
-                .padding(.top, 11)
             }
             LinkButton(title: "Someone new", color: .white) {
                 model.leaveSeasonDone(personID, keepGoing: false, addSomeone: true)
             }
             .padding(.top, 4)
+        }
+        .sheet(isPresented: $sharing) {
+            ShareSeasonSheet(person: person, items: items.filter { !$0.find.isBlank })
         }
         .task {
             guard !reduceMotion, !items.isEmpty else { return }

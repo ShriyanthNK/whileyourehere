@@ -243,6 +243,7 @@ struct GameState: Codable, Hashable {
     var reminderScreenDay: LocalDay?
     var remindersDeclined: Bool?
     var secondReminderAskDay: LocalDay?
+    var seenDecks: Bool?
     var reviewCandidate: UUID?
     var lastReviewAsk: LocalDay?
     var seenSwipeTip = false

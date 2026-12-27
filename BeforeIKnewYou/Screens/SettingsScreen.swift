@@ -73,6 +73,10 @@ struct SettingsScreen: View {
                             .buttonStyle(.plain).accessibilityIdentifier("Your setup answers")
                         Button(action: save) { row("Save a copy of everything", "Export") }
                             .buttonStyle(.plain).accessibilityIdentifier("Save a copy of everything")
+                        if let url = AppInfo.feedbackURL {
+                            Button { openURL(url) } label: { row("Tell us what you think", "Email") }
+                                .buttonStyle(.plain)
+                        }
                         if !AppInfo.appStoreID.isEmpty {
                             Button {
                                 if let url = URL(string: "https://apps.apple.com/app/id\(AppInfo.appStoreID)?action=write-review") {

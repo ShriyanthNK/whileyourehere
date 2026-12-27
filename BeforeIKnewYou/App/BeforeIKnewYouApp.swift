@@ -36,6 +36,7 @@ struct BeforeIKnewYouApp: App {
                 .preferredColorScheme(.light)
                 .tint(.ink)
                 .onChange(of: scenePhase) { old, new in
+                    if new != .active { model.cancelReviewWait() }
                     if new == .active && old == .background { model.wake() }
                 }
         }

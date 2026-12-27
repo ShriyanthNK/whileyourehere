@@ -80,13 +80,14 @@ enum ReviewPolicy {
         var endedSeason: Bool
         var today: LocalDay
         var reminderScreenDay: LocalDay?
+        var secondReminderAskDay: LocalDay?
         var lastAsk: LocalDay?
     }
 
     static func shouldAsk(_ m: Moment) -> Bool {
         if m.cardWasSkipped || m.cardWasLate || m.cardWasDeep { return false }
-        if m.today == m.reminderScreenDay { return false }
-        guard let lastAsk = m.lastAsk else { return m.finds >= 3 }
+        if m.today == m.reminderScreenDay || m.today == m.secondReminderAskDay { return false }
+        guard let lastAsk = m.lastAsk else { return m.finds >= 2 }
         return m.endedSeason && m.today - lastAsk >= 60
     }
 }

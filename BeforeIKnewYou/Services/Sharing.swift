@@ -30,8 +30,11 @@ struct MessageComposer: UIViewControllerRepresentable {
 
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
+    var finished: () -> Void = {}
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in if completed { finished() } }
+        return controller
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
@@ -51,7 +54,10 @@ struct TextingSheet: ViewModifier {
                     }
                     .ignoresSafeArea()
                 } else {
-                    ShareSheet(items: [text]).presentationDetents([.medium, .large])
+                    ShareSheet(items: [text]) {
+                        message = nil
+                        sent()
+                    }.presentationDetents([.medium, .large])
                 }
             }
         }

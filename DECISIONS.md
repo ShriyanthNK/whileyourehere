@@ -65,3 +65,8 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Pink cheeks show during the wink (an added touch; Opening.blush = 0 removes them).
 - Entrance animations on the page underneath are skipped during the opening, so the page is complete when it shows.
 - A reminder tap goes to the open card, or Home if none is picked.
+- Reviews: first ask after the 2nd find, after two untouched seconds on Home; never on either reminder-ask day. Later only at a season's end, 60 days apart.
+- "Tell us what you think" and "Rate the app" stay hidden until AppInfo has an email and an App Store ID.
+- Shared season picture: "my mom", "my dad" or "someone close to me", pictures only unless chosen, no Deep words, no blank notes, no photos or clips, parent names swapped out of chosen words.
+- One button stands out per screen; other choices are flat outlines (Mission, pace offer, season done) or plain text (Done on the it's-up screen until sent).
+- Decks are hidden until the first find, and pop in the first time they can be picked.

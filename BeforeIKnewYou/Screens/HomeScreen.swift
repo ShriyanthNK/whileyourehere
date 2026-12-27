@@ -70,7 +70,8 @@ struct HomePage: View {
                     }
                     .padding(.top, compact(proxy) ? 10 : 16)
                     .frame(maxHeight: .infinity)
-                    if !out {
+                    // The first day has one thing to do: flip that card.
+                    if !out, !model.state.finds.isEmpty {
                         DeckShelf(person: person).padding(.top, compact(proxy) ? 8 : 16)
                     } else {
                         Color.clear.frame(height: 16)
@@ -320,10 +321,10 @@ struct PaceOffer: View {
             BodyText(text: "Want a slower pace?", size: 18, heavy: true)
             BodyText(text: "Fewer cards, same streak. Change it anytime.")
             HStack(spacing: 11) {
-                BigButton(title: "Slow it down", fill: .ink, height: 56, size: 17) {
+                QuietButton(title: "Slow it down") {
                     model.change { $0.answerPaceOffer(slowDown: true) }
                 }
-                BigButton(title: "Keep it as is", fill: .paleTeal, text: .ink, height: 56, size: 17) {
+                QuietButton(title: "Keep it as is") {
                     model.change { $0.answerPaceOffer(slowDown: false) }
                 }
             }
@@ -510,11 +511,26 @@ struct HomeWorld: View {
 struct DeckShelf: View {
     let person: Person
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var popped = true
 
     var body: some View {
         Group {
             if model.game.canFlip(person) {
-                if person.world == .garage { toolbox } else { decks.padding(.horizontal, 20).padding(.bottom, 14) }
+                Group {
+                    if person.world == .garage { toolbox } else { decks.padding(.horizontal, 20).padding(.bottom, 14) }
+                }
+                // The first time they can be picked, they pop in as if just unlocked.
+                .scaleEffect(popped ? 1 : 0.6)
+                .opacity(popped ? 1 : 0)
+                .task {
+                    guard model.state.seenDecks != true else { return }
+                    model.change { $0.state.seenDecks = true }
+                    guard !reduceMotion else { return }
+                    popped = false
+                    try? await Task.sleep(for: .seconds(0.35))
+                    withAnimation(.spring(duration: 0.45, bounce: 0.45)) { popped = true }
+                }
             } else {
                 locked.padding(.horizontal, 20).padding(.bottom, 14)
             }

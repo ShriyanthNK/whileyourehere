@@ -355,29 +355,51 @@ struct ReminderTests {
 }
 
 struct ReviewTests {
-    func moment(finds: Int = 3, skipped: Bool = false, late: Bool = false, deep: Bool = false,
-                ended: Bool = false, lastAskDaysAgo: Int? = nil, reminderToday: Bool = false) -> Bool {
+    func moment(finds: Int = 2, skipped: Bool = false, late: Bool = false, deep: Bool = false,
+                ended: Bool = false, lastAskDaysAgo: Int? = nil, reminderToday: Bool = false,
+                secondReminderToday: Bool = false) -> Bool {
         let today = LocalDay(year: 2027, month: 3, day: 1)
         return ReviewPolicy.shouldAsk(.init(
             finds: finds, cardWasSkipped: skipped, cardWasLate: late, cardWasDeep: deep, endedSeason: ended,
             today: today, reminderScreenDay: reminderToday ? today : nil,
+            secondReminderAskDay: secondReminderToday ? today : nil,
             lastAsk: lastAskDaysAgo.map { today.adding(-$0) }))
     }
 
-    @Test func firstAsk() {
-        #expect(moment())
-        #expect(moment(finds: 7))
-        #expect(moment(finds: 2) == false)
+    @Test func firstAskIsAfterTheSecondFind() {
+        #expect(moment(finds: 1) == false)
+        #expect(moment(finds: 2))
+        #expect(moment(finds: 3), "A bad second find waits for the next good one")
+    }
+
+    @Test func neverAfterASkippedLateOrDeepCard() {
         #expect(moment(skipped: true) == false)
         #expect(moment(late: true) == false)
         #expect(moment(deep: true) == false)
+    }
+
+    @Test func neverOnTheSameDayAsEitherNotificationAsk() {
         #expect(moment(reminderToday: true) == false)
+        #expect(moment(secondReminderToday: true) == false)
     }
 
     @Test func laterOnlyAtSeasonEndAndSixtyDaysApart() {
         #expect(moment(lastAskDaysAgo: 90) == false)
         #expect(moment(ended: true, lastAskDaysAgo: 59) == false)
         #expect(moment(ended: true, lastAskDaysAgo: 60))
+    }
+}
+
+struct SeasonShareTests {
+    @Test func headlineNeverNamesThem() {
+        #expect(SeasonShare.headline(count: 4, kind: .mom) == "4 things I never knew about my mom")
+        #expect(SeasonShare.headline(count: 1, kind: .other) == "1 thing I never knew about someone close to me")
+    }
+
+    @Test func realNamesAreSwappedOutOfChosenWords() {
+        let linda = Person(kind: .mom, name: "Linda", world: .fridge, pronoun: .she, addedDay: LocalDay(year: 2027, month: 1, day: 1))
+        #expect(SeasonShare.scrub("linda’s first car", people: [linda]) == "Mom’s first car")
+        #expect(SeasonShare.scrub("Met in Lindale", people: [linda]) == "Met in Lindale")
     }
 }
 

@@ -38,7 +38,7 @@ struct MissionScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     BodyText(text: "Send a warm-up first")
                     BodyText(text: "“\(warmUp)”", size: 17, heavy: true)
-                    BigButton(title: "Text the warm-up", fill: .paleTeal, text: .ink, height: 56, size: 17) {
+                    QuietButton(title: "Text the warm-up") {
                         sendingOpener = false
                         message = warmUp
                     }
@@ -64,11 +64,11 @@ struct MissionScreen: View {
             .accessibilityElement(children: .combine)
 
             HStack(spacing: 11) {
-                BigButton(title: "Text \(person.pronoun.object)", fill: .white, text: world.ink, height: 56, size: 17) {
+                QuietButton(title: "Text \(person.pronoun.object)", color: world.ink, fill: world == .garage ? .white : .clear) {
                     sendingOpener = true
                     message = opener
                 }
-                BigButton(title: "It’s awkward", fill: .white, text: world.ink, height: 56, size: 17) {
+                QuietButton(title: "It’s awkward", color: world.ink, fill: world == .garage ? .white : .clear) {
                     model.sheet = .help
                 }
             }

@@ -42,6 +42,29 @@ struct BigButton: View {
     }
 }
 
+/// A choice that isn't the next step: flat and outlined, so the big button stays the only one that stands out.
+struct QuietButton: View {
+    let title: String
+    var color: Color = .ink
+    var fill: Color = .clear
+    var height: CGFloat = 52
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.body(17, heavy: true)).foregroundStyle(color)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background(fill, in: .capsule)
+                .overlay { Capsule().strokeBorder(color.opacity(0.55), lineWidth: 2) }
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(title)
+    }
+}
+
 /// A quiet text link under the main button.
 struct LinkButton: View {
     let title: String

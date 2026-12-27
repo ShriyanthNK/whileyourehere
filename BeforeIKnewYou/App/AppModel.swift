@@ -27,6 +27,7 @@ final class AppModel {
     var sheet: BottomSheetKind?
     var collectionPerson: UUID?
     var shouldAskReview = false
+    @ObservationIgnored private var reviewWait: Task<Void, Never>?
     var homeBlinks = 0
 
     var state: GameState { game.state }
@@ -156,8 +157,30 @@ final class AppModel {
     }
 
     func landedOnHome() {
-        if change({ $0.takeReviewRequest() }) { shouldAskReview = true }
-        offerRemindersAgain()
+        if change({ $0.takeReviewChance() }) {
+            askForReviewSoon()
+        } else {
+            offerRemindersAgain()
+        }
+    }
+
+    /// Two quiet seconds on Home, then Apple's own pop-up. Any tap, or leaving, calls it off.
+    private func askForReviewSoon() {
+        TouchWatcher.watch { [weak self] in self?.cancelReviewWait() }
+        reviewWait = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            TouchWatcher.stop()
+            guard state.route == .tabs, tab == .home, overlay == nil, sheet == nil else { return }
+            change { $0.recordReviewAsk() }
+            shouldAskReview = true
+        }
+    }
+
+    func cancelReviewWait() {
+        reviewWait?.cancel()
+        reviewWait = nil
+        TouchWatcher.stop()
     }
 
     /// Shows our own small screen once more, a beat after the find has landed.

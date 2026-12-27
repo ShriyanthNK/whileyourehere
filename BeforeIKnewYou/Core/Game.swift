@@ -313,21 +313,21 @@ struct Game {
 
     // MARK: Reviews
 
-    /// Call when the person lands back on Home after a find.
-    mutating func takeReviewRequest() -> Bool {
+    /// Call when the person lands back on Home after a find. Each find gets one chance.
+    mutating func takeReviewChance() -> Bool {
         guard let id = state.reviewCandidate, let find = state.find(id) else { return false }
         state.reviewCandidate = nil
         let person = state.person(find.personID)
         let ended = person.map { $0.celebratedSeason >= find.season } ?? false
-        let ask = ReviewPolicy.shouldAsk(.init(
+        return ReviewPolicy.shouldAsk(.init(
             finds: state.finds.count, cardWasSkipped: find.isBlank, cardWasLate: find.late,
             cardWasDeep: find.level == .deep, endedSeason: ended, today: today,
-            // Either time we asked about reminders counts, so the two never share a day.
-            reminderScreenDay: state.secondReminderAskDay == today ? today : state.reminderScreenDay,
+            reminderScreenDay: state.reminderScreenDay, secondReminderAskDay: state.secondReminderAskDay,
             lastAsk: state.lastReviewAsk))
-        if ask { state.lastReviewAsk = today }
-        return ask
     }
+
+    /// Only once Apple has actually been asked, so an interrupted wait doesn't count.
+    mutating func recordReviewAsk() { state.lastReviewAsk = today }
 }
 
 extension String {
