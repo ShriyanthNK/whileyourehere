@@ -56,16 +56,15 @@ struct HomePage: View {
                     }
                     if model.state.paceOfferShowing { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
                     HStack(alignment: .top, spacing: 0) {
+                        // Whoever is on each side peeks in from that side, and only then can you swipe to them.
                         let index = people.firstIndex { $0.id == person.id } ?? 0
-                        // With two people the second one's neighbour sits on the left.
-                        let stripLeft = people.count == 2 && index == 1
-                        if stripLeft { SideStrip(person: people[0], leading: true) }
+                        let before = index > 0 ? people[index - 1] : nil
+                        let after = index + 1 < people.count ? people[index + 1] : nil
+                        if let before { SideStrip(person: before, leading: true) }
                         HomeWorld(person: person, compact: compact(proxy))
-                            .padding(.leading, stripLeft ? 14 : 12)
-                            .padding(.trailing, stripLeft || people.count < 2 ? 12 : 12)
-                        if people.count > 1, !stripLeft {
-                            SideStrip(person: people[(index + 1) % people.count], leading: false)
-                        }
+                            .padding(.leading, before == nil ? 12 : 14)
+                            .padding(.trailing, 12)
+                        if let after { SideStrip(person: after, leading: false) }
                     }
                     .padding(.top, compact(proxy) ? 10 : 16)
                     .frame(maxHeight: .infinity)

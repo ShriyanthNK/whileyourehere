@@ -86,3 +86,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Tab and pace highlights glide to the choice. Switches can be slid or tapped.
 - Each setup page arrives its own way: drop and rise, grow and slide from the sides, dealt tiles, flip-down answers.
 - The app is called "While You’re Here" everywhere a person sees it. Folder, scheme and target names stay.
+- Swiping only goes toward someone who peeks in from that side; it no longer wraps around.
+- Opening your card ("See it") turns it over onto the page.

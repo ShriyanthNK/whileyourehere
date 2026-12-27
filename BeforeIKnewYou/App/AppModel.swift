@@ -80,13 +80,14 @@ final class AppModel {
         }
     }
 
-    /// Moves to the neighbouring person, wrapping around.
+    /// Moves to the neighbouring person. There's nobody past either end, so it stops there.
     func swipe(_ step: Int) {
         let people = state.activePeople
         guard people.count > 1, let current = currentPerson,
               let i = people.firstIndex(where: { $0.id == current.id }) else { return }
+        guard people.indices.contains(i + step) else { return }
         swipeStep = step
-        show(people[(i + step + people.count) % people.count].id)
+        show(people[i + step].id)
     }
 
     // MARK: The card loop

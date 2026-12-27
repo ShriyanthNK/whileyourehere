@@ -32,7 +32,10 @@ struct MissionScreen: View {
                              : "Due \(model.dueDay(due))", ink: world.ink)
                 }
             }
-            MissionCard(person: person, card: card).padding(.top, 18)
+            MissionCard(person: person, card: card)
+                // The card turns over to meet you.
+                .popIn(0.05, from: .deal)
+                .padding(.top, 18)
 
             if open.isFirst && obstacle == .distant {
                 VStack(alignment: .leading, spacing: 8) {
@@ -62,6 +65,7 @@ struct MissionScreen: View {
             .background(world.ink, in: .rect(cornerRadius: 24))
             .padding(.top, 14)
             .accessibilityElement(children: .combine)
+            .popIn(0.2)
 
             HStack(spacing: 11) {
                 QuietButton(title: "Text \(person.pronoun.object)", color: world.ink, fill: world == .garage ? .white : .clear) {
@@ -73,6 +77,7 @@ struct MissionScreen: View {
                 }
             }
             .padding(.top, 12)
+            .popIn(0.28)
             if !model.game.openCardIsMissed {
                 BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, 12)
             }
