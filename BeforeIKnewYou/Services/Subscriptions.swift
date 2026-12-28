@@ -109,10 +109,8 @@ final class Subscriptions {
         var live: PlanStatus?
         // Includes plans in Apple's billing grace period.
         for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result, transaction.revocationDate == nil,
-                  transaction.productID == Self.yearlyID || transaction.productID == Self.monthlyID else { continue }
-            live = PlanStatus(kind: transaction.productID == Self.yearlyID ? .yearly : .monthly,
-                              trial: transaction.offer?.type == .introductory, expires: transaction.expirationDate)
+            guard case .verified(let transaction) = result else { continue }
+            live = Self.plan(from: transaction) ?? live
         }
 
         var answered = false
@@ -125,6 +123,12 @@ final class Subscriptions {
            let statuses = try? await subscription.status, !statuses.isEmpty {
             answered = true
             for item in statuses {
+                // Apple's list of what they own can come back empty for a plan its own status says is
+                // running, so either one is enough.
+                if live == nil, item.state == .subscribed || item.state == .inGracePeriod,
+                   case .verified(let transaction) = item.transaction {
+                    live = Self.plan(from: transaction)
+                }
                 guard case .verified(let renewal) = item.renewalInfo else { continue }
                 live?.willRenew = renewal.willAutoRenew
                 live?.paymentProblem = item.state == .inGracePeriod || item.state == .inBillingRetryPeriod
@@ -140,6 +144,14 @@ final class Subscriptions {
         status = next
         defaults.set(next.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.cacheKey)
         changed()
+    }
+
+    /// Nil for anything that isn't one of the two plans, or was refunded.
+    private static func plan(from transaction: Transaction) -> PlanStatus? {
+        guard transaction.revocationDate == nil,
+              transaction.productID == yearlyID || transaction.productID == monthlyID else { return nil }
+        return PlanStatus(kind: transaction.productID == yearlyID ? .yearly : .monthly,
+                          trial: transaction.offer?.type == .introductory, expires: transaction.expirationDate)
     }
 
     private func cached() -> PlanStatus? {
