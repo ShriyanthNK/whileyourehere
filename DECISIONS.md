@@ -148,5 +148,6 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Without a plan, after the free card, there's no "flip a card" nudge, since it would only lead to the paywall.
 - Home shows "Nudges are off" once something is saved; closing it keeps it closed.
 - The ready page shows each answer as "You said" with our reply under "So".
+- Redraw sits on the card screen above "We talked", not inside "It's awkward".
 - The first page's sample card asks "When you were my age, how did you think your life would go?" (user asked for the best question).
 

@@ -176,11 +176,9 @@ final class ButtonTests: XCTestCase {
         tap("It’s awkward")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
         gone("If it gets weird", "tap outside")
-        tap("It’s awkward")
         // With a plan there's no limit, so go several times running.
         for round in 1...3 {
-            if round > 1 { tap("It’s awkward") }
-            tap("Redraw it"); see("card 1")
+            tap("Redraw"); see("card 1")
             tap("card 2"); tap("I’m in"); see("We talked", "redraw \(round)")
         }
         tap("Text Mom"); dismissShareSheet(); see("We talked")

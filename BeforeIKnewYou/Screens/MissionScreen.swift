@@ -93,10 +93,37 @@ struct MissionScreen: View {
             }
             Spacer(minLength: short ? 0 : 14)
         } footer: {
+            redraw(person: person, color: world.ink)
             BigButton(title: "We talked", fill: world.button, text: world.onButton, height: short ? 56 : 66, size: 22, ring: world.theme.buttonRing) {
                 model.weTalked()
             }
         }
+    }
+}
+
+extension MissionScreen {
+    /// Swapping the card, right where they're reading it.
+    @ViewBuilder private func redraw(person: Person, color: Color) -> some View {
+        let paid = model.plan.entitled
+        VStack(spacing: 2) {
+            if model.game.canRedraw(person.id, entitled: paid) {
+                Button { model.redraw() } label: {
+                    Label("Redraw", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.body(17, heavy: true))
+                        .frame(minWidth: 160, minHeight: 44)
+                        .overlay { Capsule().strokeBorder(color.opacity(0.55), lineWidth: 2) }
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("Redraw")
+                BodyText(text: paid ? "Don’t like this question?" : "Don’t like this question? 1 left this month.",
+                         size: 14, centered: true)
+            } else if !paid && model.game.redrawsLeft == 0 {
+                BodyText(text: "Your redraw comes back next month.", size: 14, centered: true)
+            }
+        }
+        .foregroundStyle(color)
+        .padding(.bottom, short ? 4 : 10)
     }
 }
 
@@ -127,7 +154,7 @@ struct MissionCard: View {
     private var levelTag: some View { Tag(text: card.level.title, fill: Color(hex: 0xECE7DC)) }
 }
 
-/// "It's awkward": help lines and the redraw.
+/// "It's awkward": help lines.
 struct HelpSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
@@ -141,11 +168,7 @@ struct HelpSheet: View {
         }
     }
 
-    /// The tip is for the first visit only.
-    private func close() {
-        if !model.state.seenRedrawTip { model.change { $0.state.seenRedrawTip = true } }
-        model.sheet = nil
-    }
+    private func close() { model.sheet = nil }
 
     @ViewBuilder private func lines(person: Person, card: Card) -> some View {
         let they = person.pronoun
@@ -169,21 +192,6 @@ struct HelpSheet: View {
         HelpLine(title: "You get a one-word answer", line: "“What happened after that?”", color: Color(hex: 0xD8E8FF))
         HelpLine(title: "It gets heavy", line: "“You don’t have to get into it.” Stopping still counts as done.",
                  color: .paleTeal)
-        if !model.state.seenRedrawTip, !model.plan.entitled {
-            BodyText(text: "One redraw a month, shared by everyone.", heavy: true, centered: true).padding(.top, 8)
-        }
-        BodyText(text: model.plan.entitled ? "Rather have a different card?" : "Does this one hit something painful?",
-                 centered: true).padding(.top, 8)
-        if model.game.canRedraw(person.id, entitled: model.plan.entitled) {
-            BigButton(title: model.plan.entitled ? "Redraw it" : "Redraw it, 1 left this month", height: 58) {
-                close()
-                model.redraw()
-            }
-        } else {
-            BodyText(text: !model.plan.entitled && model.game.redrawsLeft == 0 ? "Your redraw comes back next month."
-                     : "There’s no other card to swap in.", heavy: true, centered: true)
-                .frame(minHeight: 58)
-        }
     }
 }
 
