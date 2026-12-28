@@ -76,6 +76,8 @@ struct PaywallScreen: View {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
+                // "Not now" sits down into the home indicator's space, like the tabs do. Small phones have none.
+                .padding(.bottom, short ? 4 : -16)
                 .foregroundStyle(Color.ink)
                 .frame(maxWidth: .infinity)
                 .background {
