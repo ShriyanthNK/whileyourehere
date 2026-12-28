@@ -237,7 +237,7 @@ struct Game {
         let isFirst = state.people[i].kept.isEmpty
         state.people[i].lockedDecks = dealer.locks(after: card.deck, state.people[i], state)
         state.people[i].deals.append(Deal(cardID: card.id, deck: card.deck, level: card.level, season: state.people[i].season))
-        state.openCards.append(OpenCard(personID: id, cardID: card.id, isFirst: isFirst))
+        state.openCards.append(OpenCard(personID: id, cardID: card.id, isFirst: isFirst, day: today))
         if state.pendingRedraw?.personID == id { state.pendingRedraw = nil }
         state.lastViewed = id
         ensureDueDate()
@@ -288,6 +288,7 @@ struct Game {
         guard state.setup.step == .done else { return }
         returnRedrawnCards()
         ensureDueDate()
+        for n in state.openCards.indices where state.openCards[n].day == nil { state.openCards[n].day = today }
         guard var date = state.schedule.nextDue, isPast(date) else { return }
         var missed = 0
         while isPast(date) {

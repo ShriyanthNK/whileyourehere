@@ -208,6 +208,8 @@ struct OpenCard: Codable, Hashable {
     var missed: Bool?
     /// The opener has been texted, so opening the card goes back to waiting.
     var texted: Bool?
+    /// When it was flipped. Its nudges count from here. Optional so older saves load.
+    var day: LocalDay?
 }
 
 struct PendingRedraw: Codable, Hashable {

@@ -43,7 +43,7 @@ struct RemindScreen: View {
     }
 
     private var line: String {
-        if !free { return "We’ll nudge you. Flip a card whenever you like." }
+        if !free { return "We’ll remind you to ask. And if you stop flipping, we’ll nudge you." }
         return followingUp ? "Two reminders, then we leave you alone." : "We’ll remind you to ask \(openName)."
     }
 

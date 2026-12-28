@@ -153,5 +153,6 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Without a plan the nudge question comes when the first paywall is closed, with no pace to pick.
 - Without a plan, two follow-ups go out 3 and 14 days after the answer; they're blunter than the no-guilt rule (user's choice) and open the plans.
 - The nudge page shows who it's about and the real notification first, then only the choices that apply.
+- An open card has its own nudges: the next evening, the talk day, a week later, then quiet.
 - The first page's sample card asks "When you were my age, how did you think your life would go?" (user asked for the best question).
 

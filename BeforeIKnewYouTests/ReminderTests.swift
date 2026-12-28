@@ -74,3 +74,41 @@ struct FreeCardIsOneTests {
         nothingNew()
     }
 }
+
+/// An open card has its own quicker clock: next evening, talk day, a week on, then quiet.
+struct OpenCardNudgeTests {
+    let zone = TimeZone(identifier: "America/Chicago")!
+
+    @Test func threeNudgesCountedFromTheFlip() {
+        // Monday, talking on Sundays.
+        let time = TestClock(2026, 12, 7)
+        var game = makeGame(clock: time)
+        game.state.reminders = true
+        game.setSchedule(pace: .weekly, talkDay: 1)
+        game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
+        let flipped = time.clock.today
+        let plan = ReminderBuilder.plan(game)
+        let zone = game.clock.zone()
+        #expect(plan.map(\.fireDate) == [flipped.adding(1).date(hour: 18, in: zone),
+                                          flipped.adding(6).date(hour: 12, in: zone),
+                                          flipped.adding(13).date(hour: 18, in: zone)])
+        #expect(plan.map(\.title) == ["Ask Mom today?", "Talking to Mom today?", "Mom’s card can wait"])
+        // The clock runs from the flip, not from whenever the app was last open.
+        time.advance(days: 3)
+        game.refresh()
+        #expect(ReminderBuilder.plan(game).map(\.fireDate) == Array(plan.map(\.fireDate).dropFirst()))
+    }
+
+    @Test func aCardSavedBeforeThisGetsADayOnce() {
+        let time = TestClock(2026, 12, 7)
+        var game = makeGame(clock: time)
+        game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
+        game.state.openCards[0].day = nil
+        game.refresh()
+        let day = game.state.openCards[0].day
+        #expect(day == time.clock.today)
+        time.advance(days: 2)
+        game.refresh()
+        #expect(game.state.openCards[0].day == day)
+    }
+}

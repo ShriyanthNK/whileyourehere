@@ -16,24 +16,10 @@ enum ReminderBuilder {
         let state = game.state
         guard state.reminders, state.setup.step == .done else { return [] }
         let waiting = state.openCards.filter { card in state.activePeople.contains { $0.id == card.personID } }
+        if !waiting.isEmpty { return openNudges(game, waiting) }
         var lines: [Line]
         var last: Line
-        if waiting.count > 1 {
-            lines = [("\(waiting.count) cards are open", "Any one of them counts."),
-                     ("Who first?", "You have \(waiting.count) cards open. Ask whoever you see."),
-                     ("Stories waiting to be asked", "Open one and ask when it feels right.")]
-            last = ("Your cards can wait", "This is the last nudge for a while. They’ll be here.")
-        } else if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
-            // A Deep card says nothing about its topic: this can show on a lock screen.
-            let topic = card.level == .deep ? "Open it when you have a quiet minute."
-                : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
-            let name = person.name
-            lines = [("Still holding a card about \(name)", topic),
-                     ("Ask \(name) today?", "The words are already on the card."),
-                     ("Your \(name) card is open", topic),
-                     ("A story is waiting on \(name)", "Open the card and ask when it feels right.")]
-            last = ("\(name)’s card can wait", "This is the last nudge for a while. It’ll be here.")
-        } else if locked {
+        if locked {
             return followUps(game)
         } else if let person = upcoming(game) {
             let name = person.name
@@ -49,7 +35,7 @@ enum ReminderBuilder {
         // Each find moves the starting line on, so the first nudge isn't the same every time.
         let start = state.finds.count % lines.count
         lines = Array(lines[start...] + lines[..<start])
-        if waiting.isEmpty, state.streak.count > 0, !state.streak.paused, let person = upcoming(game) {
+        if state.streak.count > 0, !state.streak.paused, let person = upcoming(game) {
             lines.insert(("Keep your \(state.streak.count) in a row", "One card about \(person.name) does it."), at: 0)
         }
         let dates = game.reminderDates(limit).compactMap {
@@ -58,6 +44,45 @@ enum ReminderBuilder {
         return dates.enumerated().map { i, date in
             let line = i == limit - 1 ? last : lines[i % lines.count]
             return PlannedReminder(title: line.title, body: line.body, fireDate: date)
+        }
+    }
+
+    /// A card waiting to be asked has its own quicker clock, counted from the flip: the next
+    /// evening, then their talk day, then a week later, and then quiet.
+    private static func openNudges(_ game: Game, _ waiting: [OpenCard]) -> [PlannedReminder] {
+        let state = game.state
+        let zone = game.clock.zone()
+        // With several open, the clock runs from the newest.
+        let flipped = waiting.compactMap(\.day).max() ?? game.today
+        var talk = flipped.adding(2)
+        if let weekday = state.schedule.talkDay {
+            while talk.weekday != weekday { talk = talk.adding(1) }
+        } else {
+            talk = flipped.adding(4)
+        }
+        let knowsDay = state.schedule.talkDay != nil
+        let lines: [Line]
+        if waiting.count > 1 {
+            lines = [("\(waiting.count) cards are open", "Any one of them counts."),
+                     ("Who first?", "Ask whoever you talk to next."),
+                     ("Your cards can wait", "This is the last nudge for a while. They’ll be here.")]
+        } else if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
+            // A Deep card says nothing about its topic: this can show on a lock screen.
+            let topic = card.level == .deep ? "Open it when you have a quiet minute."
+                : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
+            let name = person.name
+            lines = [("Ask \(name) today?", topic),
+                     knowsDay ? ("Talking to \(name) today?", "Your card’s ready.")
+                              : ("Still holding a card about \(name)", "The words are already on it."),
+                     ("\(name)’s card can wait", "This is the last nudge for a while. It’ll be here.")]
+        } else {
+            return []
+        }
+        let dates = [flipped.adding(1).date(hour: 18, in: zone),
+                     talk.date(hour: knowsDay ? 12 : 18, in: zone),
+                     talk.adding(7).date(hour: 18, in: zone)]
+        return zip(lines, dates).compactMap { line, date in
+            date > game.clock.now() ? PlannedReminder(title: line.title, body: line.body, fireDate: date) : nil
         }
     }
 

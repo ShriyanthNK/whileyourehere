@@ -17,7 +17,7 @@ struct ReminderBox: View {
     private func lines(open: OpenCard?, person: Person?) -> (String, String) {
         let name = person?.name ?? "Mom"
         if let open, let card = model.game.dealer.card(open.cardID) {
-            return ("Still holding a card about \(name)", card.level == .deep ? "Open it when you have a quiet minute."
+            return ("Ask \(name) today?", card.level == .deep ? "Open it when you have a quiet minute."
                 : CardText.fill(card.reminder, name: name, pronoun: person?.pronoun ?? .they))
         }
         if model.plan.entitled { return ("A card about \(name) is face down", "Flip it and see what you get to ask.") }
