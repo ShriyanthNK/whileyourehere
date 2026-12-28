@@ -35,8 +35,8 @@ struct MissionScreen: View {
                 Spacer()
                 if open.missed == true { Pill(text: "Still got this one", ink: world.strong) }
             }
-            // The warm-up box takes the drawing's place on the smallest phones.
-            MissionCard(person: person, card: card, showArt: !(short && open.isFirst && obstacle == .distant))
+            // The smallest phones have no room for the drawing.
+            MissionCard(person: person, card: card, showArt: !short)
                 // The card turns over to meet you.
                 .popIn(0.05, from: .deal)
                 .padding(.top, short ? 8 : 18)
@@ -91,12 +91,15 @@ struct MissionScreen: View {
             } else if open.missed != true {
                 BodyText(text: "No rush. It stays open until you’ve talked.", centered: true).padding(.top, short ? 6 : 12)
             }
-            Spacer(minLength: short ? 0 : 14)
-        } footer: {
+            Spacer(minLength: short ? 8 : 14)
+            // Part of the page, not pinned under it, so everything moves together.
             redraw(person: person, color: world.ink)
             BigButton(title: "We talked", fill: world.button, text: world.onButton, height: short ? 56 : 66, size: 22, ring: world.theme.buttonRing) {
                 model.weTalked()
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } footer: {
+            EmptyView()
         }
     }
 }
