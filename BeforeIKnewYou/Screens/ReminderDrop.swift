@@ -13,29 +13,24 @@ struct ReminderBox: View {
     var faceScale = 1.0
     @Environment(AppModel.self) private var model
 
+    /// The nudge they'd really get: about the open card, the next one, or a follow-up.
+    private func lines(open: OpenCard?, person: Person?) -> (String, String) {
+        let name = person?.name ?? "Mom"
+        if let open, let card = model.game.dealer.card(open.cardID) {
+            return ("Still holding a card about \(name)", card.level == .deep ? "Open it when you have a quiet minute."
+                : CardText.fill(card.reminder, name: name, pronoun: person?.pronoun ?? .they))
+        }
+        if model.plan.entitled { return ("A card about \(name) is face down", "Flip it and see what you get to ask.") }
+        return ("You can’t ask \(name) forever", "There’s so much you haven’t heard yet.")
+    }
+
     var body: some View {
         // An open card is what the nudge would be about; otherwise the one they just answered.
         let open = model.openCard
         let find = model.state.finds.last
         let person = open.flatMap { model.state.person($0.personID) }
             ?? find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
-        let card = open.flatMap { model.game.dealer.card($0.cardID) }
-        // Show the nudge they'd really get: about the open card, the next one, or a follow-up.
-        let name = person?.name ?? "Mom"
-        let title: String, example: String
-        if open != nil {
-            title = "Still holding a card about \(name)"
-            example = card.map {
-                $0.level == .deep ? "Open it when you have a quiet minute."
-                    : CardText.fill($0.reminder, name: name, pronoun: person?.pronoun ?? .they)
-            } ?? ""
-        } else if model.plan.entitled {
-            title = "A card about \(name) is face down"
-            example = "Flip it and see what you get to ask."
-        } else {
-            title = "You can’t ask \(name) forever"
-            example = "There’s so much you haven’t heard yet."
-        }
+        let (title, example) = lines(open: open, person: person)
         let world = person?.world ?? .fridge
 
         HStack(spacing: 12) {
