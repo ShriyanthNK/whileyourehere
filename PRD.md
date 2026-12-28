@@ -67,7 +67,7 @@ These draw on two reels, from [agenticmatt](https://www.instagram.com/reel/DdHbm
 
 1. Pick a parent, then a deck.
 2. Tap one face-down card and it flips. That’s the mission.
-3. Do it before the next card is due, on a call, by text or in person.
+3. Do it when it suits them, on a call, by text or in person. One card a week keeps the streak.
 4. Tap “We talked.” That alone counts as done and keeps the streak. Then they can add a photo, a voice clip or a few words, or skip it.
 5. The find goes up in that parent’s world and joins the collection. If they skipped, a blank note with just the date goes up, and they can fill it in later.
 
@@ -75,7 +75,7 @@ These draw on two reels, from [agenticmatt](https://www.instagram.com/reel/DdHbm
 
 - The deadline, reminder and streak all follow the pace the person picked. Someone on every two weeks keeps a full streak with one card every two weeks.
 - They can change the pace at any time without losing their streak.
-- Someone who finishes early can flip the next card the following day.
+- Once a card is finished, the next one can be flipped right away. One open card per person.
 - After two missed cards in a row, the app offers a slower pace instead of more reminders.
 
 ### Seasons
@@ -103,7 +103,7 @@ V1 ships with 30 cards in 3 decks of 10: **Before You Existed**, **Dumb Decision
 - Season 1 always includes one Deep card. An 8-card season has 3 Light, 3 Real and 2 Deep.
 - After the second card, people can ask for a Deep one. They can never ask for an easier one.
 - Deep cards get a slower flip and leave a special find.
-- One redraw a month, for cards that hit something painful.
+- Redraws are unlimited with a subscription or trial, one a month without.
 
 ### Reminders and streaks
 

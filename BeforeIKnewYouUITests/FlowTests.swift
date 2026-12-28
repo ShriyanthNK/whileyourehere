@@ -90,7 +90,7 @@ final class FlowTests: XCTestCase {
         tap("Set it, no reminders")
 
         stop(app.buttons["switch person"])
-        expect(app.staticTexts["Next card tomorrow"].exists ? app.staticTexts["Next card tomorrow"] : app.otherElements["Next card tomorrow"])
+        expect(app.buttons["Flip it"])
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Cut her own bangs")).firstMatch.exists,
                       "The find is on the fridge")
     }

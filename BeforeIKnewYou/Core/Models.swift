@@ -154,6 +154,8 @@ struct Deal: Codable, Hashable {
     var season: Int
     var redrawn = false
     var finished = false
+    /// A redrawn card that has gone back into its deck, so it can come up again. Optional so older saves load.
+    var back: Bool?
 }
 
 struct Person: Codable, Identifiable, Hashable {
@@ -174,8 +176,6 @@ struct Person: Codable, Identifiable, Hashable {
     var deals: [Deal] = []
     var lockedDecks: [Deck] = []
     var lastFinished: LocalDay?
-    /// The latest due date they've done a card for. Their next card counts toward the one after.
-    var coveredThrough: LocalDay?
 
     var kept: [Deal] { deals.filter { !$0.redrawn } }
     var finishedThisSeason: Int { deals.filter { $0.season == season && $0.finished }.count }

@@ -35,7 +35,7 @@ struct SettingsScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Add someone")
                     }
-                    section(world: world, "How often you get a card") {
+                    section(world: world, "How often to nudge you") {
                         PaceRow(selected: state.schedule.pace, onColor: world.theme.accent, onText: world.theme.onAccent,
                                 inside: (outer: 20, gap: 6)) { pace in
                             model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
@@ -43,7 +43,7 @@ struct SettingsScreen: View {
                         .padding(6)
                     }
                     section(world: world, "Reminders") {
-                        SwitchRow(title: "Nudge me before a card is due", isOn: Binding(
+                        SwitchRow(title: "Send me a nudge", isOn: Binding(
                             get: { state.reminders && !blocked }, set: setReminders))
                         if blocked {
                             VStack(alignment: .leading, spacing: 0) {

@@ -48,7 +48,8 @@ struct SimulationTests {
                     game.removePerson(gone)
                     #expect(game.state.openCards == others, "removal touched another card, seed \(seed)")
                 }
-                if people > 1, chance(60) { game.addPerson(kind: pick([.mom, .dad]), name: "Pat", world: .garage, pronoun: .they) }
+                // New faces stop joining halfway, so every household can reach the end.
+                if people > 1, steps < 1000, chance(60) { game.addPerson(kind: pick([.mom, .dad]), name: "Pat", world: .garage, pronoun: .they) }
                 checkSeasons(&game)
 
                 // Flip any number of the cards on offer.
@@ -63,7 +64,7 @@ struct SimulationTests {
                         Issue.record("could not flip, seed \(seed)"); break
                     }
                     totalCards += 1
-                    #expect(before.deals.contains { $0.cardID == card.id } == false, "repeat, seed \(seed)")
+                    #expect(before.kept.contains { $0.cardID == card.id } == false, "repeat, seed \(seed)")
                     #expect(game.dealer.fits(card, now, game.state), "filter, seed \(seed)")
                     if before.kept.count < 2 { #expect(card.level != .deep, "early Deep, seed \(seed)") }
                     if card.level == .deep, before.kept.last?.level == .deep { #expect(onlyDeep, "double Deep, seed \(seed)") }
@@ -74,10 +75,11 @@ struct SimulationTests {
                 if owners.count > 1 { severalOpen += 1 }
                 if game.state.finds.isEmpty { #expect(owners.count <= 1, "unlocked early, seed \(seed)") }
 
-                if let id = owners.first, chance(8), game.canRedraw(id) { game.redraw(id); continue }
+                let entitled = chance(2)
+                if let id = owners.first, chance(8), game.canRedraw(id, entitled: entitled) { game.redraw(id, entitled: entitled); continue }
                 // Finish none, one or several of them.
                 for id in owners where chance(2) {
-                    guard let person = game.state.person(id), let target = game.due(for: person) else { continue }
+                    guard let target = game.state.schedule.nextDue else { continue }
                     let alreadyDone = game.state.schedule.done?.contains { $0.due == target } ?? false
                     let count = game.state.streak.count
                     // Finishing clears everyone's "late" mark, so compare whose card is which.
@@ -97,7 +99,7 @@ struct SimulationTests {
             #expect(steps < 2000, "never ran out or got stuck, seed \(seed)")
             #expect(!game.state.activePeople.isEmpty)
             for person in game.state.people {
-                #expect(Set(person.deals.map(\.cardID)).count == person.deals.count)
+                #expect(Set(person.kept.map(\.cardID)).count == person.kept.count)
             }
         }
         #expect(totalCards > 5000)

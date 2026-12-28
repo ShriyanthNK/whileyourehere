@@ -32,10 +32,16 @@ struct Dealer {
         return true
     }
 
-    /// Cards this person has never had and that fit them.
+    /// Cards that fit them and that they haven't kept. Redrawn ones count: they come round again.
     func unused(_ person: Person, _ state: GameState) -> [Card] {
-        let used = Set(person.deals.map(\.cardID))
-        return cards.filter { !used.contains($0.id) && fits($0, person, state) }
+        let kept = Set(person.kept.map(\.cardID))
+        return cards.filter { !kept.contains($0.id) && fits($0, person, state) }
+    }
+
+    /// Unused cards that can come up right now, so not the ones sitting out after a redraw.
+    func drawable(_ person: Person, _ state: GameState) -> [Card] {
+        let aside = Set(person.deals.filter { $0.redrawn && $0.back != true }.map(\.cardID))
+        return unused(person, state).filter { !aside.contains($0.id) }
     }
 
     /// Unused cards that could still be dealt at some point.
@@ -131,8 +137,13 @@ struct Dealer {
     /// Cards of this deck that may be dealt right now.
     private func dealable(_ person: Person, _ state: GameState, deck: Deck, neverDeep: Bool) -> [Card] {
         let person = rolledOver(person, state)
-        let deep = !neverDeep && deepAllowed(person, state)
-        return unused(person, state).filter { $0.deck == deck && ($0.level != .deep || deep) }
+        let deep = (!neverDeep || onlyDeepLeft(person, state)) && deepAllowed(person, state)
+        return drawable(person, state).filter { $0.deck == deck && ($0.level != .deep || deep) }
+    }
+
+    /// A redraw is never Deep, unless Deep cards are all there is.
+    private func onlyDeepLeft(_ person: Person, _ state: GameState) -> Bool {
+        !drawable(person, state).contains { $0.level != .deep }
     }
 
     // MARK: Decks
@@ -141,8 +152,8 @@ struct Dealer {
         let redraw = state.pendingRedraw?.personID == person.id
         // Counted once for all the decks, not once per deck.
         let next = rolledOver(person, state)
-        let deep = !redraw && deepAllowed(next, state)
-        let ready = Set(unused(next, state).filter { $0.level != .deep || deep }.map(\.deck))
+        let deep = (!redraw || onlyDeepLeft(next, state)) && deepAllowed(next, state)
+        let ready = Set(drawable(next, state).filter { $0.level != .deep || deep }.map(\.deck))
         let withCards = Deck.allCases.filter { ready.contains($0) }
         let unlocked = withCards.filter { !person.lockedDecks.contains($0) }
         return unlocked.isEmpty ? withCards : unlocked

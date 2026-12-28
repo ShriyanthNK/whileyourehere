@@ -177,10 +177,12 @@ final class ButtonTests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
         gone("If it gets weird", "tap outside")
         tap("It’s awkward")
-        tap("Redraw it, 1 left this month"); see("card 1")
-        tap("card 2"); tap("I’m in"); see("We talked")
-        tap("It’s awkward"); gone("Redraw it, 1 left this month", "only one a month")
-        tap("Close")
+        // With a plan there's no limit, so go several times running.
+        for round in 1...3 {
+            if round > 1 { tap("It’s awkward") }
+            tap("Redraw it"); see("card 1")
+            tap("card 2"); tap("I’m in"); see("We talked", "redraw \(round)")
+        }
         tap("Text Mom"); dismissShareSheet(); see("We talked")
         tap("We talked"); see("In a few words")
 
@@ -315,7 +317,7 @@ final class ButtonTests: XCTestCase {
         for pace in ["Twice a week", "Every 2 weeks", "Weekly"] {
             tap(pace); XCTAssertTrue(app.buttons[pace].isSelected, pace)
         }
-        for toggle in ["Nudge me before a card is due", "Cards about Mom and Dad as a couple"] {
+        for toggle in ["Send me a nudge", "Cards about Mom and Dad as a couple"] {
             let control = app.switches[toggle]
             let before = control.value as? String
             control.tap()

@@ -15,10 +15,10 @@ enum ReminderBuilder {
               let fire = ReminderPlan.fireDate(due: due, pace: state.schedule.pace,
                                                now: game.clock.now(), zone: game.clock.zone())
         else { return nil }
-        let title = "Your card’s due \(due.weekdayName)"
+        let title = "Time for a card?"
         let waiting = state.openCards.filter { card in state.activePeople.contains { $0.id == card.personID } }
         if waiting.count > 1 {
-            return PlannedReminder(title: title, body: "A few cards are waiting. Any one of them counts.", fireDate: fire)
+            return PlannedReminder(title: title, body: "A few cards are open. Any one of them counts.", fireDate: fire)
         }
         if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
             // A Deep card says nothing about its topic: this can show on a lock screen.
@@ -26,7 +26,7 @@ enum ReminderBuilder {
             return PlannedReminder(title: title, body: body, fireDate: fire)
         }
         guard !locked, let person = upcoming(game) else { return nil }
-        return PlannedReminder(title: title, body: "\(person.name)’s mystery card is waiting.", fireDate: fire)
+        return PlannedReminder(title: title, body: "\(person.name)’s next card is ready.", fireDate: fire)
     }
 
     private static func upcoming(_ game: Game) -> Person? {

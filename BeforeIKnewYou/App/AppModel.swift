@@ -148,6 +148,12 @@ final class AppModel {
     // MARK: The card loop
 
     func startPick(_ person: Person, deck: Deck? = nil) {
+        // One open card each, so asking for another goes back to it.
+        if state.openCard(for: person.id) != nil {
+            show(person.id)
+            showCard()
+            return
+        }
         if game.needsPlan(forCardFor: person.id, entitled: plan.entitled) {
             showPaywall(.locked, for: person.id)
             return
@@ -173,7 +179,7 @@ final class AppModel {
         sheet = nil
         guard let id = currentPerson?.id else { return }
         change { game in
-            if let pending = game.redraw(id) {
+            if let pending = game.redraw(id, entitled: plan.entitled) {
                 game.state.route = .pick(person: pending.personID, deck: pending.deck)
             }
         }
@@ -301,14 +307,6 @@ final class AppModel {
         change { $0.state = state }
     }
     #endif
-}
-
-extension AppModel {
-    /// The weekday when they have a talk day, otherwise how long is left.
-    func dueDay(_ due: LocalDay) -> String {
-        let away = due - game.today
-        return state.schedule.talkDay == nil && away >= 0 ? DueDates.countdown(away) : due.weekdayName
-    }
 }
 
 // MARK: The plan

@@ -138,3 +138,9 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The garage background is a pale yellow with faint pegs, not the design's mustard: it was hard to read on.
 - Siblings and friends skip cards that assume a generation gap or an unknown childhood (`notFor` in Cards.json), see "Back Then" in place of "Before You Existed", and lose "from before you came along" on the paywall.
 - A find with a photo shows it, framed, wherever the card's drawing would be.
+- Flip whenever: the next card opens as soon as one is finished, and every card counts toward the current due date, so extras never bank weeks.
+- Due pills and "Due Sunday" lines are gone; only "Still got this one" stays for a card left past its date.
+- A redrawn card is marked "back" once its deck has no other non-Deep card waiting; the one just redrawn always waits for the next round.
+- A paid redraw doesn't use up the free monthly one.
+- The paywall lists "Every card, whenever you want" and "Unlimited redraws" in place of the two older lines.
+- Older lines here about "next card tomorrow", due labels and one redraw a month for everyone are replaced by the four above.

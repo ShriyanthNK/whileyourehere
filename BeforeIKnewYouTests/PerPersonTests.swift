@@ -78,7 +78,7 @@ struct PerPersonTests {
         let dad = game.state.activePeople[1]
         game.flip(person: dad.id, deck: game.randomOpenDeck(dad)!)
         game.finishCard(for: dad.id)
-        #expect(!game.canFlip(game.state.activePeople[1]))
+        #expect(game.canFlip(game.state.activePeople[1]))
         #expect(game.canFlip(game.first))
     }
 
@@ -124,7 +124,7 @@ struct PerPersonTests {
         // This date has its card, so the reminder is for the next one.
         #expect(game.reminderDue == monday.adding(13))
         flipAll(&game)
-        #expect(ReminderBuilder.plan(game)?.body == "A few cards are waiting. Any one of them counts.")
+        #expect(ReminderBuilder.plan(game)?.body == "A few cards are open. Any one of them counts.")
     }
 
     @Test func anOlderSaveKeepsItsOpenCard() {

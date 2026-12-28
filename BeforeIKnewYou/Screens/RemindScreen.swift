@@ -49,7 +49,7 @@ struct RemindScreen: View {
             .frame(height: short ? 62 : 118)
             .padding(.top, short ? -8 : 0)
             .accessibilityHidden(true)
-            Heading(text: "One down. When’s the next one?", size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
+            Heading(text: "One down. When should we nudge you?", size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
                 .accessibilityFocused($headingFocused)
             label("How often")
             PaceRow(selected: schedule.pace) { pace in

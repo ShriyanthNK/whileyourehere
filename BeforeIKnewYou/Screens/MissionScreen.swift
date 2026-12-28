@@ -33,10 +33,7 @@ struct MissionScreen: View {
             HStack {
                 CircleButton(kind: .close, label: "Back to home", color: world.strong) { model.go(.tabs) }
                 Spacer()
-                if let due = model.game.due(for: person) {
-                    Pill(text: open.missed == true ? "Still got this one"
-                             : "Due \(model.dueDay(due))", ink: world.strong)
-                }
+                if open.missed == true { Pill(text: "Still got this one", ink: world.strong) }
             }
             // The warm-up box takes the drawing's place on the smallest phones.
             MissionCard(person: person, card: card, showArt: !(short && open.isFirst && obstacle == .distant))
@@ -130,7 +127,7 @@ struct MissionCard: View {
     private var levelTag: some View { Tag(text: card.level.title, fill: Color(hex: 0xECE7DC)) }
 }
 
-/// "It's awkward": help lines and the monthly redraw.
+/// "It's awkward": help lines and the redraw.
 struct HelpSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
@@ -172,17 +169,18 @@ struct HelpSheet: View {
         HelpLine(title: "You get a one-word answer", line: "“What happened after that?”", color: Color(hex: 0xD8E8FF))
         HelpLine(title: "It gets heavy", line: "“You don’t have to get into it.” Stopping still counts as done.",
                  color: .paleTeal)
-        if !model.state.seenRedrawTip {
+        if !model.state.seenRedrawTip, !model.plan.entitled {
             BodyText(text: "One redraw a month, shared by everyone.", heavy: true, centered: true).padding(.top, 8)
         }
-        BodyText(text: "Does this one hit something painful?", centered: true).padding(.top, 8)
-        if model.game.canRedraw(person.id) {
-            BigButton(title: "Redraw it, 1 left this month", height: 58) {
+        BodyText(text: model.plan.entitled ? "Rather have a different card?" : "Does this one hit something painful?",
+                 centered: true).padding(.top, 8)
+        if model.game.canRedraw(person.id, entitled: model.plan.entitled) {
+            BigButton(title: model.plan.entitled ? "Redraw it" : "Redraw it, 1 left this month", height: 58) {
                 close()
                 model.redraw()
             }
         } else {
-            BodyText(text: model.game.redrawsLeft == 0 ? "Your redraw comes back next month."
+            BodyText(text: !model.plan.entitled && model.game.redrawsLeft == 0 ? "Your redraw comes back next month."
                      : "There’s no other card to swap in.", heavy: true, centered: true)
                 .frame(minHeight: 58)
         }

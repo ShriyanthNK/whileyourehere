@@ -15,6 +15,9 @@ struct PickCardScreen: View {
     @State private var wantDeep = false
     @State private var flight: Task<Void, Never>?
 
+    /// Picking again after a redraw. Everything moves faster, since they may do it several times in a row.
+    private var again: Bool { model.state.pendingRedraw?.personID == person.id }
+
     private var world: World { person.world }
     private var dark: Color { world.strong }
 
@@ -32,12 +35,12 @@ struct PickCardScreen: View {
                 BodyText(text: "Whatever you flip is your mission.", centered: true).padding(.top, 8)
                 Spacer(minLength: 16)
                 ViewThatFits(in: .vertical) {
-                    SixCards(world: world, pick: flip)
-                    SixCards(world: world, width: 90, pick: flip)
+                    SixCards(world: world, quick: again, pick: flip)
+                    SixCards(world: world, width: 90, quick: again, pick: flip)
                 }
                 Spacer(minLength: 8)
             } footer: {
-                if model.game.dealer.deepAllowed(person, model.state), model.state.pendingRedraw?.personID != person.id {
+                if model.game.dealer.deepAllowed(person, model.state), !again {
                     Button { wantDeep.toggle() } label: {
                         Text(wantDeep ? "A deep one it is. Pick a card." : "Give me a deep one")
                             .font(.body(16, heavy: true))
@@ -51,7 +54,8 @@ struct PickCardScreen: View {
                     .accessibilityAddTraits(wantDeep ? .isSelected : [])
                     .accessibilityIdentifier("deep")
                 }
-                BodyText(text: "You get one redraw a month.", centered: true)
+                BodyText(text: model.plan.entitled ? "Redraw as often as you like." : "You get one redraw a month.",
+                         centered: true)
             }
             .accessibilityHidden(dealt != nil)
 
@@ -65,6 +69,7 @@ struct PickCardScreen: View {
 
     private func flip(_ index: Int) {
         guard dealt == nil else { return }
+        let quick = again
         // The card is chosen and saved before anything moves.
         guard let card = model.change({ $0.flip(person: person.id, deck: deck, wantDeep: wantDeep) }) else {
             model.go(.tabs)
@@ -73,7 +78,7 @@ struct PickCardScreen: View {
         tapped = index
         dealt = card
         let slow = card.level == .deep
-        let total = slow ? 1.1 : 0.7
+        let total = quick ? 0.35 : slow ? 1.1 : 0.7
         flight = Task {
             if reduceMotion {
                 withAnimation(.easeInOut(duration: 0.2)) { lifted = true; turned = true }
@@ -110,6 +115,7 @@ struct PickCardScreen: View {
 struct SixCards: View {
     let world: World
     var width: CGFloat = 104
+    var quick = false
     let pick: (Int) -> Void
     private let tilts = [-4.0, 3, -2, 4, -3, 2]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -145,11 +151,11 @@ struct SixCards: View {
     private func play() async {
         guard !reduceMotion else { return }
         // Let the page arrive first.
-        try? await Task.sleep(for: .seconds(0.25))
+        if !quick { try? await Task.sleep(for: .seconds(0.25)) }
         while out < 6, !Task.isCancelled {
-            withAnimation(.spring(duration: 0.45, bounce: 0.25)) { out += 1 }
+            withAnimation(.spring(duration: quick ? 0.25 : 0.45, bounce: 0.25)) { out += 1 }
             Haptics.light()
-            try? await Task.sleep(for: .seconds(0.09))
+            try? await Task.sleep(for: .seconds(quick ? 0.025 : 0.09))
         }
         var last = 0
         while !Task.isCancelled {

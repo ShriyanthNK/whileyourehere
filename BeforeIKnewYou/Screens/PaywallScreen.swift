@@ -53,8 +53,8 @@ struct PaywallScreen: View {
                 line([.sibling, .friend].contains(World.relation(of: person))
                      ? "Hear stories you’ve never heard."
                      : "Hear stories you’ve never heard, from before you came along.", world)
-                line("Always have something real to ask when you talk.", world)
-                line("Keep what \(person.name) tells you, somewhere you can come back to.", world)
+                line("Every card, whenever you want", world)
+                line("Unlimited redraws", world)
             }
             .padding(.top, short ? 6 : 10)
             if !offers.isEmpty {

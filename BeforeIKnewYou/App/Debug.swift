@@ -394,7 +394,7 @@ struct Examples {
             add(momFinds + [("dd-haircut", "Cut her own bangs", day(12, 24), "")], to: &owner, in: &s)
             let used = Set(owner.deals.map(\.cardID))
             owner.deals += model.game.dealer.cards.filter { !used.contains($0.id) }.map {
-                Deal(cardID: $0.id, deck: $0.deck, level: $0.level, season: 1, redrawn: true)
+                Deal(cardID: $0.id, deck: $0.deck, level: $0.level, season: 1)
             }
             s.people = [owner]
             s.route = .seasonDone(person: owner.id)
@@ -420,7 +420,7 @@ struct Examples {
             var (s, mom, _) = family(momCount: 0, dadCount: 0)
             var owner = mom
             owner.deals = model.game.dealer.cards.map {
-                Deal(cardID: $0.id, deck: $0.deck, level: $0.level, season: 1, redrawn: true)
+                Deal(cardID: $0.id, deck: $0.deck, level: $0.level, season: 1)
             }
             s.people[0] = owner
             state = s

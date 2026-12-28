@@ -80,7 +80,7 @@ final class AskTests: XCTestCase {
     /// Reminder on or off, as Settings shows it.
     private func expectReminders(on: Bool, file: StaticString = #filePath, line: UInt = #line) {
         tap("tab Settings")
-        let toggle = app.switches["Nudge me before a card is due"]
+        let toggle = app.switches["Send me a nudge"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 8), file: file, line: line)
         XCTAssertEqual(toggle.value as? String, on ? "1" : "0", file: file, line: line)
     }
@@ -137,7 +137,7 @@ final class AskTests: XCTestCase {
         XCTAssertFalse(app.buttons["Remind me"].waitForExistence(timeout: 3), "Asked a third time")
         // Settings can still turn them on, and only then does Apple ask.
         expectReminders(on: false)
-        app.switches["Nudge me before a card is due"].tap()
+        app.switches["Send me a nudge"].tap()
         noApplePopUp()
         tap("Remind me")
         try XCTSkipUnless(applePopUp.waitForExistence(timeout: 6), "Remove the app first")
@@ -152,7 +152,7 @@ final class ReminderDropTests: XCTestCase {
         app.launchArguments = ["-screen", "drop", "-noOpening"]
         app.launch()
         // As soon as screen 14 is underneath, the drop is running. Tap where "Set it, no reminders" will be.
-        XCTAssertTrue(app.staticTexts["One down. When’s the next one?"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["One down. When should we nudge you?"].waitForExistence(timeout: 8))
         let began = Date.now
         Thread.sleep(forTimeInterval: 0.2)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.91)).tap()
@@ -162,7 +162,7 @@ final class ReminderDropTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
         Thread.sleep(forTimeInterval: 2.0)
-        XCTAssertTrue(app.staticTexts["One down. When’s the next one?"].exists)
+        XCTAssertTrue(app.staticTexts["One down. When should we nudge you?"].exists)
         // And the page is live afterwards: the same button now works.
         let link = app.buttons["Set it, no reminders"]
         link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

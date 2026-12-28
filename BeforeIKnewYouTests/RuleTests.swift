@@ -129,7 +129,7 @@ struct RedrawTests {
             #expect(new.level != .deep)
             #expect(game.redrawsLeft == 0)
             #expect(game.canRedraw(game.first.id) == false)
-            #expect(game.dealer.unused(game.first, game.state).contains { $0.id == old.id } == false)
+            #expect(game.dealer.drawable(game.first, game.state).contains { $0.id == old.id } == false)
         }
     }
 
@@ -225,7 +225,7 @@ struct DateTests {
         game.setSchedule(pace: .weekly, talkDay: nil)
         time.advance(days: 2)
         game.play()
-        #expect(game.due(for: game.first) == monday.adding(9))
+        #expect(game.reminderDue == monday.adding(9))
     }
 
     @Test(arguments: Pace.allCases)
@@ -234,23 +234,19 @@ struct DateTests {
         var game = makeGame(pace: pace, clock: time)
         for count in 1...6 {
             // Late on the due day itself.
-            time.set(game.due(for: game.first)!, hour: 23)
+            time.set(game.reminderDue!, hour: 23)
             game.play()
             #expect(game.state.streak.count == count)
             #expect(game.state.streak.paused == false)
-            #expect(game.due(for: game.first)! > time.today)
+            #expect(game.reminderDue! > time.today)
             if let p = game.seasonToCelebrate { game.markCelebrated(p.id); game.startNextSeason(p.id) }
         }
     }
 
-    @Test func nextCardOpensTheDayAfterFinishingEarly() {
-        let time = TestClock(2026, 12, 7)
-        var game = makeGame(clock: time)
-        game.play()
-        #expect(game.canFlip(game.first) == false)
-        time.set(time.today.adding(1), hour: 0)
+    @Test func theNextCardOpensRightAway() {
+        var game = makeGame()
+        for _ in 0..<3 { #expect(game.play() != nil) }
         #expect(game.canFlip(game.first))
-        #expect(game.due(for: game.first) == monday.adding(13))
     }
 
     @Test func missedCardPausesAndLateFinishResumes() {
@@ -258,8 +254,8 @@ struct DateTests {
         var game = makeGame(clock: time)
         game.play(); time.advance(days: 1)
         game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
-        // Their second card counts toward the date after the one already done.
-        let due = game.due(for: game.first)!
+        // The date already done passes first, then the one that gets missed.
+        let due = game.reminderDue!
         time.set(due.adding(1))
         game.refresh()
         #expect(game.cardIsMissed(game.first.id))
@@ -268,7 +264,7 @@ struct DateTests {
         game.finishCard(for: game.first.id)
         #expect(game.state.streak.count == 2)
         #expect(game.state.streak.paused == false)
-        #expect(game.due(for: game.first)! > time.today)
+        #expect(game.state.schedule.nextDue! > time.today)
     }
 
     @Test func slowerPaceIsOfferedOnceAfterTwoMisses() {
@@ -299,7 +295,7 @@ struct DateTests {
         time.set(game.state.schedule.nextDue!, hour: 23)
         game.play()
         #expect(game.state.streak.paused == false)
-        #expect(game.due(for: game.first) == LocalDay(year: 2027, month: 3, day: 21))
+        #expect(game.reminderDue == LocalDay(year: 2027, month: 3, day: 21))
     }
 
     @Test func flyingEastNeverCostsTheStreak() {
@@ -407,18 +403,6 @@ struct SeasonShareTests {
         let linda = Person(kind: .mom, name: "Linda", world: .fridge, pronoun: .she, addedDay: LocalDay(year: 2027, month: 1, day: 1))
         #expect(SeasonShare.scrub("linda’s first car", people: [linda]) == "Mom’s first car")
         #expect(SeasonShare.scrub("Met in Lindale", people: [linda]) == "Met in Lindale")
-    }
-}
-
-struct CountdownTests {
-    /// With no talk day, naming a weekday reads as if the app picked one.
-    @Test func noTalkDayCountsDaysInsteadOfNamingOne() {
-        #expect(DueDates.countdown(0) == "today")
-        #expect(DueDates.countdown(1) == "tomorrow")
-        #expect(DueDates.countdown(3) == "in 3 days")
-        #expect(DueDates.countdown(7) == "in a week")
-        #expect(DueDates.countdown(14) == "in 2 weeks")
-        #expect(DueDates.countdown(10) == "in 10 days")
     }
 }
 

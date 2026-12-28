@@ -78,7 +78,7 @@ Build all 25. Numbers match the pictures.
 7. **Home, nothing up yet.**
 8. **Pick a card.** Six face-down cards. Tapping one flips it into the mission, then "I'm in" slides up. `08-PickCard-flipped.png` shows the end of the flip.
 9. **Your mission.** The card, what to say, Text her, It's awkward, We talked.
-10. **It's awkward.** A sheet with help lines and the monthly redraw.
+10. **It's awkward.** A sheet with help lines and the redraw.
 11. **Sent. Now we wait.**
 12. **What'd you find out?** Words, photo, voice clip, or skip.
 13. **It's on the fridge!** (or "It's on the wall!"). The find lands and the season dots fill.
@@ -97,7 +97,7 @@ Build all 25. Numbers match the pictures.
 
 States with no picture. Build them in the same style:
 
-- **Home after that person's card is done:** their panel says "Next card tomorrow" and their decks show the lock.
+- **Home after that person's card is done:** their panel says the next card is ready and their decks are open.
 - **Home of the other people before the first find:** their cards come after the first person's.
 - **Missed card** (a due date passed with nothing done at all): the panel says "Still got this one" with "See it". The streak label says "Paused at 3".
 - **After two missed due dates in a row:** offer a slower pace once, with "Slow it down" and "Keep it as is".
@@ -109,7 +109,7 @@ States with no picture. Build them in the same style:
 
 - Each person has their own world, finds, dots and season. Every person has their own card, face down and ready to flip, and can have at most one open. Any number of people can have one open at once, and there is no pop-up or question about anyone else's. There is one streak across everyone.
 - Until the very first find goes up, only the first person has a card. Then everyone's unlocks.
-- After finishing a card, that person's next one is ready the day after. Everyone else's is unaffected.
+- After finishing a card, that person's next one is ready right away. Flipping while a card is open goes back to that card.
 - The edge of the next person peeking in on Home shows a tiny face-down card when theirs is ready, a small dot when theirs is open, and nothing when they're done for now. VoiceOver says which.
 - Season 1 is 4 cards with five dots. The first dot is filled by setup. Later seasons are 8 cards with nine dots, the first filled for finishing the season before. Dots never empty.
 - Finishing a season shows screen 23. "Keep going" starts that person's next season. The other parent's button switches to them. "Someone new" opens screen 25. With one parent, leave out the other parent's button.
@@ -130,7 +130,7 @@ States with no picture. Build them in the same style:
 - Thirty cards per person run out eventually, sooner with filters. If fewer cards are left than a season needs, make that person's last season exactly that long, with one extra dot at the front. When none are left, Home says "You've asked Mom everything we've got", the decks go away, there's no due date or reminder, the streak stays as it is, and switching or adding someone still works.
 - If changing a setting removes cards mid-season, shorten the season to match. Never leave someone unable to finish.
 - After someone's second card, the pick screen shows a small "Give me a deep one" button when a Deep card is allowed. There is never a button for an easier one.
-- One redraw per calendar month across everyone, only from the help sheet. The redrawn card never comes back for that person. Its replacement is never Deep. If this removes Season 1's Deep card, that's fine.
+- With a subscription or trial, redraws are unlimited. Without, one per calendar month across everyone. Only from the help sheet. A redrawn card sits out until the rest of its deck has come up. Its replacement is never Deep. A redraw doesn't count as finishing.
 
 ### The first card
 
@@ -166,7 +166,7 @@ First card path: Ready, Pick a card, mission, text, Sent, find out, it's up, the
 
 - Paces: twice a week, weekly, every 2 weeks. Default weekly.
 - A card is due at the end of the person's usual talk day. The first due date after setup is the next talk day at least 2 days away. After that, add 7 or 14 days. Twice a week uses the talk day and the day 3 days later. "It varies" counts from the day the last card was finished.
-- Everyone shares one pace and one due day. Each card counts toward the next due date that person hasn't done a card for yet. Finishing early lets them flip their next card the next calendar day.
+- Everyone shares one pace and one due day. Every card counts toward the current due date, so extra cards never bank weeks ahead. No due dates or countdowns on screen.
 - One streak. The first card finished for a due date adds 1, no matter whose it is. More cards for that date fill their dots and go up, but don't add.
 - If at least one card is done by the due date, nothing is late, and other open cards just wait. If none is, the streak pauses; finishing any card resumes it. Cards nobody flipped never count as missed. The streak never resets to zero.
 - Offer a slower pace only after two due dates in a row with nothing done.
@@ -177,7 +177,7 @@ First card path: Ready, Pick a card, mission, text, Sent, find out, it's up, the
 
 - One reminder per due date, never one per person: two days before it's due at 6 pm, or one day before at twice a week. If that time has passed, use the due day at noon, or skip it.
 - Cancel it as soon as any card for that date is done. If several cards are open, use one friendly line. Reschedule when pace, day or person changes.
-- Copy names the parent and the card in a playful way, like "Mom's worst haircut? Go ask." For Deep cards, use "Your card's due Sunday" and nothing about the topic, since it can show on a lock screen.
+- Copy names the parent and the card in a playful way, like "Mom's worst haircut? Go ask." The title is "Time for a card?". For Deep cards, nothing about the topic, since it can show on a lock screen. Reminders are a nudge, never a gate.
 - Ask for permission only when they tap "Set it and remind me" on screen 14, or turn reminders on in Settings. Never at launch.
 - No guilt. Never "you missed", "don't forget your mom" or anything about time running out.
 

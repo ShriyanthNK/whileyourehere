@@ -12,17 +12,6 @@ enum DueDates {
         return candidate
     }
 
-    /// How long is left, for someone with no usual talk day.
-    static func countdown(_ days: Int) -> String {
-        switch days {
-        case 0: "today"
-        case 1: "tomorrow"
-        case 7: "in a week"
-        case 14: "in 2 weeks"
-        default: "in \(days) days"
-        }
-    }
-
     /// The first due date after setup or after a change of pace or day.
     static func first(pace: Pace, talkDay: Int?, from today: LocalDay) -> LocalDay {
         guard let talkDay else {

@@ -98,12 +98,14 @@ struct Game {
         guard let i = index(id) else { return }
         state.people[i].skipLove = on
         takeBackUnfitCard(i)
+        returnRedrawnCards()
     }
 
     mutating func setRelation(_ id: UUID, _ relation: Relation) {
         guard let i = index(id) else { return }
         state.people[i].relation = relation
         takeBackUnfitCard(i)
+        returnRedrawnCards()
     }
 
     /// A waiting card that no longer suits them goes back, without using a redraw.
@@ -112,7 +114,29 @@ struct Game {
         guard let open = state.openCard(for: person.id), let card = dealer.card(open.cardID),
               !dealer.fits(card, person, state) else { return }
         state.openCards.removeAll { $0.personID == person.id }
-        state.people[i].deals.removeAll { $0.cardID == open.cardID }
+        if let d = state.people[i].deals.lastIndex(where: { $0.cardID == open.cardID }) {
+            state.people[i].deals.remove(at: d)
+        }
+    }
+
+    /// A redrawn card sits out until the rest of its deck has come up. Then it goes back in.
+    /// The card just redrawn stays out, so it can't come straight back.
+    mutating func returnRedrawnCards() {
+        for i in state.people.indices {
+            let person = state.people[i]
+            guard person.deals.contains(where: { $0.redrawn && $0.back != true }) else { continue }
+            // Deep cards are never a redraw's replacement, so they don't keep a deck going.
+            let fresh = Set(dealer.drawable(person, state).filter { $0.level != .deep }.map(\.deck))
+            for d in person.deals.indices.dropLast() {
+                let deal = person.deals[d]
+                if deal.redrawn, !fresh.contains(deal.deck) { state.people[i].deals[d].back = true }
+            }
+            // Nothing at all left to flip, say after a setting changed: even the last one comes back.
+            let now = state.people[i]
+            if state.openCard(for: now.id) == nil, dealer.drawable(now, state).isEmpty {
+                for d in now.deals.indices where now.deals[d].redrawn { state.people[i].deals[d].back = true }
+            }
+        }
     }
 
     /// The place to have selected when adding someone. Someone coming back gets the one they had.
@@ -149,17 +173,13 @@ struct Game {
 
     private var anyoneHasCards: Bool { !state.openCards.isEmpty || state.activePeople.contains { !isOut($0) } }
 
-    func finishedToday(_ person: Person) -> Bool {
-        state.person(person.id)?.lastFinished.map { $0 >= today } ?? false
-    }
-
     /// Until the very first find goes up, only the first person has a card.
     func isUnlocked(_ person: Person) -> Bool {
         !state.finds.isEmpty || state.activePeople.first { !isOut($0) }?.id == person.id
     }
 
     func canFlip(_ person: Person) -> Bool {
-        if person.removed || state.openCard(for: person.id) != nil || finishedToday(person) || !isUnlocked(person) {
+        if person.removed || state.openCard(for: person.id) != nil || !isUnlocked(person) {
             return false
         }
         return !dealer.openDecks(person, state).isEmpty
@@ -185,15 +205,6 @@ struct Game {
         let days = pace == .twiceWeekly ? 3 : Int(pace.periodDays)
         guard let done = state.schedule.done?.first(where: { $0.due == due }) else { return due.adding(days) }
         return max(done.on.adding(days), due.adding(1))
-    }
-
-    /// The date this person's next card counts toward: the first one they haven't done.
-    func due(for person: Person) -> LocalDay? {
-        guard var date = state.schedule.nextDue else { return nil }
-        if let covered = state.person(person.id)?.coveredThrough {
-            while date <= covered { date = self.date(after: date) }
-        }
-        return date
     }
 
     /// The next due date with nothing done, which is the one worth a reminder.
@@ -231,11 +242,11 @@ struct Game {
         let deal = state.people[i].deals[d]
         let day = today
         let late = state.streak.paused
-        let target = due(for: state.people[i]) ?? day
+        // Extra cards count toward the same date, so they never bank weeks ahead.
+        let target = state.schedule.nextDue ?? day
 
         state.people[i].deals[d].finished = true
         state.people[i].lastFinished = day
-        state.people[i].coveredThrough = target
         state.openCards.removeAll { $0.personID == id }
         state.lastFinished = day
         // Only the first card for a due date adds to the streak, whoever it's about.
@@ -250,6 +261,7 @@ struct Game {
         let find = Find(personID: id, cardID: open.cardID, deck: deal.deck, level: deal.level,
                         day: day, season: deal.season, late: late)
         state.finds.append(find)
+        returnRedrawnCards()
         ensureDueDate()
         return find
     }
@@ -263,6 +275,7 @@ struct Game {
     /// Catches up on due dates that went by. Safe to call any time.
     mutating func refresh() {
         guard state.setup.step == .done else { return }
+        returnRedrawnCards()
         ensureDueDate()
         guard var date = state.schedule.nextDue, isPast(date) else { return }
         var missed = 0
@@ -292,7 +305,6 @@ struct Game {
         if !anyoneHasCards {
             state.schedule.nextDue = nil
             state.schedule.done = nil
-            for n in state.people.indices { state.people[n].coveredThrough = nil }
         } else if state.schedule.nextDue == nil {
             state.schedule.nextDue = DueDates.first(pace: state.schedule.pace, talkDay: state.schedule.talkDay, from: today)
             state.schedule.dueZone = clock.zone().identifier
@@ -310,10 +322,6 @@ struct Game {
         // A date that already had its card stays done when it moves.
         let done = state.schedule.done?.first { $0.due == old }
         state.schedule.done = done.map { [DoneDate(due: new, on: $0.on)] }
-        for n in state.people.indices {
-            let covered = state.people[n].coveredThrough.map { $0 >= old } ?? false
-            state.people[n].coveredThrough = covered ? new : nil
-        }
         state.schedule.nextDue = new
         state.schedule.dueZone = clock.zone().identifier
     }
@@ -333,22 +341,25 @@ struct Game {
 
     // MARK: Redraw
 
+    /// Only counts without a plan. With one, redraws never run out.
     var redrawsLeft: Int { state.redrawMonth == today.monthKey ? 0 : 1 }
 
-    /// A redraw needs one left this month and a non-Deep card to replace it with.
-    func canRedraw(_ id: UUID) -> Bool {
-        guard redrawsLeft > 0, state.openCard(for: id) != nil, let person = state.person(id) else { return false }
+    /// A redraw needs a non-Deep card to replace this one with, and without a plan, this month's redraw.
+    func canRedraw(_ id: UUID, entitled: Bool = false) -> Bool {
+        guard entitled || redrawsLeft > 0, state.openCard(for: id) != nil,
+              let person = state.person(id) else { return false }
         return dealer.unused(person, state).contains { $0.level != .deep }
     }
 
     @discardableResult
-    mutating func redraw(_ id: UUID) -> PendingRedraw? {
-        guard canRedraw(id), let open = state.openCard(for: id), let i = index(id),
+    mutating func redraw(_ id: UUID, entitled: Bool = false) -> PendingRedraw? {
+        guard canRedraw(id, entitled: entitled), let open = state.openCard(for: id), let i = index(id),
               let d = state.people[i].deals.lastIndex(where: { $0.cardID == open.cardID }) else { return nil }
         state.people[i].deals[d].redrawn = true
         let deck = state.people[i].deals[d].deck
         state.openCards.removeAll { $0.personID == id }
-        state.redrawMonth = today.monthKey
+        if !entitled { state.redrawMonth = today.monthKey }
+        returnRedrawnCards()
         state.pendingRedraw = PendingRedraw(personID: id, deck: deck)
         let decks = dealer.openDecks(state.people[i], state)
         if !decks.contains(deck), let other = random.pick(decks) { state.pendingRedraw?.deck = other }
@@ -381,6 +392,7 @@ struct Game {
         state.living = living
         state.obstacle = obstacle
         state.couple = couple
+        returnRedrawnCards()
         ensureDueDate()
     }
 

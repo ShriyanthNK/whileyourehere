@@ -146,7 +146,7 @@ struct HomePanel: View {
     @Environment(\.shortScreen) private var short
 
     private enum Mode {
-        case out, open(Card, missed: Bool), redraw, locked(Person), tomorrow, first, mystery
+        case out, open(Card, missed: Bool), redraw, locked(Person), first, mystery
     }
 
     private var mode: Mode {
@@ -158,18 +158,9 @@ struct HomePanel: View {
         if !model.game.isUnlocked(person), let first = state.activePeople.first(where: { !model.game.isOut($0) }) {
             return .locked(first)
         }
-        if model.game.finishedToday(person) { return .tomorrow }
         if state.pendingRedraw?.personID == person.id { return .redraw }
         if person.deals.isEmpty { return .first }
         return .mystery
-    }
-
-    private var due: String? {
-        guard let due = model.game.due(for: person) else { return nil }
-        let away = due - model.game.today
-        if away == 0 { return "Due today" }
-        if away > 0, model.state.schedule.talkDay == nil { return "Due \(DueDates.countdown(away))" }
-        return away > 0 && away < 7 ? "Due \(due.weekdayName)" : "Due \(due.short)"
     }
 
     var body: some View {
@@ -252,7 +243,7 @@ struct HomePanel: View {
         switch mode {
         case .open: ("See it", { model.showCard() })
         case .redraw, .first, .mystery: ("Flip it", { model.startPick(person) })
-        case .out, .tomorrow, .locked: nil
+        case .out, .locked: nil
         }
     }
 
@@ -262,22 +253,18 @@ struct HomePanel: View {
             title("You’ve asked \(person.name) everything we’ve got")
         case .open(_, let missed):
             title(missed ? "Still got this one" : "Your card is open")
-            if let due, !missed { Text(due) }
+            if !missed { Text("Finish it whenever") }
         case .redraw:
             title("Pick your new card")
-            if let due { Text(due) }
         case .locked(let first):
             title("\(person.name)’s cards come next")
             Text("After your first one with \(first.name)")
-        case .tomorrow:
-            title("Next card tomorrow")
-            if let due { Text(due) }
         case .first:
             title("Your first card")
             Text("It’s an easy one")
         case .mystery:
             title(person.world.theme.cardLine(person.name))
-            if let due { Text(due) }
+            Text("Your next card is ready")
         }
     }
 }
@@ -343,8 +330,8 @@ struct PaceOffer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            BodyText(text: "Want a slower pace?", size: 18, heavy: true)
-            BodyText(text: "Fewer cards, same streak. Change it anytime.")
+            BodyText(text: "Want fewer nudges?", size: 18, heavy: true)
+            BodyText(text: "Further apart, same streak. Change it anytime.")
             HStack(spacing: 11) {
                 QuietButton(title: "Slow it down") {
                     model.change { $0.answerPaceOffer(slowDown: true) }
@@ -578,19 +565,19 @@ struct DeckShelf: View {
                     withAnimation(.spring(duration: 0.45, bounce: 0.45)) { popped = true }
                 }
             } else {
-                locked.padding(.horizontal, 20).padding(.bottom, 14)
+                Button { model.startPick(person) } label: { locked }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 20).padding(.bottom, 14)
             }
         }
     }
 
     private var locked: some View {
-        let tomorrow = model.state.openCard(for: person.id) == nil && model.game.finishedToday(person)
-        return HStack(spacing: 16) {
+        HStack(spacing: 16) {
             Art(name: "lock", width: 44, height: 52)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Decks are locked").font(.head(20, person.world))
-                Text(CardText.balanced(tomorrow ? "Pick your next one tomorrow."
-                                       : "Finish this card and pick your next one tomorrow."))
+                Text(CardText.balanced("Finish this card to pick your next one."))
             }
             Spacer(minLength: 0)
         }
