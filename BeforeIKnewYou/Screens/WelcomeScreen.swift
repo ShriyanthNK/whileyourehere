@@ -66,9 +66,14 @@ struct SampleCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel(turned ? "Sample card: When you were my age, how did you think your life would go?" : "Flip a sample card")
             .accessibilityIdentifier("sample card")
-            Text(turned ? "Imagine the answer." : "Tap the card.")
-                .font(.body(17, heavy: true))
-                .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 12) {
+                arrow("arrow.turn.left.up")
+                Text(turned ? "Imagine the answer." : "Tap the card.")
+                    .font(.body(17, heavy: true))
+                    .padding(.top, 6)
+                arrow("arrow.turn.right.up")
+            }
+            .accessibilityHidden(true)
         }
         // Every few seconds while it's face down. Turned over, they're reading it, so it stays put.
         .task(id: openingDone) {
@@ -87,6 +92,13 @@ struct SampleCard: View {
         // For screenshots of the other side.
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-flipSample") { turned = true } }
         #endif
+    }
+
+    /// Points from the words up to the card. Gone once it's turned, without moving anything.
+    private func arrow(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 24, weight: .heavy))
+            .opacity(turned ? 0 : 1)
     }
 
     private var front: some View {
