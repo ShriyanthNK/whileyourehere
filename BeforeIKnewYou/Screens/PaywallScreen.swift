@@ -25,7 +25,7 @@ struct PaywallScreen: View {
         }
     }
 
-    private var shrink: CGFloat { short ? 0.5 : 0.92 }
+    private var shrink: CGFloat { short ? 0.45 : 0.66 }
     private var offers: [Offer] { model.plan.offers }
     private var chosen: Offer? { offers.first { $0.kind == picked } ?? offers.first }
     private var yearly: Offer? { offers.first { $0.kind == .yearly } }
@@ -37,7 +37,8 @@ struct PaywallScreen: View {
 
     private func content(_ person: Person) -> some View {
         let world = person.world
-        return Page(background: world.background, ink: world.ink, scenery: world.theme.scenery) {
+        return ScrollView {
+          VStack(spacing: 0) {
             picture(person)
                 .allowsHitTesting(false)
                 .padding(.horizontal, short ? 24 : 12)
@@ -46,25 +47,45 @@ struct PaywallScreen: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pictureHeight = $0 }
                 .scaleEffect(shrink, anchor: .top)
                 .frame(height: pictureHeight.map { $0 * shrink }, alignment: .top)
-            Heading(text: "Get to know \(person.name) as a person", size: short ? 25 : 36, world: world, centered: true)
-                .padding(.top, short ? 10 : 18)
-            VStack(alignment: .leading, spacing: short ? 6 : 10) {
+            Heading(text: "Get to know \(person.name) as a person", size: short ? 25 : 30, world: world, centered: true)
+                .padding(.top, short ? 8 : 12)
+            VStack(alignment: .leading, spacing: short ? 5 : 7) {
                 line("Hear stories you’ve never heard, from before you came along.", world)
                 line("Always have something real to ask when you talk.", world)
                 line("Keep what \(person.name) tells you, somewhere you can come back to.", world)
             }
-            .padding(.top, short ? 8 : 14)
+            .padding(.top, short ? 6 : 10)
             if !offers.isEmpty {
                 plans(world)
                 if let days = trialDays, let price = chosen?.displayPrice { timeline(days: days, price: price, world: world) }
                 questions(person)
                 links
             }
-            Spacer(minLength: 8)
-        } footer: {
+          }
+          .padding(.horizontal, 20)
+          .padding(.top, 12)
+          .padding(.bottom, 20)
+          .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        // The page slides under this card, so it never looks like two halves.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             footer(world)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .foregroundStyle(Color.ink)
+                .frame(maxWidth: .infinity)
+                .background {
+                    UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30)
+                        .fill(.white)
+                        .shadow(color: .black.opacity(0.14), radius: 12, y: -3)
+                        .ignoresSafeArea(edges: .bottom)
+                }
         }
+        .foregroundStyle(world.ink)
+        .font(.body())
+        .background { PageBackground(color: world.background, scenery: world.theme.scenery) }
     }
 
     // MARK: The picture
@@ -91,7 +112,7 @@ struct PaywallScreen: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "heart.fill").font(.body.weight(.black)).foregroundStyle(world.strong)
                 .padding(.top, 3).accessibilityHidden(true)
-            BodyText(text: text, size: short ? 15 : 17, heavy: true)
+            BodyText(text: text, size: short ? 14 : 16, heavy: true)
         }
     }
 
@@ -136,7 +157,7 @@ struct PaywallScreen: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, short ? 16 : 24)
+        .padding(.top, short ? 14 : 18)
     }
 
     private func timeline(days: Int, price: String, world: World) -> some View {
@@ -241,19 +262,19 @@ struct PaywallScreen: View {
                 let per = offer.kind == .yearly ? "a year" : "a month"
                 BodyText(text: trial ? "$0 today, then \(offer.displayPrice) \(per) starting \(day(trialDays ?? 0))"
                                      : "\(offer.displayPrice) \(per), charged today",
-                         heavy: true, centered: true)
-                    .padding(.top, 6).padding(.bottom, 8)
+                         size: 15, heavy: true, centered: true)
+                    .padding(.bottom, 10)
                 BigButton(title: trial ? "Start my \(offer.trialWords ?? "free trial")" : "Subscribe for \(offer.displayPrice) \(per)",
-                          fill: world.button, text: world.onButton, height: short ? 54 : 62, ring: world.theme.buttonRing) {
+                          fill: world.button, text: world.onButton, height: short ? 50 : 56, ring: world.theme.buttonRing) {
                     buy(offer, trial: trial)
                 }
                 .disabled(working)
                 .opacity(working ? 0.6 : 1)
-                BodyText(text: "No commitment, cancel anytime", size: 14, centered: true).padding(.top, 10)
+                BodyText(text: "No commitment, cancel anytime", size: 13, centered: true).opacity(0.75).padding(.top, 9)
             } else {
                 missingPrices
             }
-            LinkButton(title: "Not now", color: world.ink) { model.paywall = nil }
+            LinkButton(title: "Not now", color: .ink) { model.paywall = nil }
         }
     }
 
