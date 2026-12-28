@@ -235,9 +235,11 @@ struct Game {
         guard let card = dealer.deal(state.people[i], state, deck: deck, wantDeep: wantDeep, random: random) else { return nil }
         state.people[i] = dealer.rolledOver(state.people[i], state)
         let isFirst = state.people[i].kept.isEmpty
+        let lockedBefore = state.people[i].lockedDecks
         state.people[i].lockedDecks = dealer.locks(after: card.deck, state.people[i], state)
         state.people[i].deals.append(Deal(cardID: card.id, deck: card.deck, level: card.level, season: state.people[i].season))
-        state.openCards.append(OpenCard(personID: id, cardID: card.id, isFirst: isFirst, day: today))
+        state.openCards.append(OpenCard(personID: id, cardID: card.id, isFirst: isFirst, day: today,
+                                        lockedBefore: lockedBefore))
         if state.pendingRedraw?.personID == id { state.pendingRedraw = nil }
         state.lastViewed = id
         ensureDueDate()
@@ -370,6 +372,8 @@ struct Game {
         state.people[i].deals[d].redrawn = true
         let deck = state.people[i].deals[d].deck
         state.openCards.removeAll { $0.personID == id }
+        // A card sent back doesn't use up its deck.
+        state.people[i].lockedDecks = open.lockedBefore ?? state.people[i].lockedDecks.filter { $0 != deck }
         if !entitled { state.redrawMonth = today.monthKey }
         returnRedrawnCards()
         state.pendingRedraw = PendingRedraw(personID: id, deck: deck)

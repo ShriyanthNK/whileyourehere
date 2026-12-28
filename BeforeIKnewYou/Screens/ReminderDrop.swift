@@ -30,7 +30,11 @@ struct ReminderBox: View {
         let find = model.state.finds.last
         let person = open.flatMap { model.state.person($0.personID) }
             ?? find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
-        let (title, example) = lines(open: open, person: person)
+        // The real first nudge when there is one.
+        let next = model.nudgePreview.first
+        let (fallbackTitle, fallbackBody) = lines(open: open, person: person)
+        let title = next?.title ?? fallbackTitle
+        let example = next?.body ?? fallbackBody
         let world = person?.world ?? .fridge
 
         HStack(spacing: 12) {
@@ -39,9 +43,11 @@ struct ReminderBox: View {
                 .nestedBackground(world.cardBack, outer: 22, gap: 12)
                 .scaleEffect(faceScale)
             VStack(alignment: .leading, spacing: 0) {
+                if let next { BodyText(text: model.when(next), size: 13).opacity(0.65) }
                 BodyText(text: title, heavy: true)
                 BodyText(text: example)
             }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .foregroundStyle(Color.ink)

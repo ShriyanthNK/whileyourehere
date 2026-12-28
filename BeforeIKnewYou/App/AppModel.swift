@@ -321,6 +321,25 @@ extension AppModel {
         paywall = PaywallVisit(reason: reason, personID: person)
     }
 
+    /// The reminders they'd get, soonest first.
+    var nudgePreview: [PlannedReminder] {
+        ReminderBuilder.preview(game, locked: !plan.entitled && state.usedFreeCard)
+    }
+
+    /// "Tomorrow", "Sunday", "In 2 weeks".
+    func when(_ reminder: PlannedReminder) -> String {
+        let day = LocalDay(reminder.fireDate, in: game.clock.zone())
+        let days = day - game.today
+        return switch days {
+        case ...0: "Today"
+        case 1: "Tomorrow"
+        case 2...6: LocalDay.weekdayNames[day.weekday - 1]
+        case 7...10: "In a week"
+        case 11...17: "In 2 weeks"
+        default: day.short
+        }
+    }
+
     /// "Not now" on the paywall. Without a plan, this is where we ask about nudges, while there's
     /// still something to nudge them about.
     func closePaywall() {

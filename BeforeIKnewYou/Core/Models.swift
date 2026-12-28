@@ -210,6 +210,8 @@ struct OpenCard: Codable, Hashable {
     var texted: Bool?
     /// When it was flipped. Its nudges count from here. Optional so older saves load.
     var day: LocalDay?
+    /// The deck locks as they stood before this flip, so a redraw can put them back.
+    var lockedBefore: [Deck]?
 }
 
 struct PendingRedraw: Codable, Hashable {

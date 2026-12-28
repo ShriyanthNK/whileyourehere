@@ -20,7 +20,25 @@ private extension View {
     func popped(_ p: Double) -> some View { scaleEffect(0.7 + 0.3 * p).opacity(min(1, p * 2)) }
 }
 
-/// Pace and talk day, asked only after the first find.
+/// A finished piece of another screen, drawn small and taking only the room it shows.
+private struct Shrunk<Content: View>: View {
+    let scale: CGFloat
+    @ViewBuilder let content: Content
+    @State private var full: CGFloat?
+
+    var body: some View {
+        content
+            .environment(\.shortScreen, true)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .allowsHitTesting(false)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
+            .scaleEffect(scale, anchor: .top)
+            .frame(height: full.map { $0 * scale }, alignment: .top)
+    }
+}
+
+/// Their talk day, asked once there's something to remind them about.
 struct RemindScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dropTime) private var dropTime
@@ -43,41 +61,39 @@ struct RemindScreen: View {
     }
 
     private var line: String {
-        if !free { return "We’ll remind you to ask. And if you stop flipping, we’ll nudge you." }
-        return followingUp ? "Two reminders, then we leave you alone." : "We’ll remind you to ask \(openName)."
+        if !free { return "That’s one you didn’t know. The next one only happens if you ask." }
+        return followingUp ? "You just heard one. There are years of them you haven’t."
+            : "It’s easy to mean to ask and never get to it. We’ll remind you."
+    }
+
+    /// Every one of these runs out, so it's true to say so.
+    private var promise: String {
+        followingUp ? "Two reminders, then we leave you alone." : "Ignore them and we stop. No spam."
     }
 
     var body: some View {
         let schedule = model.state.schedule
+        // Small phones show one example when the day buttons need the room.
+        let coming = Array(model.nudgePreview.dropFirst().prefix(short && !followingUp ? 0 : 1))
         Page(background: world.background, ink: world.ink) {
-            // Small phones need the room for the day buttons.
-            if !short {
-                Art(name: world.theme.cardArt == nil ? world.theme.art : world.rawValue, width: 150, height: 96)
-                    .swingIn(DropTimeline.card(0, dropTime))
-            }
-            Heading(text: heading, size: short ? 28 : 34, world: world, centered: true)
-                .padding(.top, short ? 4 : 12)
+            // What this is all for: the thing they just found out, or the card still waiting.
+            if !short { keepsake.swingIn(DropTimeline.card(0, dropTime)) }
+            Heading(text: heading, size: short ? 27 : 32, world: world, centered: true)
+                .padding(.top, short ? 4 : 10)
                 .accessibilityFocused($headingFocused)
             BodyText(text: line, centered: true).padding(.top, 6)
             // What they'll actually get, before anything is asked of them.
-            if followingUp { when("In 3 days") }
             ReminderBox()
                 .opacity(dropTime < DropTimeline.end ? 0 : 1)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.box, $0) }
-                .padding(.top, followingUp ? 0 : short ? 8 : 18)
+                .padding(.top, short ? 8 : 16)
                 .id(DropPart.box)
-            if followingUp {
-                when("In 2 weeks")
-                NudgeExample(title: "Someday you’ll wish you’d asked",
-                             text: "\(openName) still has stories for you. Hear one while you can.", world: world)
+            ForEach(coming, id: \.fireDate) { nudge in
+                NudgeExample(when: model.when(nudge), title: nudge.title, text: nudge.body, world: world)
+                    .padding(.top, 8)
                     .popped(DropTimeline.button(0, dropTime))
             }
-            if !free {
-                label("Nudge me")
-                PaceRow(selected: schedule.pace) { pace in
-                    model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
-                }
-            }
+            BodyText(text: promise, size: 14, heavy: true, centered: true).padding(.top, 8)
             if !followingUp {
                 label("When do you usually talk?")
                 DayGrid(selected: schedule.talkDay) { talkDay in
@@ -121,14 +137,22 @@ struct RemindScreen: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func when(_ text: String) -> some View {
-        BodyText(text: text, size: 15, heavy: true).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, short ? 8 : 18).padding(.bottom, 5)
+    @ViewBuilder private var keepsake: some View {
+        if let person = model.currentPerson {
+            if let open = model.openCard, let card = model.game.dealer.card(open.cardID) {
+                Shrunk(scale: followingUp ? 0.85 : 0.6) { MissionCard(person: person, card: card) }.padding(.horizontal, 24)
+            } else if let answer = model.displays(for: person.id).first(where: { !$0.find.isBlank }) {
+                Shrunk(scale: followingUp ? 0.9 : 0.66) { StuckFind(person: person, item: answer, number: model.turn(of: answer.find)) }
+            } else {
+                Art(name: world.theme.cardArt == nil ? world.theme.art : world.rawValue, width: 150, height: 96)
+            }
+        }
     }
 }
 
 /// A second example nudge, drawn like the one that drops in.
 private struct NudgeExample: View {
+    let when: String
     let title: String
     let text: String
     let world: World
@@ -139,6 +163,7 @@ private struct NudgeExample: View {
                 .frame(width: 44, height: 44)
                 .nestedBackground(world.cardBack, outer: 22, gap: 12)
             VStack(alignment: .leading, spacing: 0) {
+                BodyText(text: when, size: 13).opacity(0.65)
                 BodyText(text: title, heavy: true)
                 BodyText(text: text)
             }

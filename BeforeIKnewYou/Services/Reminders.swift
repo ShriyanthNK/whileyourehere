@@ -10,6 +10,13 @@ enum ReminderBuilder {
     /// How many go out if every one is ignored. After that it's quiet until they come back.
     static let limit = 6
 
+    /// What they'd really get if they said yes now, for showing them before they answer.
+    static func preview(_ game: Game, locked: Bool) -> [PlannedReminder] {
+        var yes = game
+        yes.state.reminders = true
+        return plan(yes, locked: locked)
+    }
+
     /// One nudge for each coming due date, never one per person, each in different words.
     /// `locked` means new cards need a plan, so only a card already open is worth a nudge.
     static func plan(_ game: Game, locked: Bool = false) -> [PlannedReminder] {

@@ -87,7 +87,6 @@ final class FlowTests: XCTestCase {
         stop(app.buttons["Set it, no reminders"])
         // A tap during the reminder drop only skips it.
         Thread.sleep(forTimeInterval: 4)
-        tap("Weekly")
         tap("Sun")
         tap("Set it, no reminders")
 
