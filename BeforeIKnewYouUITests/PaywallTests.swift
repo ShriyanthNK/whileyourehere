@@ -47,7 +47,7 @@ final class PaywallTests: XCTestCase {
         tap("Not now")
 
         // Their card is still open, so now is when a nudge is worth asking about.
-        XCTAssertTrue(app.staticTexts["Want a nudge to ask Mom?"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Don’t let this one slip"].waitForExistence(timeout: 8))
         // A tap during the reminder drop only skips it.
         Thread.sleep(forTimeInterval: 4)
         tap("No thanks")

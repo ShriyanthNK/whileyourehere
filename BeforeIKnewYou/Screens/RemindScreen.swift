@@ -32,53 +32,60 @@ struct RemindScreen: View {
     private var asked: Bool { model.state.trialAsked == true }
     /// Without a plan there's one card, so there's no pace to pick.
     private var free: Bool { !model.plan.entitled }
+    private var openName: String { model.currentPerson?.name ?? "Mom" }
+    /// Nothing left to ask without a plan: what's coming is the two follow-ups.
+    private var followingUp: Bool { free && model.openCard == nil }
+    private var world: World { model.currentPerson?.world ?? .fridge }
+
     private var heading: String {
-        guard free else { return "Want to keep going? Pick how often." }
-        guard model.openCard != nil, let name = model.currentPerson?.name else { return "Want a nudge now and then?" }
-        return "Want a nudge to ask \(name)?"
+        if !free { return "Keep hearing \(openName)’s stories" }
+        return followingUp ? "\(openName) has more stories" : "Don’t let this one slip"
+    }
+
+    private var line: String {
+        if !free { return "We’ll nudge you. Flip a card whenever you like." }
+        return followingUp ? "Two reminders, then we leave you alone." : "We’ll remind you to ask \(openName)."
     }
 
     var body: some View {
         let schedule = model.state.schedule
-        Page(background: .paleBlue) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 16).fill(Color.pink).frame(width: 116, height: 158)
-                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
-                    .rotationEffect(.degrees(-13)).offset(x: -63)
-                    .swingIn(DropTimeline.card(0, dropTime))
-                RoundedRectangle(cornerRadius: 16).fill(Color.blue).frame(width: 116, height: 158)
-                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white, lineWidth: 7) }
-                    .swingIn(DropTimeline.card(1, dropTime))
-                CardBack(world: model.currentPerson?.world ?? .fridge).rotationEffect(.degrees(12)).offset(x: 63)
-                    .swingIn(DropTimeline.card(2, dropTime))
-            }
-            .scaleEffect(short ? 0.4 : 0.72)
-            .frame(height: short ? 62 : 118)
-            .padding(.top, short ? -8 : 0)
-            .accessibilityHidden(true)
-            Heading(text: heading, size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
+        Page(background: world.background, ink: world.ink) {
+            Art(name: world.theme.cardArt == nil ? world.theme.art : world.rawValue,
+                width: 150, height: short ? 54 : 96)
+                .swingIn(DropTimeline.card(0, dropTime))
+            Heading(text: heading, size: short ? 28 : 34, world: world, centered: true)
+                .padding(.top, short ? 4 : 12)
                 .accessibilityFocused($headingFocused)
+            BodyText(text: line, centered: true).padding(.top, 6)
+            // What they'll actually get, before anything is asked of them.
+            if followingUp { when("In 3 days") }
+            ReminderBox()
+                .opacity(dropTime < DropTimeline.end ? 0 : 1)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.box, $0) }
+                .padding(.top, followingUp ? 0 : short ? 8 : 18)
+                .id(DropPart.box)
+            if followingUp {
+                when("In 2 weeks")
+                NudgeExample(title: "Someday you’ll wish you’d asked",
+                             text: "\(openName) still has stories for you. Hear one while you can.", world: world)
+                    .popped(DropTimeline.button(0, dropTime))
+            }
             if !free {
-                label("How often")
+                label("Nudge me")
                 PaceRow(selected: schedule.pace) { pace in
                     model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
                 }
             }
-            // The day only matters while there's a card left to ask.
-            if !free || model.openCard != nil {
-                label("A day you usually talk")
+            if !followingUp {
+                label("When do you usually talk?")
                 DayGrid(selected: schedule.talkDay) { talkDay in
                     model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: talkDay) }
                 }
             }
-            ReminderBox()
-                .opacity(dropTime < DropTimeline.end ? 0 : 1)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.box, $0) }
-                .padding(.top, short ? 8 : 20)
-                .id(DropPart.box)
             Spacer(minLength: short ? 0 : 12)
         } footer: {
-            BigButton(title: asked ? "Set it" : free ? "Remind me" : "Set it and remind me", height: short ? 54 : 64) {
+            BigButton(title: asked ? "Set it" : free ? "Remind me" : "Set it and remind me",
+                      fill: world.theme.primary, text: world.theme.onPrimary, height: short ? 54 : 64) {
                 guard !asked else {
                     model.finishRemind()
                     return
@@ -93,7 +100,7 @@ struct RemindScreen: View {
             .popped(DropTimeline.button(0, dropTime))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.footer, $0) }
             if !asked {
-                LinkButton(title: free ? "No thanks" : "Set it, no reminders") {
+                LinkButton(title: free ? "No thanks" : "Set it, no reminders", color: world.ink) {
                     model.change { $0.state.remindersDeclined = true }
                     model.finishRemind()
                 }.padding(.top, 4)
@@ -102,13 +109,44 @@ struct RemindScreen: View {
             BodyText(text: "Change it anytime in Settings.", centered: true)
                 .popped(DropTimeline.button(2, dropTime))
         }
+        .environment(\.world, world)
         .onAppear { if UIAccessibility.isVoiceOverRunning { headingFocused = true } }
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.head(20)).frame(maxWidth: .infinity, alignment: .leading)
+        Text(text).font(.head(20, world)).frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, short ? 6 : 18).padding(.bottom, short ? 4 : 9)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private func when(_ text: String) -> some View {
+        BodyText(text: text, size: 15, heavy: true).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, short ? 8 : 18).padding(.bottom, 5)
+    }
+}
+
+/// A second example nudge, drawn like the one that drops in.
+private struct NudgeExample: View {
+    let title: String
+    let text: String
+    let world: World
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SmileyFace(world: world, size: 30)
+                .frame(width: 44, height: 44)
+                .nestedBackground(world.cardBack, outer: 22, gap: 12)
+            VStack(alignment: .leading, spacing: 0) {
+                BodyText(text: title, heavy: true)
+                BodyText(text: text)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .foregroundStyle(Color.ink)
+        .background(.white, in: .rect(cornerRadius: 22))
+        .containerShape(.rect(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
     }
 }
 
