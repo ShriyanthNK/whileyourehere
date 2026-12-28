@@ -148,7 +148,7 @@ struct ReminderDrop: View {
         for tap in DropTimeline.taps {
             try? await Task.sleep(for: .seconds(tap - passed))
             guard model.dropFrom != nil else { return }
-            Haptics.light()
+            Haptics.medium()
             passed = tap
         }
         try? await Task.sleep(for: .seconds(DropTimeline.end - passed + 0.05))

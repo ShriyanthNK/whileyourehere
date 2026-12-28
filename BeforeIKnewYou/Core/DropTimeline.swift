@@ -4,18 +4,18 @@ import Foundation
 enum DropTimeline {
     // 1. The box falls in from above, goes a little too far and settles.
     static let fall = 0.30, land = 0.40, fallPast = 14.0
-    // 2. It buzzes like a phone.
-    static let buzzEnd = 0.75, buzzTilt = 2.5, buzzShakes = 3.0, faceGrow = 0.18
-    static let taps = [0.40, 0.55]
+    // 2. It buzzes like a phone, twice over, then holds long enough to be read.
+    static let buzzes = [0.40...1.00, 1.25...1.85], buzzTilt = 5.0, buzzShakes = 6.0, faceGrow = 0.18
+    static let taps = [0.40, 0.55, 0.70, 0.85, 1.25, 1.40, 1.55, 1.70]
     // 3. It lifts a touch, then drops to its spot, pulling the page down.
-    static let pullStart = 0.80, lift = 0.08, liftBy = 10.0, pullDown = 0.27, pullPast = 24.0, pullEnd = 1.35
+    static let pullStart = 2.30, lift = 0.08, liftBy = 10.0, pullDown = 0.27, pullPast = 24.0, pullEnd = 2.85
     /// How far the shade's edge curls up toward the sides of the screen.
     static let sag = 18.0
     // 4. The cards swing in as the page passes them.
-    static let cardStart = 0.98, cardStagger = 0.08, cardSwing = 0.34
+    static let cardStart = 2.48, cardStagger = 0.08, cardSwing = 0.34
     // 5. The blue fills the rest and the bottom pops in.
-    static let fillEnd = 1.53, buttonStart = 1.42, buttonStagger = 0.06, buttonPop = 0.16
-    static let end = 1.70
+    static let fillEnd = 3.03, buttonStart = 2.92, buttonStagger = 0.06, buttonPop = 0.16
+    static let end = 3.20
 
     struct Layout: Equatable {
         /// The box's top while it buzzes, just under the safe area.
@@ -52,12 +52,17 @@ enum DropTimeline {
         sag * smooth(part(t, pullStart, pullStart + lift)) * (1 - smooth(part(t, pullEnd, fillEnd)))
     }
 
-    static func angle(_ t: Double) -> Double {
-        let p = part(t, land, buzzEnd)
-        return p > 0 && p < 1 ? buzzTilt * sin(p * buzzShakes * 2 * .pi) * (1 - p * 0.6) : 0
+    /// How far through a buzz `t` is, or nil between them.
+    private static func buzzing(_ t: Double) -> Double? {
+        buzzes.first { $0.contains(t) }.map { part(t, $0.lowerBound, $0.upperBound) }
     }
 
-    static func faceScale(_ t: Double) -> Double { 1 + faceGrow * sin(part(t, land, buzzEnd) * .pi) }
+    static func angle(_ t: Double) -> Double {
+        guard let p = buzzing(t), p > 0, p < 1 else { return 0 }
+        return buzzTilt * sin(p * buzzShakes * 2 * .pi) * (1 - p * 0.5)
+    }
+
+    static func faceScale(_ t: Double) -> Double { 1 + faceGrow * sin((buzzing(t) ?? 0) * .pi) }
 
     static func shadow(_ t: Double) -> Double { 1 - part(t, pullStart + lift, pullEnd) }
 
