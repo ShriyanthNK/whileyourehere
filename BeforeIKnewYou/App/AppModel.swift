@@ -200,12 +200,12 @@ final class AppModel {
 
     /// Leaving a find that was just made. The very first one asks about pace on the way out.
     func leaveFind() {
-        if state.finds.count == 1, state.reminderScreenDay == nil, !plan.entitled, state.paywallAnswerShown != true,
+        if state.finds.count == 1, !plan.entitled, state.paywallAnswerShown != true,
            let person = state.finds.first?.personID {
             // The paywall takes this spot, so the pace screen waits for the next visit.
             change {
                 $0.state.paywallAnswerShown = true
-                $0.state.remindWaits = true
+                $0.state.remindWaits = $0.state.reminderScreenDay == nil
             }
             paywallThisVisit = true
             finishFlow()
@@ -321,6 +321,36 @@ extension AppModel {
         paywall = PaywallVisit(reason: reason, personID: person)
     }
 
+    /// "Not now" on the paywall. Without a plan, this is where we ask about nudges, while there's
+    /// still something to nudge them about.
+    func closePaywall() {
+        let reason = paywall?.reason
+        paywall = nil
+        guard reason == .firstCard || reason == .firstAnswer, !plan.entitled, !notificationsOff,
+              !state.reminders, state.reminderScreenDay == nil else { return }
+        Task {
+            // Long enough for the paywall to be gone from the picture the drop plays over.
+            try? await Task.sleep(for: .milliseconds(450))
+            guard paywall == nil, state.reminderScreenDay == nil else { return }
+            if !UIAccessibility.isVoiceOverRunning { dropFrom = Screenshot.ofWindow() }
+            change {
+                $0.state.remindWaits = false
+                $0.state.reminderScreenDay = $0.today
+                $0.state.route = .remind
+            }
+        }
+    }
+
+    /// Leaving the nudge screen: back to a card that's still waiting, or Home.
+    func finishRemind() {
+        if !plan.entitled, openCard != nil {
+            tab = .home
+            showCard()
+        } else {
+            finishFlow()
+        }
+    }
+
     /// Whether the first card can still lead to the paywall.
     var firstPaywallWaiting: Bool {
         !plan.entitled && state.finds.isEmpty && state.paywallCardShown != true
@@ -427,6 +457,8 @@ extension AppModel {
         } else {
             if let person = game.openingPerson { show(person.id) }
             go(.tabs)
+            // Nothing open and the free card used: the nudge was about hearing another story.
+            if state.openCards.isEmpty { showPaywall(.locked) }
         }
     }
 }

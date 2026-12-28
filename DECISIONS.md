@@ -150,5 +150,7 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The ready page shows each answer as "You said" with our reply under "So".
 - Redraw sits on the card screen above "We talked", not inside "It's awkward".
 - The reminder drop buzzes twice and holds before it moves down, about 3 seconds in all; a tap still skips it.
+- Without a plan the nudge question comes when the first paywall is closed, with no pace to pick.
+- Without a plan, two follow-ups go out 3 and 14 days after the answer; they're blunter than the no-guilt rule (user's choice) and open the plans.
 - The first page's sample card asks "When you were my age, how did you think your life would go?" (user asked for the best question).
 

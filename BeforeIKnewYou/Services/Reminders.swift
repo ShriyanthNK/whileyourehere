@@ -33,7 +33,9 @@ enum ReminderBuilder {
                      ("Your \(name) card is open", topic),
                      ("A story is waiting on \(name)", "Open the card and ask when it feels right.")]
             last = ("\(name)’s card can wait", "This is the last nudge for a while. It’ll be here.")
-        } else if !locked, let person = upcoming(game) {
+        } else if locked {
+            return followUps(game)
+        } else if let person = upcoming(game) {
             let name = person.name
             lines = [("A card about \(name) is face down", "Flip it and see what you get to ask."),
                      ("\(name) has stories", "You haven’t heard most of them. Flip a card."),
@@ -56,6 +58,21 @@ enum ReminderBuilder {
         return dates.enumerated().map { i, date in
             let line = i == limit - 1 ? last : lines[i % lines.count]
             return PlannedReminder(title: line.title, body: line.body, fireDate: date)
+        }
+    }
+
+    /// After the free card there are two more, days after their last answer, and then nothing.
+    /// Tapping one opens the plans.
+    static func followUps(_ game: Game) -> [PlannedReminder] {
+        guard let find = game.state.finds.last, let person = game.state.person(find.personID), !person.removed
+        else { return [] }
+        let name = person.name
+        let lines = [(3, "You can’t ask \(name) forever", "There’s so much you haven’t heard yet."),
+                     (14, "Someday you’ll wish you’d asked", "\(name) still has stories for you. Hear one while you can.")]
+        return lines.compactMap { days, title, body in
+            let date = find.day.adding(days).date(hour: 18, in: game.clock.zone())
+            guard date > game.clock.now() else { return nil }
+            return PlannedReminder(title: title, body: body, fireDate: date)
         }
     }
 

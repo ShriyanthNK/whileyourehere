@@ -276,7 +276,7 @@ struct PaywallScreen: View {
             } else {
                 missingPrices
             }
-            LinkButton(title: "Not now", color: .ink) { model.paywall = nil }
+            LinkButton(title: "Not now", color: .ink) { model.closePaywall() }
         }
     }
 

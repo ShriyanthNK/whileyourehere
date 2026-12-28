@@ -216,6 +216,8 @@ final class ButtonTests: XCTestCase {
         tap("Put it on the fridge"); see("Send it")
         tap("Send it"); dismissShareSheet()
         tap("Done"); see("Set it, no reminders")
+        // A tap during the reminder drop only skips it.
+        Thread.sleep(forTimeInterval: 4)
         for pace in ["Twice a week", "Every 2 weeks", "Weekly"] {
             tap(pace); XCTAssertTrue(app.buttons[pace].isSelected, pace)
         }

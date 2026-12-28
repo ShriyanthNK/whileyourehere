@@ -14,14 +14,29 @@ struct ReminderBox: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        // An open card is what the nudge would be about; otherwise the one they just answered.
+        let open = model.openCard
         let find = model.state.finds.last
-        let person = find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
-        let example = find.flatMap { model.game.dealer.card($0.cardID) }.map {
-            $0.level == .deep ? "Open it when you have a quiet minute."
-                : CardText.fill($0.reminder, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
-        } ?? ""
+        let person = open.flatMap { model.state.person($0.personID) }
+            ?? find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
+        let card = open.flatMap { model.game.dealer.card($0.cardID) }
+        // Show the nudge they'd really get: about the open card, the next one, or a follow-up.
+        let name = person?.name ?? "Mom"
+        let title: String, example: String
+        if open != nil {
+            title = "Still holding a card about \(name)"
+            example = card.map {
+                $0.level == .deep ? "Open it when you have a quiet minute."
+                    : CardText.fill($0.reminder, name: name, pronoun: person?.pronoun ?? .they)
+            } ?? ""
+        } else if model.plan.entitled {
+            title = "A card about \(name) is face down"
+            example = "Flip it and see what you get to ask."
+        } else {
+            title = "You can’t ask \(name) forever"
+            example = "There’s so much you haven’t heard yet."
+        }
         let world = person?.world ?? .fridge
-        let title = "Still holding a card about \(person?.name ?? "Mom")"
 
         HStack(spacing: 12) {
             SmileyFace(world: world, size: 30)

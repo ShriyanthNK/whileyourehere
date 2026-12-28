@@ -30,6 +30,13 @@ struct RemindScreen: View {
     /// Home-button phones are short, so everything closes up to keep the whole page in view.
     private var short: Bool { !hasBottomInset }
     private var asked: Bool { model.state.trialAsked == true }
+    /// Without a plan there's one card, so there's no pace to pick.
+    private var free: Bool { !model.plan.entitled }
+    private var heading: String {
+        guard free else { return "Want to keep going? Pick how often." }
+        guard model.openCard != nil, let name = model.currentPerson?.name else { return "Want a nudge now and then?" }
+        return "Want a nudge to ask \(name)?"
+    }
 
     var body: some View {
         let schedule = model.state.schedule
@@ -49,15 +56,20 @@ struct RemindScreen: View {
             .frame(height: short ? 62 : 118)
             .padding(.top, short ? -8 : 0)
             .accessibilityHidden(true)
-            Heading(text: "One down. When should we nudge you?", size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
+            Heading(text: heading, size: short ? 28 : 34, centered: true).padding(.top, short ? 0 : 10)
                 .accessibilityFocused($headingFocused)
-            label("How often")
-            PaceRow(selected: schedule.pace) { pace in
-                model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
+            if !free {
+                label("How often")
+                PaceRow(selected: schedule.pace) { pace in
+                    model.change { $0.setSchedule(pace: pace, talkDay: $0.state.schedule.talkDay) }
+                }
             }
-            label("A day you usually talk")
-            DayGrid(selected: schedule.talkDay) { talkDay in
-                model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: talkDay) }
+            // The day only matters while there's a card left to ask.
+            if !free || model.openCard != nil {
+                label("A day you usually talk")
+                DayGrid(selected: schedule.talkDay) { talkDay in
+                    model.change { $0.setSchedule(pace: $0.state.schedule.pace, talkDay: talkDay) }
+                }
             }
             ReminderBox()
                 .opacity(dropTime < DropTimeline.end ? 0 : 1)
@@ -66,24 +78,24 @@ struct RemindScreen: View {
                 .id(DropPart.box)
             Spacer(minLength: short ? 0 : 12)
         } footer: {
-            BigButton(title: asked ? "Set it" : "Set it and remind me", height: short ? 54 : 64) {
+            BigButton(title: asked ? "Set it" : free ? "Remind me" : "Set it and remind me", height: short ? 54 : 64) {
                 guard !asked else {
-                    model.finishFlow()
+                    model.finishRemind()
                     return
                 }
                 Task {
                     // Apple's pop-up only shows after this tap.
                     let granted = await Reminders.requestPermission()
                     model.change { $0.state.reminders = granted }
-                    model.finishFlow()
+                    model.finishRemind()
                 }
             }
             .popped(DropTimeline.button(0, dropTime))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(.footer, $0) }
             if !asked {
-                LinkButton(title: "Set it, no reminders") {
+                LinkButton(title: free ? "No thanks" : "Set it, no reminders") {
                     model.change { $0.state.remindersDeclined = true }
-                    model.finishFlow()
+                    model.finishRemind()
                 }.padding(.top, 4)
                     .popped(DropTimeline.button(1, dropTime))
             }

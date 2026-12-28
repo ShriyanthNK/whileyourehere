@@ -35,6 +35,8 @@ final class ScreenTests: XCTestCase {
         tap("We talked")
         tap("Skip, put up a blank note")
         tap("Done")
+        // A tap during the reminder drop only skips it.
+        Thread.sleep(forTimeInterval: 4)
         tap("Set it, no reminders")
         // A touch while the reminder page is still dropping in only finishes the drop.
         let again = app.buttons["Set it, no reminders"]

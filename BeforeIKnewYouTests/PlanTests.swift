@@ -39,7 +39,10 @@ struct FreeCardTests {
         game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
         #expect(!ReminderBuilder.plan(game, locked: true).isEmpty)
         game.finishCard(for: game.first.id)
-        #expect(ReminderBuilder.plan(game, locked: true).isEmpty)
+        // Then two follow-ups, days apart, and nothing after.
+        let after = ReminderBuilder.plan(game, locked: true)
+        #expect(after.map(\.title) == ["You can’t ask Mom forever", "Someday you’ll wish you’d asked"])
+        #expect(after.map(\.fireDate) == after.map(\.fireDate).sorted())
     }
 }
 

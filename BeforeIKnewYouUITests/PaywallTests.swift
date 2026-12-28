@@ -46,7 +46,11 @@ final class PaywallTests: XCTestCase {
         expect("Start my 2 free weeks")
         tap("Not now")
 
-        tap("See it")
+        // Their card is still open, so now is when a nudge is worth asking about.
+        XCTAssertTrue(app.staticTexts["Want a nudge to ask Mom?"].waitForExistence(timeout: 8))
+        // A tap during the reminder drop only skips it.
+        Thread.sleep(forTimeInterval: 4)
+        tap("No thanks")
         XCTAssertFalse(app.buttons["I’ll ask in person or later"].exists)
         tap("We talked")
         tap("Put it on the fridge")
@@ -56,15 +60,9 @@ final class PaywallTests: XCTestCase {
         expect("Subscribe for $7.99 a month")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'free' OR label CONTAINS '$0'")).firstMatch.exists)
         tap("Not now")
-        // Home, and no reminder screen on the heels of the paywall.
+        // Already asked once, so straight Home.
         expect("switch person")
-        XCTAssertFalse(app.buttons["Set it, no reminders"].exists)
-
-        // It shows on the next visit instead.
-        app.terminate()
-        launch([], reset: false)
-        tap("Set it, no reminders")
-        expect("switch person")
+        XCTAssertFalse(app.buttons["No thanks"].exists)
     }
 
     func testLockedThingsAskAndSavedThingsStayOpen() {

@@ -67,6 +67,8 @@ final class AskTests: XCTestCase {
         tap("Flip my first card")
         makeFind("First one")
         XCTAssertTrue(app.buttons["Set it and remind me"].waitForExistence(timeout: 8))
+        // A tap during the reminder drop only skips it.
+        Thread.sleep(forTimeInterval: 4)
         noApplePopUp()
     }
 
@@ -152,7 +154,7 @@ final class ReminderDropTests: XCTestCase {
         app.launchArguments = ["-screen", "drop", "-noOpening"]
         app.launch()
         // As soon as screen 14 is underneath, the drop is running. Tap where "Set it, no reminders" will be.
-        XCTAssertTrue(app.staticTexts["One down. When should we nudge you?"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Want to keep going? Pick how often."].waitForExistence(timeout: 8))
         let began = Date.now
         Thread.sleep(forTimeInterval: 0.2)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.91)).tap()
@@ -162,7 +164,7 @@ final class ReminderDropTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
         Thread.sleep(forTimeInterval: 2.0)
-        XCTAssertTrue(app.staticTexts["One down. When should we nudge you?"].exists)
+        XCTAssertTrue(app.staticTexts["Want to keep going? Pick how often."].exists)
         // And the page is live afterwards: the same button now works.
         let link = app.buttons["Set it, no reminders"]
         link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
