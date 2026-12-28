@@ -60,7 +60,7 @@ struct SampleCard: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(turned ? "Sample card: What’s the worst haircut you ever had?" : "Flip a sample card")
+            .accessibilityLabel(turned ? "Sample card: When you were my age, how did you think your life would go?" : "Flip a sample card")
             .accessibilityIdentifier("sample card")
             Text(turned ? "Imagine the answer." : "Tap the card.")
                 .font(.body(17, heavy: true))
@@ -75,9 +75,9 @@ struct SampleCard: View {
     private var front: some View {
         VStack(spacing: 10) {
             Text("Ask mom or dad").font(.body(15, heavy: true))
-            Art(name: "scissors", width: width * 0.5, height: height * 0.3)
-            Text("What’s the worst haircut you ever had?")
-                .font(.head(short ? 19 : 23, .fridge))
+            Art(name: "house", width: width * 0.5, height: height * 0.3)
+            Text("When you were\nmy age, how did\nyou think your\nlife would go?")
+                .font(.head(short ? 16 : 18, .fridge))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
         }
