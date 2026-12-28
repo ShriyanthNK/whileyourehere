@@ -29,7 +29,7 @@ struct CollectionScreen: View {
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
                 .padding(.horizontal, 20).padding(.top, 12)
-                FilterRow(world: world, filter: $filter).padding(.top, 18)
+                FilterRow(world: world, backTitle: Deck.beforeYouExisted.title(for: person), filter: $filter).padding(.top, 18)
                 ScrollView {
                     Group {
                         if shown.isEmpty {
@@ -78,6 +78,7 @@ struct CollectionScreen: View {
 
 struct FilterRow: View {
     let world: World
+    let backTitle: String
     @Binding var filter: Deck?
 
     var body: some View {
@@ -86,7 +87,7 @@ struct FilterRow: View {
                 chip("All", nil)
                 chip(Deck.dumbDecisions.title, .dumbDecisions)
                 chip(Deck.loveStory.title, .loveStory)
-                chip(Deck.beforeYouExisted.title, .beforeYouExisted)
+                chip(backTitle, .beforeYouExisted)
                 ForEach(Deck.allCases.dropFirst(3), id: \.self) { chip($0.title, $0) }
             }
             .padding(.horizontal, 20)

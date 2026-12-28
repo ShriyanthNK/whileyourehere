@@ -136,3 +136,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Each new deck has one light, textable first card per obstacle, like the older decks.
 - No free setup dot: Season 1 shows four dots, and the "Setup counts" line is gone (the user read it as a bug).
 - The garage background is a pale yellow with faint pegs, not the design's mustard: it was hard to read on.
+- Siblings and friends skip cards that assume a generation gap or an unknown childhood (`notFor` in Cards.json), see "Back Then" in place of "Before You Existed", and lose "from before you came along" on the paywall.
+- A find with a photo shows it, framed, wherever the card's drawing would be.

@@ -135,7 +135,7 @@ struct StuckFind: View {
 
     private var note: some View {
         VStack(alignment: .leading, spacing: short ? 6 : 12) {
-            Art(name: item.icon, width: short ? 76 : 120, height: short ? 60 : 94)
+            FindArt(item: item, width: short ? 76 : 120, height: short ? 60 : 94)
             Spacer(minLength: 0)
             Heading(text: item.title, size: short ? 22 : 26, isHeader: false)
             Text("\(person.name), \(item.find.day.short)").font(.body())

@@ -2,6 +2,12 @@ import Foundation
 
 enum Deck: String, Codable, CaseIterable {
     case loveStory, beforeYouExisted, dumbDecisions, foodStories, firstJobs, growingUp, myAge, littleMe, rightNow
+    /// "Before you existed" is only true of the people who came before you.
+    func title(for person: Person) -> String {
+        let peer = [.sibling, .friend].contains(World.relation(of: person))
+        return peer && self == .beforeYouExisted ? "Back Then" : title
+    }
+
     var title: String {
         switch self {
         case .loveStory: "Love Story"
@@ -136,6 +142,8 @@ struct Card: Codable, Identifiable, Hashable {
     var firstCardFor: [Obstacle]
     /// "parent" or "elder" when the card only makes sense from someone like that.
     var from: String?
+    /// Who it makes no sense to ask: "sibling" or "friend".
+    var notFor: [String]?
 }
 
 /// One card a person has been given.

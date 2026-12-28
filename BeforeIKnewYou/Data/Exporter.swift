@@ -28,7 +28,7 @@ struct Exporter {
             return Row(
                 personID: find.personID, person: person?.name ?? "",
                 date: "\(p.year)-\(p.month < 10 ? "0" : "")\(p.month)-\(p.day < 10 ? "0" : "")\(p.day)",
-                deck: find.deck.title, card: mission, title: find.title, details: find.details,
+                deck: person.map { find.deck.title(for: $0) } ?? find.deck.title, card: mission, title: find.title, details: find.details,
                 photo: find.photoFile.map { "files/\($0)" }, voiceClip: find.audioFile.map { "files/\($0)" })
         }
     }

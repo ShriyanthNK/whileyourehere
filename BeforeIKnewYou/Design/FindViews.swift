@@ -59,7 +59,7 @@ struct PlaceFind: View {
     private var shirt: some View {
         VStack(spacing: 8) {
             Art(name: ["shirt-cream", "shirt-pink", "shirt-blue"][turn], width: 100 * scale, height: 122 * scale)
-                .overlay { Art(name: item.icon, width: 44 * scale, height: 44 * scale).offset(y: 14 * scale) }
+                .overlay { FindArt(item: item, width: 44 * scale, height: 44 * scale).offset(y: 14 * scale) }
             label
         }
     }
@@ -67,7 +67,7 @@ struct PlaceFind: View {
     private var lantern: some View {
         VStack(spacing: 8) {
             Art(name: ["lantern-red", "lantern-green", "lantern-blue"][turn], width: 84 * scale, height: 128 * scale)
-                .overlay { Art(name: item.icon, width: 40 * scale, height: 40 * scale).offset(y: 11 * scale) }
+                .overlay { FindArt(item: item, width: 40 * scale, height: 40 * scale).offset(y: 11 * scale) }
                 .shadow(color: Color(hex: 0xFFF0B8, opacity: settled ? 0.55 : 0), radius: 14)
                 .saturation(settled ? 1 : 0.4)
             label
@@ -82,7 +82,7 @@ struct PlaceFind: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .offset(x: settled ? 0 : -30)
             VStack(alignment: .leading, spacing: 4) {
-                Art(name: item.icon, width: 40 * scale, height: 40 * scale)
+                FindArt(item: item, width: 48 * scale, height: 48 * scale)
                 Spacer(minLength: 0)
                 Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
@@ -102,7 +102,7 @@ struct PlaceFind: View {
     private var poster: some View {
         let paper = [Color(hex: 0xFFE27A), Color(hex: 0xBFE9FF), Color(hex: 0xD9CCFF)][turn]
         return VStack(spacing: 8) {
-            Art(name: item.icon, width: 76 * scale, height: 76 * scale).padding(.top, 24 * scale)
+            FindArt(item: item, width: 92 * scale, height: 84 * scale).padding(.top, 24 * scale)
             Spacer(minLength: 0)
             VStack(spacing: 2) {
                 Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -132,7 +132,7 @@ struct PlaceFind: View {
         VStack(spacing: 8) {
             Text("No. \(number)").font(.head(17, .diner))
             DashedLine().stroke(Color(hex: 0xD9A79A), style: StrokeStyle(lineWidth: 4, dash: [8, 5])).frame(height: 4)
-            Art(name: item.icon, width: 56 * scale, height: 56 * scale).padding(.vertical, 6 * scale)
+            FindArt(item: item, width: 72 * scale, height: 64 * scale).padding(.vertical, 6 * scale)
             VStack(spacing: 2) {
                 Text(CardText.balanced(title)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if showCaption || item.find.isBlank { Text(caption).font(.body(14)) }
@@ -352,5 +352,54 @@ struct Landing: ViewModifier {
         case .ticket: CGSize(width: 360, height: 0)
         case .flower: .zero
         }
+    }
+}
+
+/// A find's picture: their photo in a little frame, or the card's drawing.
+struct FindArt: View {
+    let item: FindDisplay
+    var width: CGFloat
+    var height: CGFloat
+
+    var body: some View {
+        if let photo = FindThumbnail.image(item.find.photoFile) {
+            FindSnapshot(image: photo).frame(width: width, height: height)
+        } else {
+            Art(name: item.icon, width: width, height: height)
+        }
+    }
+}
+
+/// A photo with the white edge of a snapshot, cropped to fill whatever room it gets.
+struct FindSnapshot: View {
+    let image: UIImage
+
+    var body: some View {
+        let shape = min(max(image.size.width / max(image.size.height, 1), 0.75), 1.33)
+        Color.clear
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .padding(3)
+            .padding(.bottom, 4)
+            .background(.white, in: .rect(cornerRadius: 3))
+            .shadow(color: .black.opacity(0.22), radius: 2, y: 2)
+            .aspectRatio(shape, contentMode: .fit)
+            .rotationEffect(.degrees(-2))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Small copies, so a wall of finds never decodes full photos.
+@MainActor enum FindThumbnail {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(_ file: String?) -> UIImage? {
+        guard let file else { return nil }
+        if let kept = cache.object(forKey: file as NSString) { return kept }
+        guard let full = UIImage(contentsOfFile: MediaStore().url(file).path) else { return nil }
+        let scale = min(1, 360 / max(full.size.width, full.size.height, 1))
+        let small = full.preparingThumbnail(of: CGSize(width: full.size.width * scale, height: full.size.height * scale)) ?? full
+        cache.setObject(small, forKey: file as NSString)
+        return small
     }
 }

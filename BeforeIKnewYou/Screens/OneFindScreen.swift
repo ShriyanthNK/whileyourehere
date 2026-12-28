@@ -41,7 +41,7 @@ struct OneFindScreen: View {
                 }
                 if let card = model.game.dealer.card(find.cardID) {
                     VStack(alignment: .leading, spacing: 3) {
-                        BodyText(text: "The card, \(find.deck.title)")
+                        BodyText(text: "The card, \(find.deck.title(for: person))")
                         BodyText(text: CardText.fill(card.mission, name: person.name, pronoun: person.pronoun),
                                  size: 18, heavy: true)
                     }

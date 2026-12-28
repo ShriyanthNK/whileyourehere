@@ -322,6 +322,9 @@
   "worksByText": true,
   "firstCardFor": [
    "distant"
+  ],
+  "notFor": [
+   "sibling"
   ]
  },
  {
@@ -389,7 +392,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "by-spot",
@@ -707,7 +714,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "by-smell",
@@ -729,7 +740,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "by-concert",
@@ -773,7 +788,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "by-friend",
@@ -840,7 +858,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "by-lived",
@@ -910,6 +931,10 @@
   "worksByText": true,
   "firstCardFor": [
    "awkward"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -934,6 +959,10 @@
   "worksByText": true,
   "firstCardFor": [
    "unsure"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -956,7 +985,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-holiday",
@@ -978,7 +1010,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-faraway",
@@ -1000,7 +1035,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-leaving",
@@ -1022,7 +1060,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "ma-friday",
@@ -1164,6 +1206,10 @@
   "worksByText": true,
   "firstCardFor": [
    "unsure"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -1230,7 +1276,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fj-scared",
@@ -1276,6 +1326,9 @@
   "worksByText": true,
   "firstCardFor": [
    "awkward"
+  ],
+  "notFor": [
+   "sibling"
   ]
  },
  {
@@ -1300,6 +1353,9 @@
   "worksByText": true,
   "firstCardFor": [
    "unsure"
+  ],
+  "notFor": [
+   "sibling"
   ]
  },
  {
@@ -1344,7 +1400,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fs-tight",
@@ -1366,7 +1426,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-miss",
@@ -1619,7 +1682,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "ls-dressed",
@@ -1751,7 +1818,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "dd-cooked",
@@ -2017,6 +2087,10 @@
   "worksByText": true,
   "firstCardFor": [
    "busy"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -2041,6 +2115,10 @@
   "worksByText": true,
   "firstCardFor": [
    "distant"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -2063,7 +2141,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "gu-toy",
@@ -2085,7 +2167,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-bedtime",
@@ -2107,7 +2192,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-neighbor",
@@ -2129,7 +2217,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-teacher",
@@ -2217,7 +2308,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-sibling",
@@ -2239,7 +2333,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "gu-proud",
@@ -2705,7 +2802,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fj-funny",
@@ -2859,7 +2960,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fj-proud",
@@ -2881,7 +2986,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fj-change",
@@ -2903,7 +3012,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fj-hard",
@@ -2925,7 +3038,11 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling",
+   "friend"
+  ]
  },
  {
   "id": "fs-treat",
@@ -2949,6 +3066,9 @@
   "worksByText": true,
   "firstCardFor": [
    "busy"
+  ],
+  "notFor": [
+   "sibling"
   ]
  },
  {
@@ -2973,6 +3093,10 @@
   "worksByText": true,
   "firstCardFor": [
    "distant"
+  ],
+  "notFor": [
+   "sibling",
+   "friend"
   ]
  },
  {
@@ -3062,7 +3186,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-table",
@@ -3084,7 +3211,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-holiday",
@@ -3106,7 +3236,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-share",
@@ -3128,7 +3261,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-kitchen",
@@ -3150,7 +3286,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-learned",
@@ -3172,7 +3311,10 @@
   "needsInPerson": false,
   "aboutCouple": false,
   "worksByText": true,
-  "firstCardFor": []
+  "firstCardFor": [],
+  "notFor": [
+   "sibling"
+  ]
  },
  {
   "id": "fs-comfort",

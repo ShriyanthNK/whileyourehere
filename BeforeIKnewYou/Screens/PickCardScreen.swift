@@ -24,7 +24,7 @@ struct PickCardScreen: View {
                 HStack {
                     CircleButton(kind: .close, label: "Close", color: dark) { model.go(.tabs) }
                     Spacer()
-                    Tag(text: deck.title, fill: deck.color(in: world))
+                    Tag(text: deck.title(for: person), fill: deck.color(in: world))
                     Spacer()
                     Color.clear.frame(width: 46, height: 46)
                 }
@@ -254,6 +254,6 @@ struct CardFront: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var deckTag: some View { Tag(text: card.deck.title, fill: card.deck.color(in: .fridge)) }
+    private var deckTag: some View { Tag(text: card.deck.title(for: person), fill: card.deck.color(in: .fridge)) }
     private var levelTag: some View { Tag(text: card.level.title, fill: .paleTeal) }
 }

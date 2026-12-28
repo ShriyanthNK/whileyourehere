@@ -126,7 +126,7 @@ struct MissionCard: View {
         .background(.white, in: .rect(cornerRadius: 30))
     }
 
-    private var deckTag: some View { Tag(text: card.deck.title, fill: card.deck.color(in: .fridge)) }
+    private var deckTag: some View { Tag(text: card.deck.title(for: person), fill: card.deck.color(in: .fridge)) }
     private var levelTag: some View { Tag(text: card.level.title, fill: Color(hex: 0xECE7DC)) }
 }
 

@@ -50,7 +50,9 @@ struct PaywallScreen: View {
             Heading(text: "Get to know \(person.name) as a person", size: short ? 25 : 30, world: world, centered: true)
                 .padding(.top, short ? 8 : 12)
             VStack(alignment: .leading, spacing: short ? 5 : 7) {
-                line("Hear stories you’ve never heard, from before you came along.", world)
+                line([.sibling, .friend].contains(World.relation(of: person))
+                     ? "Hear stories you’ve never heard."
+                     : "Hear stories you’ve never heard, from before you came along.", world)
                 line("Always have something real to ask when you talk.", world)
                 line("Keep what \(person.name) tells you, somewhere you can come back to.", world)
             }
@@ -262,7 +264,7 @@ struct PaywallScreen: View {
                 let per = offer.kind == .yearly ? "a year" : "a month"
                 BodyText(text: trial ? "$0 today, then \(offer.displayPrice) \(per) starting \(day(trialDays ?? 0))"
                                      : "\(offer.displayPrice) \(per), charged today",
-                         size: 15, heavy: true, centered: true)
+                         size: short ? 15 : 17, heavy: true, centered: true)
                     .padding(.bottom, 10)
                 BigButton(title: trial ? "Start my \(offer.trialWords ?? "free trial")" : "Subscribe for \(offer.displayPrice) \(per)",
                           fill: world.button, text: world.onButton, height: short ? 50 : 56, ring: world.theme.buttonRing) {

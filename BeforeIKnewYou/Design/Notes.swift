@@ -54,8 +54,13 @@ struct PaperNote: View {
                 Text("Tap to fill it in").font(.body(15, heavy: true))
             } else {
                 // The drawing gives up room before the words do.
-                Image(item.icon).resizable().scaledToFit()
-                    .frame(maxWidth: 50, minHeight: 18, maxHeight: 43, alignment: .leading)
+                if let photo = FindThumbnail.image(item.find.photoFile) {
+                    FindSnapshot(image: photo)
+                        .frame(maxWidth: 84, minHeight: 18, maxHeight: height < 140 ? 44 : 70, alignment: .leading)
+                } else {
+                    Image(item.icon).resizable().scaledToFit()
+                        .frame(maxWidth: 50, minHeight: 18, maxHeight: 43, alignment: .leading)
+                }
                 Spacer(minLength: 2)
                 Text(CardText.balanced(item.title)).lineLimit(showCaption ? 3 : 2).layoutPriority(1)
                 if showCaption {
@@ -87,7 +92,7 @@ struct WallTool: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Art(name: item.icon, width: artHeight * 0.56, height: artHeight)
+            FindArt(item: item, width: artHeight * 0.56, height: artHeight)
             VStack(spacing: 3) {
                 Text(CardText.balanced(item.title)).lineLimit(3)
                 if showCaption || item.find.isBlank {

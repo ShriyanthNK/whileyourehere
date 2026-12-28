@@ -495,3 +495,21 @@ struct TalkDayReminderTests {
         #expect(CoupleTitle.text(mom: "Amma", dad: "") == "Cards about Amma and Dad as a couple")
     }
 }
+
+/// Someone your own age isn't asked about their school day as if they were your parent.
+struct PeerCardTests {
+    @Test func siblingsAndFriendsOnlyGetCardsThatSuitThem() {
+        for relation in [Relation.sibling, .friend] {
+            var game = makeGame()
+            var person = game.first
+            person.kind = .other
+            person.relation = relation
+            let pool = game.dealer.unused(person, game.state)
+            #expect(pool.allSatisfy { $0.from == nil && $0.notFor?.contains(relation.rawValue) != true })
+            #expect(!pool.contains { $0.id == "gu-school" })
+            for obstacle in [Obstacle.awkward, .unsure, .busy, .distant] {
+                #expect(pool.contains { $0.level == .light && $0.worksByText && $0.firstCardFor.contains(obstacle) })
+            }
+        }
+    }
+}

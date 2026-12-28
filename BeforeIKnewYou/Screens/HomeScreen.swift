@@ -615,7 +615,7 @@ struct DeckShelf: View {
                         Button { model.startPick(person, deck: deck) } label: {
                             VStack(spacing: 4) {
                                 if !available { Image(systemName: "lock.fill") }
-                                Heading(text: deck.title, size: 16, world: person.world, centered: true, isHeader: false)
+                                Heading(text: deck.title(for: person), size: 16, world: person.world, centered: true, isHeader: false)
                             }
                         }
                         .buttonStyle(ChunkyButtonStyle(fill: deck.color(in: person.world), text: deck.textColor,
@@ -624,7 +624,7 @@ struct DeckShelf: View {
                         .containerRelativeFrame(.horizontal) { width, _ in max(0, (width - 30) / 3.25) }
                         .disabled(!available)
                         .opacity(available ? 1 : 0.45)
-                        .accessibilityLabel(available ? deck.title : "\(deck.title), locked")
+                        .accessibilityLabel(available ? deck.title(for: person) : "\(deck.title(for: person)), locked")
                         .accessibilityIdentifier(deck.title)
                     }
                 }

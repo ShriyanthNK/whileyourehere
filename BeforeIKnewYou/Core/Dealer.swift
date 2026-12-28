@@ -25,6 +25,7 @@ struct Dealer {
             let relation = World.relation(of: person)
             if relation != .parent && !(from == "elder" && relation == .elder) { return false }
         }
+        if card.notFor?.contains(World.relation(of: person).rawValue) == true { return false }
         if !card.ages.contains(state.age ?? .teen) { return false }
         if card.needsInPerson, (state.living ?? .no) == .no { return false }
         if card.aboutCouple, !(state.couple && person.kind != .other) { return false }
