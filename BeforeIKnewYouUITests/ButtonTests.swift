@@ -88,6 +88,7 @@ final class ButtonTests: XCTestCase {
             tap(obstacle); see("Flip my first card"); tap("Back")
         }
         tap("Skip"); see("Flip my first card")
+        Thread.sleep(forTimeInterval: 1.5)
         tap("Back"); see("What gets in the way?")
         tap("Skip")
         tap("Flip my first card"); see("card 1")

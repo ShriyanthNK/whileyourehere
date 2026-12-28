@@ -50,9 +50,11 @@ struct RemindScreen: View {
     var body: some View {
         let schedule = model.state.schedule
         Page(background: world.background, ink: world.ink) {
-            Art(name: world.theme.cardArt == nil ? world.theme.art : world.rawValue,
-                width: 150, height: short ? 54 : 96)
-                .swingIn(DropTimeline.card(0, dropTime))
+            // Small phones need the room for the day buttons.
+            if !short {
+                Art(name: world.theme.cardArt == nil ? world.theme.art : world.rawValue, width: 150, height: 96)
+                    .swingIn(DropTimeline.card(0, dropTime))
+            }
             Heading(text: heading, size: short ? 28 : 34, world: world, centered: true)
                 .padding(.top, short ? 4 : 12)
                 .accessibilityFocused($headingFocused)

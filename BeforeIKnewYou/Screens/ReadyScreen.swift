@@ -3,6 +3,7 @@ import SwiftUI
 /// Shows only the answers that changed something.
 struct ReadyScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.shortScreen) private var short
 
     private struct Change: Identifiable {
         var id: String
@@ -65,8 +66,11 @@ struct ReadyScreen: View {
                 CircleButton(kind: .back, label: "Back") { model.change { $0.state.setup.step = .obstacle } }
                 Spacer()
             }
-            Art(name: lead.world.theme.cardArt == nil ? lead.world.theme.art : lead.world.rawValue, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
-                .popIn(0.15, rise: -40, tilt: -8)
+            // On small phones every answer should show without scrolling.
+            if !short || changes.count < 3 {
+                Art(name: lead.world.theme.cardArt == nil ? lead.world.theme.art : lead.world.rawValue, width: 230, height: changes.count > 3 ? 90 : changes.count > 2 ? 112 : 170)
+                    .popIn(0.15, rise: -40, tilt: -8)
+            }
             Heading(text: "\(lead.name)’s \(lead.world.placeName) is ready", size: 38, world: lead.world, centered: true)
                 .padding(.top, 14)
                 .popIn(0.3)
