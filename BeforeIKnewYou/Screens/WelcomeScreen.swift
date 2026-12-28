@@ -70,12 +70,14 @@ struct SampleCard: View {
                 .font(.body(17, heavy: true))
                 .accessibilityHidden(true)
         }
-        // Twice and no more, and not once they've tapped.
+        // Every few seconds while it's face down. Turned over, they're reading it, so it stays put.
         .task(id: openingDone) {
             guard openingDone, !reduceMotion else { return }
-            for wait in [1.6, 3.0] {
+            var wait = 1.6
+            while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(wait))
-                guard !Task.isCancelled, !turned else { return }
+                wait = 3
+                guard !Task.isCancelled, !turned else { continue }
                 withAnimation(.easeInOut(duration: 0.35)) { peek = true }
                 try? await Task.sleep(for: .seconds(0.35))
                 withAnimation(.easeInOut(duration: 0.35)) { peek = false }
