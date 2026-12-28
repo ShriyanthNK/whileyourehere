@@ -134,3 +134,5 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Without a plan there is no "slow down" offer, and only a card already open gets a reminder.
 - A plan Apple can't be asked about is trusted for 7 days past its date; a cancelled one ends on its date.
 - Each new deck has one light, textable first card per obstacle, like the older decks.
+- No free setup dot: Season 1 shows four dots, and the "Setup counts" line is gone (the user read it as a bug).
+- The garage background is a pale yellow with faint pegs, not the design's mustard: it was hard to read on.

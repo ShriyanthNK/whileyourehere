@@ -53,10 +53,12 @@ struct ItsUpScreen: View {
 
     private func content(find: Find, person: Person, item: FindDisplay) -> some View {
         let world = person.world
-        let done = person.finishedThisSeason + 1
+        // A season that already rolled over is counted from what's on the wall.
+        let done = find.season == person.season ? person.finishedThisSeason
+            : model.state.finds.count { $0.personID == person.id && $0.season == find.season }
         let length = model.game.dealer.seasonLength(person, model.state)
         // A finished season that already rolled over still shows as finished here.
-        let total = find.season == person.season ? length + 1 : done
+        let total = find.season == person.season ? length : done
         let left = max(0, total - done)
         let progress = left == 0 ? "Season \(find.season) is done."
             : left == 1 ? "One more finishes Season \(find.season)."

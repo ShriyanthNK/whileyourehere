@@ -90,7 +90,7 @@ extension PlaceTheme {
         saveButton: "Put it on the fridge", landed: "It’s on the fridge!")
 
     static let garage = PlaceTheme(
-        background: .mustard, ink: .brown, strong: .brown, panel: .white, panelText: .brown,
+        background: Color(hex: 0xFFEDB8), ink: .brown, strong: .brown, panel: .white, panelText: .brown,
         cardBack: .red, cardDot: .red, cardArt: "cardback-dad", button: .red, onButton: .white,
         primary: .brown, accent: .red, onAccent: .white, flip: .red, onFlip: .white,
         namePill: .brown, tabBar: .brown, tabText: .white, tabSelected: .mustard, tabSelectedText: .brown,

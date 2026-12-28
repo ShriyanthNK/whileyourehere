@@ -86,14 +86,12 @@ These draw on two reels, from [agenticmatt](https://www.instagram.com/reel/DdHbm
 
 #### Season progress
 
-Nobody starts at zero. Season 1 has five dots: one for setup and one for each of the 4 cards. The first dot is already filled when setup ends, with the reason next to it: “Setup counts. You’re already 1 of 5 in.”
+Season 1 has four dots, one for each card. (There used to be a free fifth dot for setup; it read as a mistake and was removed in December 2026.)
 
-- The dots show on Home, on the screen after setup, and when a find goes up.
-- Later seasons have nine dots, with the first one filled for finishing the season before.
+- The dots show on Home and when a find goes up.
+- Later seasons have eight dots, one for each card.
 - A dot never empties, even after a missed card. A blank note still fills one.
 - Near the end, the copy points at the finish: “One more finishes Season 1.”
-
-This comes from a [car wash study](https://msbfile03.usc.edu/digitalmeasures/jnunes/intellcont/Endowed%20Progress%20Effect-1.pdf) that gave out 300 loyalty cards. Cards with a head start were finished 34% of the time, against 19% for blank ones that needed the same number of washes. It was found through [agenticmatt’s reel](https://www.instagram.com/reel/Dfuz5dpGQxC/).
 
 ### Cards and decks
 

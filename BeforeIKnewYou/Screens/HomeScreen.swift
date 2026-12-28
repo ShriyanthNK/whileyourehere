@@ -109,8 +109,8 @@ struct HomeHeader: View {
     private var status: String {
         let streak = model.state.streak
         if streak.count > 0 { return streak.paused ? "Paused at \(streak.count)" : "\(streak.count) in a row" }
-        let total = model.game.dealer.seasonLength(person, model.state) + 1
-        return "\(person.finishedThisSeason + 1) of \(total) done"
+        let total = model.game.dealer.seasonLength(person, model.state)
+        return "\(person.finishedThisSeason) of \(total) done"
     }
 
     var body: some View {
@@ -474,8 +474,8 @@ struct HomeWorld: View {
     private var header: some View {
         let title = person.world.theme.findsHeading(person.name)
         let dots = SeasonDots(
-            season: person.season, done: person.finishedThisSeason + 1,
-            total: model.game.dealer.seasonLength(person, model.state) + 1,
+            season: person.season, done: person.finishedThisSeason,
+            total: model.game.dealer.seasonLength(person, model.state),
             size: person.season == 1 ? 18 : 12, ink: person.world.theme.dotRing,
             emptyFill: person.world.theme.dotEmpty)
         let name = Text(title).font(.head(person.world == .garage ? 20 : 21, person.world)).lineLimit(2)
@@ -505,7 +505,7 @@ struct HomeWorld: View {
             VStack(spacing: compact ? 6 : 10) {
                 SmileyFace(world: person.world, size: compact ? 56 : 74)
                 Text("Nothing up here yet").font(.head(21))
-                BodyText(text: "Setup counted. Your first card goes here.", centered: true).padding(.horizontal, 18)
+                BodyText(text: "Your first card goes here.", centered: true).padding(.horizontal, 18)
             }
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: compact ? 172 : 226)
@@ -534,7 +534,7 @@ struct HomeWorld: View {
             VStack(spacing: 10) {
                 SmileyFace(world: person.world, size: 74)
                 Text("Nothing up here yet").font(.head(21, .garage))
-                BodyText(text: "Setup counted. Your first card goes here.", centered: true)
+                BodyText(text: "Your first card goes here.", centered: true)
             }
             .padding(18)
             .frame(maxWidth: .infinity, minHeight: 210)

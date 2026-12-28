@@ -33,7 +33,7 @@ struct PageBackground: View {
         Canvas { context, size in
             for x in stride(from: 13.0, to: size.width, by: 26) {
                 for y in stride(from: 13.0, to: size.height, by: 26) {
-                    context.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)), with: .color(.pegDot))
+                    context.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)), with: .color(.pegDot.opacity(0.3)))
                 }
             }
         }

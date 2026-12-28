@@ -60,9 +60,6 @@ struct ReadyScreen: View {
             Heading(text: "\(lead.name)’s \(lead.world.placeName) is ready", size: 38, world: lead.world, centered: true)
                 .padding(.top, 14)
                 .popIn(0.3)
-            SeasonDots(season: 1, done: 1, total: 5, ink: lead.world.ink).popIn(0.5).padding(.top, 14)
-            BodyText(text: "Setup counts. You’re already 1 of 5 in.", size: 17, heavy: true, centered: true)
-                .padding(.top, 9)
             VStack(spacing: 9) {
                 ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
                     VStack(alignment: .leading, spacing: 2) {
