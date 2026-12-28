@@ -31,8 +31,8 @@ struct SampleCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openingDone) private var openingDone
     @State private var turned = false
-    /// The card hops to say it can be tapped.
-    @State private var hop = false
+    /// The card starts to turn and falls back, to say it can be tapped.
+    @State private var peek = false
 
     private var width: CGFloat { short ? 170 : 208 }
     private var height: CGFloat { short ? 206 : 262 }
@@ -59,32 +59,26 @@ struct SampleCard: View {
                     .rotation3DEffect(.degrees(turned && !reduceMotion ? 180 : 0), axis: (0, 1, 0))
                     .rotationEffect(.degrees(turned ? 0 : -7))
                 }
-                .scaleEffect(hop ? 1.06 : 1)
-                .rotationEffect(.degrees(hop ? 3 : 0))
+                .rotation3DEffect(.degrees(peek && !turned ? 22 : 0), axis: (0, 1, 0))
                 .frame(height: height + 16)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(turned ? "Sample card: When you were my age, how did you think your life would go?" : "Flip a sample card")
             .accessibilityIdentifier("sample card")
-            HStack(spacing: 7) {
-                if !turned { Image(systemName: "hand.tap.fill") }
-                Text(turned ? "Imagine the answer." : "Tap the card.")
-            }
-            .font(.body(17, heavy: true))
-            .padding(.horizontal, 16).padding(.vertical, 7)
-            .background(.white.opacity(turned ? 0 : 1), in: .capsule)
-            .accessibilityHidden(true)
+            Text(turned ? "Imagine the answer." : "Tap the card.")
+                .font(.body(17, heavy: true))
+                .accessibilityHidden(true)
         }
-        // A few hops and no more, and none once they've tapped.
+        // Twice and no more, and not once they've tapped.
         .task(id: openingDone) {
             guard openingDone, !reduceMotion else { return }
-            for _ in 0..<3 {
-                try? await Task.sleep(for: .seconds(1.8))
+            for wait in [1.6, 3.0] {
+                try? await Task.sleep(for: .seconds(wait))
                 guard !Task.isCancelled, !turned else { return }
-                withAnimation(.spring(duration: 0.22, bounce: 0.4)) { hop = true }
-                try? await Task.sleep(for: .seconds(0.22))
-                withAnimation(.spring(duration: 0.4, bounce: 0.6)) { hop = false }
+                withAnimation(.easeInOut(duration: 0.35)) { peek = true }
+                try? await Task.sleep(for: .seconds(0.35))
+                withAnimation(.easeInOut(duration: 0.35)) { peek = false }
             }
         }
         #if DEBUG
