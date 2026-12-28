@@ -463,8 +463,11 @@ struct WhoScreen: View {
             BigButton(title: "Next", height: 60) { model.change { $0.state.setup.step = .obstacle } }
                 .disabled(!canGo)
                 .opacity(canGo ? 1 : 0.4)
-            BodyText(text: "Don’t worry, you can change this later.", size: 15, centered: true)
-                .padding(.top, short ? 4 : 10)
+            // The smallest phones need this room for the four "who are they" choices.
+            if !(short && draft.who == .other) {
+                BodyText(text: "Don’t worry, you can change this later.", size: 15, centered: true)
+                    .padding(.top, short ? 4 : 10)
+            }
         }
     }
 }
