@@ -7,27 +7,59 @@ struct PlannedReminder: Equatable {
 }
 
 enum ReminderBuilder {
-    /// The one reminder for a due date, never one per person.
+    /// How many go out if every one is ignored. After that it's quiet until they come back.
+    static let limit = 6
+
+    /// One nudge for each coming due date, never one per person, each in different words.
     /// `locked` means new cards need a plan, so only a card already open is worth a nudge.
-    static func plan(_ game: Game, locked: Bool = false) -> PlannedReminder? {
+    static func plan(_ game: Game, locked: Bool = false) -> [PlannedReminder] {
         let state = game.state
-        guard state.reminders, state.setup.step == .done, let due = game.reminderDue,
-              let fire = ReminderPlan.fireDate(due: due, pace: state.schedule.pace,
-                                               now: game.clock.now(), zone: game.clock.zone())
-        else { return nil }
-        let title = "Time for a card?"
+        guard state.reminders, state.setup.step == .done else { return [] }
         let waiting = state.openCards.filter { card in state.activePeople.contains { $0.id == card.personID } }
+        var lines: [Line]
+        var last: Line
         if waiting.count > 1 {
-            return PlannedReminder(title: title, body: "A few cards are open. Any one of them counts.", fireDate: fire)
-        }
-        if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
+            lines = [("\(waiting.count) cards are open", "Any one of them counts."),
+                     ("Who first?", "You have \(waiting.count) cards open. Ask whoever you see."),
+                     ("Stories waiting to be asked", "Open one and ask when it feels right.")]
+            last = ("Your cards can wait", "This is the last nudge for a while. They’ll be here.")
+        } else if let open = waiting.first, let person = state.person(open.personID), let card = game.dealer.card(open.cardID) {
             // A Deep card says nothing about its topic: this can show on a lock screen.
-            let body = card.level == .deep ? "" : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
-            return PlannedReminder(title: title, body: body, fireDate: fire)
+            let topic = card.level == .deep ? "Open it when you have a quiet minute."
+                : CardText.fill(card.reminder, name: person.name, pronoun: person.pronoun)
+            let name = person.name
+            lines = [("Still holding a card about \(name)", topic),
+                     ("Ask \(name) today?", "The words are already on the card."),
+                     ("Your \(name) card is open", topic),
+                     ("A story is waiting on \(name)", "Open the card and ask when it feels right.")]
+            last = ("\(name)’s card can wait", "This is the last nudge for a while. It’ll be here.")
+        } else if !locked, let person = upcoming(game) {
+            let name = person.name
+            lines = [("A card about \(name) is face down", "Flip it and see what you get to ask."),
+                     ("\(name) has stories", "You haven’t heard most of them. Flip a card."),
+                     ("One question for \(name)", "It could turn into a long talk. Flip it."),
+                     ("Something new in \(name)’s \(person.world.placeName)", "One tap turns the card over."),
+                     ("What will you get to ask \(name)?", "The only way to know is to flip.")]
+            last = ("\(name)’s card can wait", "This is the last nudge for a while. It’ll be here.")
+        } else {
+            return []
         }
-        guard !locked, let person = upcoming(game) else { return nil }
-        return PlannedReminder(title: title, body: "\(person.name)’s next card is ready.", fireDate: fire)
+        // Each find moves the starting line on, so the first nudge isn't the same every time.
+        let start = state.finds.count % lines.count
+        lines = Array(lines[start...] + lines[..<start])
+        if waiting.isEmpty, state.streak.count > 0, !state.streak.paused, let person = upcoming(game) {
+            lines.insert(("Keep your \(state.streak.count) in a row", "One card about \(person.name) does it."), at: 0)
+        }
+        let dates = game.reminderDates(limit).compactMap {
+            ReminderPlan.fireDate(due: $0, pace: state.schedule.pace, now: game.clock.now(), zone: game.clock.zone())
+        }
+        return dates.enumerated().map { i, date in
+            let line = i == limit - 1 ? last : lines[i % lines.count]
+            return PlannedReminder(title: line.title, body: line.body, fireDate: date)
+        }
     }
+
+    private typealias Line = (title: String, body: String)
 
     private static func upcoming(_ game: Game) -> Person? {
         let has = { (person: Person) in !game.isOut(person) && game.isUnlocked(person) }
@@ -59,17 +91,20 @@ enum Reminders {
                                          trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
     }
 
-    static func sync(_ plan: PlannedReminder?, zone: TimeZone) {
+    static func sync(_ plan: [PlannedReminder], zone: TimeZone) {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        guard let plan else { return }
-        let content = UNMutableNotificationContent()
-        content.title = plan.title
-        content.body = plan.body
-        content.sound = .default
-        let parts = LocalDay.calendar(zone).dateComponents([.year, .month, .day, .hour, .minute], from: plan.fireDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-        center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        let ids = (0..<ReminderBuilder.limit).map { "\(id)-\($0)" }
+        // The bare id is the single reminder older builds scheduled.
+        center.removePendingNotificationRequests(withIdentifiers: ids + [id])
+        for (slot, reminder) in zip(ids, plan) {
+            let content = UNMutableNotificationContent()
+            content.title = reminder.title
+            content.body = reminder.body
+            content.sound = .default
+            let parts = LocalDay.calendar(zone).dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            center.add(UNNotificationRequest(identifier: slot, content: content, trigger: trigger))
+        }
     }
 
     static func requestPermission() async -> Bool {

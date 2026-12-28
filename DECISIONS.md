@@ -144,5 +144,9 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - A paid redraw doesn't use up the free monthly one.
 - The paywall lists "Every card, whenever you want" and "Unlimited redraws" in place of the two older lines.
 - Older lines here about "next card tomorrow", due labels and one redraw a month for everyone are replaced by the four above.
+- Up to six nudges are scheduled, one per due date, each worded differently; the last says it's the last.
+- Without a plan, after the free card, there's no "flip a card" nudge, since it would only lead to the paywall.
+- Home shows "Nudges are off" once something is saved; closing it keeps it closed.
+- The ready page shows each answer as "You said" with our reply under "So".
 - The first page's sample card asks "When you were my age, how did you think your life would go?" (user asked for the best question).
 

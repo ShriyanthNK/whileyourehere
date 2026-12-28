@@ -309,6 +309,8 @@ struct GameState: Codable, Hashable {
     var trialAsked: Bool?
     /// The trial end date whose in-app notice has been closed.
     var trialNoticeClosed: Date?
+    /// They closed Home's "nudges are off" line. Optional so older saves load.
+    var nudgeLineClosed: Bool?
 
     var openCards: [OpenCard] {
         get { flipped ?? [] }

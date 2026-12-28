@@ -214,6 +214,17 @@ struct Game {
         return date
     }
 
+    /// The next `count` due dates from the first one with nothing done.
+    func reminderDates(_ count: Int) -> [LocalDay] {
+        guard var next = reminderDue else { return [] }
+        var dates = [next]
+        while dates.count < count {
+            next = date(after: next)
+            if !isDone(next) { dates.append(next) }
+        }
+        return dates
+    }
+
     // MARK: The card loop
 
     /// Picks a card and records it as open. Save the state before animating anything.

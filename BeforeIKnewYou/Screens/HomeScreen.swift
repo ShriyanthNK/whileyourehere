@@ -61,6 +61,7 @@ struct HomePage: View {
                         TipLine(text: notice) { model.closeTrialNotice() }
                             .padding(.horizontal, 20).padding(.top, 10)
                     }
+                    if model.showsNudgeLine { NudgeLine().padding(.horizontal, 20).padding(.top, 10) }
                     if model.state.paceOfferShowing && model.plan.entitled { PaceOffer().padding(.horizontal, 20).padding(.top, 14) }
                     HStack(alignment: .top, spacing: 0) {
                         // Whoever is on each side peeks in from that side, and only then can you swipe to them.
@@ -303,6 +304,28 @@ struct BlinkingCard: View {
 }
 
 /// A one-line tip, shown until it's tapped away.
+struct NudgeLine: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { model.turnOnNudges() } label: {
+                Text("Nudges are off. Turn them on").font(.body(16, heavy: true))
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+            }
+            Button { model.change { $0.state.nudgeLineClosed = true } } label: {
+                Image(systemName: "xmark").font(.footnote.weight(.black))
+                    .frame(width: 44, height: 44).contentShape(.rect)
+            }
+            .accessibilityLabel("Close")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.ink)
+        .padding(.leading, 16).padding(.trailing, 4)
+        .background(.white, in: .rect(cornerRadius: 18))
+    }
+}
+
 struct TipLine: View {
     let text: String
     let dismiss: () -> Void

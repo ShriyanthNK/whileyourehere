@@ -80,6 +80,7 @@ enum DebugLaunch {
                let person = model.currentPerson ?? model.state.people.first {
                 model.change { $0.setPlace(person.id, place) }
             }
+            if ProcessInfo.processInfo.arguments.contains("-nudgesOff") { model.change { $0.state.reminders = false } }
         }
         return model
     }

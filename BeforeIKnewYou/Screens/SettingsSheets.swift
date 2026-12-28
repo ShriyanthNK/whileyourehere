@@ -36,11 +36,11 @@ struct ReminderSheet: View {
                 .rotationEffect(.degrees(-7))
                 .popIn(0.15, tilt: -30)
             Heading(text: "Want a nudge?", size: 30, world: world, centered: true).padding(.top, 8)
-            BodyText(text: "One on the schedule you pick. Nothing else.", size: 17, centered: true)
+            BodyText(text: "On the schedule you pick. They stop if you’re away.", size: 17, centered: true)
             if again, let person = model.currentPerson {
                 VStack(spacing: 0) {
-                    BodyText(text: "Time for a card?", heavy: true, centered: true)
-                    BodyText(text: "\(person.name)’s next card is ready.", centered: true)
+                    BodyText(text: "A card about \(person.name) is face down", heavy: true, centered: true)
+                    BodyText(text: "Flip it and see what you get to ask.", centered: true)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 .background(Color(hex: 0xE4F4F1), in: .rect(cornerRadius: 20))

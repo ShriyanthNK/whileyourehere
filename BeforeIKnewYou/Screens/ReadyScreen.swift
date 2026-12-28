@@ -30,13 +30,13 @@ struct ReadyScreen: View {
         case .curious, nil: break
         }
         switch draft.living {
-        case .no: list.append(.init(id: "You don’t live together", effect: "No cards that need you in the same room."))
-        case .yes: list.append(.init(id: "You live together", effect: "Some cards can happen in the same room."))
-        case .sometimes: list.append(.init(id: "You’re sometimes under one roof", effect: "Some cards can happen in the same room."))
+        case .no: list.append(.init(id: "We don’t live together", effect: "No cards that need you in the same room."))
+        case .yes: list.append(.init(id: "We live together", effect: "Some cards can happen in the same room."))
+        case .sometimes: list.append(.init(id: "We’re sometimes under one roof", effect: "Some cards can happen in the same room."))
         case nil: break
         }
         if let age = draft.age {
-            let label = age == .older ? "You’re 30 or older" : "You’re \(age.title)"
+            let label = age == .older ? "I’m 30 or older" : "I’m \(age.title)"
             // A brother or a friend doesn't get the "at your age" cards.
             let older = draft.who != .other || draft.otherRelation == .parent || draft.otherRelation == .elder
             list.append(.init(id: label, effect: older ? "Cards about who \(lead.name) was at your age."
@@ -46,6 +46,16 @@ struct ReadyScreen: View {
             list.append(.init(id: CoupleTitle.text(mom: draft.momName, dad: draft.dadName), effect: "Some cards ask about the two of them."))
         }
         return list
+    }
+
+    private func row(_ who: String, _ text: String, size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            BodyText(text: who, size: 14).frame(width: 62, alignment: .leading)
+            BodyText(text: text, size: size, heavy: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
     }
 
     var body: some View {
@@ -62,14 +72,15 @@ struct ReadyScreen: View {
                 .popIn(0.3)
             VStack(spacing: 9) {
                 ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
-                    VStack(alignment: .leading, spacing: 2) {
-                        BodyText(text: change.id)
-                        BodyText(text: change.effect, size: 18, heavy: true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        row("You said", change.id, size: 16)
+                            .foregroundStyle(lead.world.theme.onPrimary)
+                            .background(lead.world.theme.primary)
+                        row("So", change.effect, size: 18)
+                            .foregroundStyle(Color.ink)
+                            .background(.white)
                     }
-                    .foregroundStyle(Color.ink)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 13)
-                    .background(.white, in: .rect(cornerRadius: 22))
+                    .clipShape(.rect(cornerRadius: 22))
                     .accessibilityElement(children: .combine)
                     .popIn(0.65 + Double(index) * 0.14, from: .left)
                 }

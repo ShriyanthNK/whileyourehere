@@ -177,7 +177,7 @@ First card path: Ready, Pick a card, mission, text, Sent, find out, it's up, the
 
 - One reminder per due date, never one per person: two days before it's due at 6 pm, or one day before at twice a week. If that time has passed, use the due day at noon, or skip it.
 - Cancel it as soon as any card for that date is done. If several cards are open, use one friendly line. Reschedule when pace, day or person changes.
-- Copy names the parent and the card in a playful way, like "Mom's worst haircut? Go ask." The title is "Time for a card?". For Deep cards, nothing about the topic, since it can show on a lock screen. Reminders are a nudge, never a gate.
+- Copy names the parent and the card in a playful way, like "Mom's worst haircut? Go ask." Titles and lines vary; up to six are scheduled, one per due date, then they stop. For Deep cards, nothing about the topic, since it can show on a lock screen. Reminders are a nudge, never a gate.
 - Ask for permission only when they tap "Set it and remind me" on screen 14, or turn reminders on in Settings. Never at launch.
 - No guilt. Never "you missed", "don't forget your mom" or anything about time running out.
 

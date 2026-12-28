@@ -386,6 +386,29 @@ extension AppModel {
 }
 
 extension AppModel {
+    /// Once they've saved something, Home says so when nothing can bring them back.
+    var showsNudgeLine: Bool {
+        !state.finds.isEmpty && state.nudgeLineClosed != true && trialNotice == nil
+            && (!state.reminders || notificationsOff)
+    }
+
+    /// Asks Apple if it still can, and otherwise opens the app's page in iPhone Settings.
+    func turnOnNudges() {
+        Task {
+            if await Reminders.isBlocked() {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    await UIApplication.shared.open(url)
+                }
+                // Already wanted, so they start the moment iPhone allows them.
+                change { $0.state.reminders = true }
+                return
+            }
+            let granted = await Reminders.requestPermission()
+            notificationsOff = !granted
+            change { $0.state.reminders = granted }
+        }
+    }
+
     /// Back to where this card was left: waiting for an answer, or the card itself.
     func showCard() {
         go(openCard?.texted == true ? .sent : .mission)

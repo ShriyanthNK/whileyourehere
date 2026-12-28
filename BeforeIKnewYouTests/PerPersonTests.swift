@@ -124,7 +124,7 @@ struct PerPersonTests {
         // This date has its card, so the reminder is for the next one.
         #expect(game.reminderDue == monday.adding(13))
         flipAll(&game)
-        #expect(ReminderBuilder.plan(game)?.body == "A few cards are open. Any one of them counts.")
+        #expect(ReminderBuilder.plan(game).contains { $0.title == "\(count) cards are open" })
     }
 
     @Test func anOlderSaveKeepsItsOpenCard() {

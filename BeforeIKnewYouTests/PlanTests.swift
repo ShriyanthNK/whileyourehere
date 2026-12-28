@@ -35,11 +35,11 @@ struct FreeCardTests {
     @Test func withoutAPlanOnlyAnOpenCardIsNudged() {
         var game = makeGame()
         game.state.reminders = true
-        #expect(ReminderBuilder.plan(game, locked: true) == nil)
+        #expect(ReminderBuilder.plan(game, locked: true).isEmpty)
         game.flip(person: game.first.id, deck: game.randomOpenDeck(game.first)!)
-        #expect(ReminderBuilder.plan(game, locked: true) != nil)
+        #expect(!ReminderBuilder.plan(game, locked: true).isEmpty)
         game.finishCard(for: game.first.id)
-        #expect(ReminderBuilder.plan(game, locked: true) == nil)
+        #expect(ReminderBuilder.plan(game, locked: true).isEmpty)
     }
 }
 

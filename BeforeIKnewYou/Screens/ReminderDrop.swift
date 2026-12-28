@@ -17,10 +17,11 @@ struct ReminderBox: View {
         let find = model.state.finds.last
         let person = find.flatMap { model.state.person($0.personID) } ?? model.currentPerson
         let example = find.flatMap { model.game.dealer.card($0.cardID) }.map {
-            $0.level == .deep ? "Your card is open."
+            $0.level == .deep ? "Open it when you have a quiet minute."
                 : CardText.fill($0.reminder, name: person?.name ?? "", pronoun: person?.pronoun ?? .they)
         } ?? ""
         let world = person?.world ?? .fridge
+        let title = "Still holding a card about \(person?.name ?? "Mom")"
 
         HStack(spacing: 12) {
             SmileyFace(world: world, size: 30)
@@ -28,7 +29,7 @@ struct ReminderBox: View {
                 .nestedBackground(world.cardBack, outer: 22, gap: 12)
                 .scaleEffect(faceScale)
             VStack(alignment: .leading, spacing: 0) {
-                BodyText(text: "Time for a card?", heavy: true)
+                BodyText(text: title, heavy: true)
                 BodyText(text: example)
             }
         }
@@ -37,7 +38,7 @@ struct ReminderBox: View {
         .background(.white, in: .rect(cornerRadius: 22))
         .containerShape(.rect(cornerRadius: 22))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("What a reminder looks like. Time for a card? \(example)")
+        .accessibilityLabel("What a reminder looks like. \(title). \(example)")
     }
 }
 
