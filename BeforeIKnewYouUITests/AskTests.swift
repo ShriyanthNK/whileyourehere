@@ -104,26 +104,25 @@ final class AskTests: XCTestCase {
         XCTAssertTrue(app.buttons["Open iOS Settings"].waitForExistence(timeout: 8))
     }
 
-    /// Says no on our screen, then makes finds two to four.
-    private func sayNoAndReachTheFourthFind() throws {
+    /// Says no on our screen, then makes finds two and three.
+    private func sayNoAndReachTheThirdFind() throws {
         try firstFind()
         tap("Set it, no reminders")
         noApplePopUp()
-        for (day, words) in [("2027-01-03", "Second one"), ("2027-01-10", "Third one")] {
+        for (day, words) in [("2027-01-03", "Second one")] {
             nextFind(day, words)
-            // Apple's rating sheet can turn up after the third.
+            // Apple's rating sheet can turn up after the second.
             let later = app.buttons["Not Now"].firstMatch
             if later.waitForExistence(timeout: 3) { later.tap() }
-            XCTAssertFalse(app.staticTexts["Want a nudge?"].exists, "Asked before the fourth find")
+            XCTAssertFalse(app.staticTexts["Want a nudge?"].exists, "Asked before the third find")
         }
-        nextFind("2027-01-17", "Fourth one")
-        tap("Keep going with Mom")
+        nextFind("2027-01-10", "Third one")
         XCTAssertTrue(app.buttons["Remind me"].waitForExistence(timeout: 8), "No second ask")
         noApplePopUp()
     }
 
     func testNoThenYes() throws {
-        try sayNoAndReachTheFourthFind()
+        try sayNoAndReachTheThirdFind()
         tap("Remind me")
         try XCTSkipUnless(applePopUp.waitForExistence(timeout: 6), "Remove the app first")
         answerApple(allow: true)
@@ -131,10 +130,11 @@ final class AskTests: XCTestCase {
     }
 
     func testNoBothTimes() throws {
-        try sayNoAndReachTheFourthFind()
+        try sayNoAndReachTheThirdFind()
         tap("No thanks")
         noApplePopUp()
-        nextFind("2027-01-24", "Fifth one")
+        nextFind("2027-01-17", "Fourth one")
+        tap("Keep going with Mom")
         XCTAssertTrue(app.buttons["switch person"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["Remind me"].waitForExistence(timeout: 3), "Asked a third time")
         // Settings can still turn them on, and only then does Apple ask.

@@ -38,7 +38,7 @@ enum ReminderPlan {
     /// shares a day with the review ask.
     static func asksAgain(finds: Int, declined: Bool, askedBefore: Bool, remindersOn: Bool,
                           findToday: Bool, reviewToday: Bool) -> Bool {
-        declined && !askedBefore && !remindersOn && finds >= 4 && findToday && !reviewToday
+        declined && !askedBefore && !remindersOn && finds >= 3 && findToday && !reviewToday
     }
 
     static func fireDate(due: LocalDay, pace: Pace, now: Date, zone: TimeZone) -> Date? {

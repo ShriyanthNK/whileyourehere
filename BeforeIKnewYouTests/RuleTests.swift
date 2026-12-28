@@ -407,15 +407,15 @@ struct SeasonShareTests {
 }
 
 struct SecondReminderAskTests {
-    func due(finds: Int = 4, declined: Bool = true, asked: Bool = false, on: Bool = false,
+    func due(finds: Int = 3, declined: Bool = true, asked: Bool = false, on: Bool = false,
              findToday: Bool = true, reviewToday: Bool = false) -> Bool {
         ReminderPlan.asksAgain(finds: finds, declined: declined, askedBefore: asked, remindersOn: on,
                                findToday: findToday, reviewToday: reviewToday)
     }
 
-    @Test func onceAfterTheFourthFindForSomeoneWhoSaidNo() {
+    @Test func onceAfterTheThirdFindForSomeoneWhoSaidNo() {
         #expect(due())
-        #expect(due(finds: 3) == false)
+        #expect(due(finds: 2) == false)
         #expect(due(declined: false) == false)
         #expect(due(asked: true) == false)
         #expect(due(on: true) == false)
@@ -423,8 +423,8 @@ struct SecondReminderAskTests {
 
     @Test func aReviewTheSameDayPushesItToTheNextFind() {
         #expect(due(reviewToday: true) == false)
-        #expect(due(finds: 5, findToday: false) == false)
-        #expect(due(finds: 5))
+        #expect(due(finds: 4, findToday: false) == false)
+        #expect(due(finds: 4))
     }
 }
 

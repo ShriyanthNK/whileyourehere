@@ -23,7 +23,7 @@ struct TalkDaySheet: View {
 
 /// Says what a reminder is before Apple's own pop-up, which can't be restyled, only introduced.
 struct ReminderSheet: View {
-    /// The second ask, after their fourth find, shows what a reminder looks like.
+    /// The second ask (third find, or a free user passing on the plans) shows a real reminder.
     var again = false
     @Environment(AppModel.self) private var model
 
@@ -36,11 +36,12 @@ struct ReminderSheet: View {
                 .rotationEffect(.degrees(-7))
                 .popIn(0.15, tilt: -30)
             Heading(text: "Want a nudge?", size: 30, world: world, centered: true).padding(.top, 8)
-            BodyText(text: "On the schedule you pick. They stop if you’re away.", size: 17, centered: true)
-            if again, let person = model.currentPerson {
+            BodyText(text: model.plan.entitled || !again ? "On the schedule you pick. They stop if you’re away."
+                        : "Two reminders, then we leave you alone.", size: 17, centered: true)
+            if again, let next = model.nudgePreview.first {
                 VStack(spacing: 0) {
-                    BodyText(text: "A card about \(person.name) is face down", heavy: true, centered: true)
-                    BodyText(text: "Flip it and see what you get to ask.", centered: true)
+                    BodyText(text: next.title, heavy: true, centered: true)
+                    BodyText(text: next.body, centered: true)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 .background(Color(hex: 0xE4F4F1), in: .rect(cornerRadius: 20))

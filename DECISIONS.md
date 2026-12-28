@@ -57,7 +57,7 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The talk day is picked in our own sheet, not a system menu.
 - Turning reminders on in Settings shows our "Want a nudge?" sheet before Apple's one-time pop-up.
 - Pace buttons use two short lines.
-- A second reminder ask: if they chose "Set it, no reminders", a small sheet with "Remind me" and "No thanks" shows once on Home after their fourth find (or the next one, if that day had a review ask). It's skipped if reminders are on or Apple's pop-up was already answered.
+- A second reminder ask: if they chose "Set it, no reminders", a small sheet with "Remind me" and "No thanks" shows once on Home after their third find (or the next one, if that day had a review ask). Without a plan it shows when they tap for another card and pass on the paywall. It's skipped if reminders are on or Apple's pop-up was already answered.
 - The card screen says "No rush. It stays open until you’ve talked." unless the card is past due.
 - The main action on Home is a full-width button above the tab bar; the card itself still taps. Remove (person) and Cancel (recorder) are small and up top.
 - Opening animation "Wink and zoom": timings live in Opening/OpeningCard.swift. It plays once per fresh launch, is skipped from a reminder tap, and is a 0.2 s fade with Reduce Motion.

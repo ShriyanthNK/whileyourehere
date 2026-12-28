@@ -63,6 +63,13 @@ final class PaywallTests: XCTestCase {
         // Already asked once, so straight Home.
         expect("switch person")
         XCTAssertFalse(app.buttons["No thanks"].exists)
+        // Reaching for another card and passing again is the one second ask.
+        tap("Flip it")
+        tap("Not now")
+        tap("No thanks")
+        tap("Flip it")
+        tap("Not now")
+        XCTAssertFalse(app.buttons["Remind me"].waitForExistence(timeout: 3), "Asked a third time")
     }
 
     func testLockedThingsAskAndSavedThingsStayOpen() {

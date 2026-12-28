@@ -345,6 +345,7 @@ extension AppModel {
     func closePaywall() {
         let reason = paywall?.reason
         paywall = nil
+        if reason == .locked { askFreeUserAgain() }
         guard reason == .firstCard || reason == .firstAnswer, !plan.entitled, !notificationsOff,
               !state.reminders, state.reminderScreenDay == nil else { return }
         Task {
@@ -357,6 +358,24 @@ extension AppModel {
                 $0.state.reminderScreenDay = $0.today
                 $0.state.route = .remind
             }
+        }
+    }
+
+    /// Someone without a plan never reaches a third find, so their one second ask comes when they
+    /// reach for another card and pass on the plans.
+    private func askFreeUserAgain() {
+        let due = { [self] in
+            !plan.entitled && state.remindersDeclined == true && state.secondReminderAskDay == nil
+                && !state.reminders && !nudgePreview.isEmpty
+        }
+        guard due() else { return }
+        Task {
+            // Nothing to offer if Apple's pop-up has already been answered.
+            guard await Reminders.isUndecided() else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            guard paywall == nil, state.route == .tabs, overlay == nil, sheet == nil, due() else { return }
+            change { $0.state.secondReminderAskDay = $0.today }
+            sheet = .secondAsk
         }
     }
 
