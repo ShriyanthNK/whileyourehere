@@ -191,16 +191,33 @@ struct MediaNotice: View {
     }
 }
 
+/// Their photo, framed like a snapshot taped up: white edge, deeper at the bottom.
 struct FindPhoto: View {
     let file: String
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if let image = UIImage(contentsOfFile: model.media.url(file).path) {
-            Image(uiImage: image).resizable().scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: 280)
-                .clipShape(.rect(cornerRadius: 20))
-                .accessibilityLabel("Your photo")
+            let shape = image.size.width / max(image.size.height, 1)
+            Image(uiImage: image).resizable()
+                    .aspectRatio(shape, contentMode: .fit)
+                    // At most this tall, however the photo was held.
+                    .frame(maxWidth: 300 * shape)
+                    .clipShape(.rect(cornerRadius: 4))
+                    .accessibilityLabel("Your photo")
+            .padding([.horizontal, .top], 12)
+            .padding(.bottom, 30)
+            .background(.white, in: .rect(cornerRadius: 8))
+            .shadow(color: .black.opacity(0.18), radius: 8, y: 5)
+            .overlay(alignment: .top) {
+                Rectangle().fill(Color(hex: 0xFFE9A8).opacity(0.92)).frame(width: 74, height: 24)
+                    .rotationEffect(.degrees(-4))
+                    .offset(y: -11)
+                    .accessibilityHidden(true)
+            }
+            .rotationEffect(.degrees(1.4))
+            .padding(.horizontal, 6).padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
         } else {
             BodyText(text: "This photo couldn’t be loaded.", heavy: true, centered: true)
                 .foregroundStyle(Color.ink)

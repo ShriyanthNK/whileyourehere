@@ -35,7 +35,7 @@ struct OneFindScreen: View {
                 .background { Rectangle().fill(Color(hex: 0x17484A, opacity: 0.2)).offset(y: 8) }
                 .rotationEffect(.degrees(-1.5))
                 .padding(.top, 26)
-                if let photo = find.photoFile { FindPhoto(file: photo).padding(.top, 28) }
+                if let photo = find.photoFile { FindPhoto(file: photo).padding(.top, 24) }
                 if let clip = find.audioFile {
                     VoicePlayer(file: clip, seconds: find.audioSeconds).padding(.top, find.photoFile == nil ? 28 : 14)
                 }
