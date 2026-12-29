@@ -2,19 +2,19 @@
 
 Paste into [App Store Connect](https://appstoreconnect.apple.com).
 
-**Name** (30 max): While You’re Here: Family
-**Subtitle** (30 max): Get to know your parents
+**Name** (30 max): While You’re Here: Mom & Dad
+**Subtitle** (30 max): Questions to ask your family
 **Primary category:** Lifestyle  **Secondary:** Entertainment
 **Price:** Free, with a subscription (in-app purchase)
 **Copyright:** 2026 [YOUR NAME]
 **Keywords** (100 max, no spaces):
-`mom,dad,family,questions,conversation,memories,stories,grandparents,journal,keepsake,cards,talk`
+`parents,mother,father,grandma,grandpa,conversation,cards,stories,memories,journal,keepsake,talk`
 
 **Promotional text** (170 max):
 One card, one question, one thing you never knew. Start with a text.
 
 **Description:**
-You know your mom and dad as parents. Who were they before that?
+You know them as mom and dad. Get to know them as people.
 
 While You’re Here gives you one card at a time: something to find out. Ask by text or on your next call, then put what you learn up in their place.
 
