@@ -1,6 +1,6 @@
 # App Store listing draft
 
-Paste into [App Store Connect](https://appstoreconnect.apple.com) when you create the app.
+Paste into [App Store Connect](https://appstoreconnect.apple.com).
 
 **Name** (30 max): While You’re Here: Family
 **Subtitle** (30 max): Get to know your parents
@@ -20,6 +20,7 @@ While You’re Here gives you one card at a time: something to find out. Ask by 
 
 • Pick a deck. The app picks the card.
 • Get the exact words to send, and help if it gets awkward.
+• Turn on reminders so you actually ask.
 • Save it with a photo or a voice clip.
 • Give each person a place: a fridge, a garage, a garden, a backyard, records, an old room, a campsite or a diner.
 • Mom, Dad, Grandma, or anyone else.
