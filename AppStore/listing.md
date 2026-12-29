@@ -8,7 +8,7 @@ Paste into [App Store Connect](https://appstoreconnect.apple.com).
 **Price:** Free, with a subscription (in-app purchase)
 **Copyright:** 2026 Nanda Subramani
 **Keywords** (100 max, no spaces):
-`parents,mother,father,grandma,grandpa,conversation,cards,stories,memories,journal,keepsake,talk`
+`parents,mother,father,grandma,grandpa,conversation,cards,stories,memories,journal,bonding,talk`
 
 **Promotional text** (170 max):
 One card, one question, one thing you never knew. Start with a text.
