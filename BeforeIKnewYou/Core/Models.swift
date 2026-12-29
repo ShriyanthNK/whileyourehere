@@ -301,6 +301,7 @@ struct GameState: Codable, Hashable {
     var seenDecks: Bool?
     var reviewCandidate: UUID?
     var lastReviewAsk: LocalDay?
+    var reviewedVersion: String?
     var seenSwipeTip = false
     var seenRedrawTip = false
     var stripVisits = 0

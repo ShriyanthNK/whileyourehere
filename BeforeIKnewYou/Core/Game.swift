@@ -437,17 +437,18 @@ struct Game {
     mutating func takeReviewChance() -> Bool {
         guard let id = state.reviewCandidate, let find = state.find(id) else { return false }
         state.reviewCandidate = nil
-        let person = state.person(find.personID)
-        let ended = person.map { $0.celebratedSeason >= find.season } ?? false
         return ReviewPolicy.shouldAsk(.init(
-            finds: state.finds.count, cardWasSkipped: find.isBlank, cardWasLate: find.late,
-            cardWasDeep: find.level == .deep, endedSeason: ended, today: today,
+            saved: state.finds.filter { !$0.isBlank }.count, cardWasSkipped: find.isBlank, cardWasLate: find.late,
+            cardWasDeep: find.level == .deep, today: today,
             reminderScreenDay: state.reminderScreenDay, secondReminderAskDay: state.secondReminderAskDay,
-            lastAsk: state.lastReviewAsk))
+            version: AppInfo.version, lastAskedVersion: state.reviewedVersion))
     }
 
     /// Only once Apple has actually been asked, so an interrupted wait doesn't count.
-    mutating func recordReviewAsk() { state.lastReviewAsk = today }
+    mutating func recordReviewAsk() {
+        state.lastReviewAsk = today
+        state.reviewedVersion = AppInfo.version
+    }
 }
 
 extension String {

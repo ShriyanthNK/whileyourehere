@@ -79,20 +79,20 @@ struct SettingsScreen: View {
                             .buttonStyle(.plain).accessibilityIdentifier("Save a copy of everything")
                         Button { model.sheet = .privacy } label: { row("Privacy", "Read") }
                             .buttonStyle(.plain).accessibilityIdentifier("Privacy")
-                        if let url = AppInfo.feedbackURL {
-                            Button { openURL(url) } label: { row("Tell us what you think", "Email") }
-                                .buttonStyle(.plain)
-                        }
-                        if !AppInfo.appStoreID.isEmpty {
-                            Button {
-                                if let url = URL(string: "https://apps.apple.com/app/id\(AppInfo.appStoreID)?action=write-review") {
-                                    openURL(url)
-                                }
-                            } label: { row("Rate the app", "App Store") }
-                            .buttonStyle(.plain)
-                        }
+                        FeedbackLink { row("Send feedback", "Write") }
+                            .accessibilityIdentifier("Send feedback")
+                        Button {
+                            if let url = URL(string: "https://apps.apple.com/app/id\(AppInfo.appStoreID)?action=write-review") {
+                                openURL(url)
+                            }
+                        } label: { row("Rate the app", "App Store") }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("Rate the app")
                     }
-                    if exportFailed { BodyText(text: "The copy couldn’t be made. Free up some space and try again.", heavy: true) }
+                    if exportFailed {
+                        BodyText(text: "The copy couldn’t be made. Free up some space and try again.", heavy: true)
+                        TellUsLink(color: world.ink)
+                    }
                 }
                 .padding(.horizontal, 20).padding(.bottom, 16)
             }
@@ -127,6 +127,7 @@ struct SettingsScreen: View {
             exportFailed = false
         } catch {
             exportFailed = true
+            model.somethingFailed()
         }
     }
 

@@ -52,21 +52,21 @@ enum ReminderPlan {
 /// When to call Apple's review request. No screen of ours comes first.
 enum ReviewPolicy {
     struct Moment {
-        var finds: Int
+        /// Finds with something written, said or photographed in them.
+        var saved: Int
         var cardWasSkipped: Bool
         var cardWasLate: Bool
         var cardWasDeep: Bool
-        var endedSeason: Bool
         var today: LocalDay
         var reminderScreenDay: LocalDay?
         var secondReminderAskDay: LocalDay?
-        var lastAsk: LocalDay?
+        var version: String
+        var lastAskedVersion: String?
     }
 
     static func shouldAsk(_ m: Moment) -> Bool {
         if m.cardWasSkipped || m.cardWasLate || m.cardWasDeep { return false }
         if m.today == m.reminderScreenDay || m.today == m.secondReminderAskDay { return false }
-        guard let lastAsk = m.lastAsk else { return m.finds >= 2 }
-        return m.endedSeason && m.today - lastAsk >= 60
+        return m.saved >= 2 && m.version != m.lastAskedVersion
     }
 }

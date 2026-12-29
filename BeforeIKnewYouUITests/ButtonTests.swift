@@ -56,9 +56,9 @@ final class ButtonTests: XCTestCase {
         tap("Let’s go")
         tap("Back"); see("Let’s go")
         tap("Let’s go")
-        tap("sample card"); tap("Next")
+        tap("sample card"); waitToTap(app.buttons["Next"]); tap("Next")
         see("How old are you?")
-        tap("Back"); tap("sample card"); tap("Next")
+        tap("Back"); tap("sample card"); waitToTap(app.buttons["Next"]); tap("Next")
         for age in ["13 to 17", "18 to 22", "23 to 29", "30 or older"] {
             tap(age); see("Do you live with them?"); tap("Back"); see("How old are you?")
         }
@@ -289,6 +289,21 @@ final class ButtonTests: XCTestCase {
 
     // MARK: Settings
 
+    /// The simulator has no Mail, so this is the copy-and-send way.
+    func testFeedback() {
+        open("settings")
+        for _ in 0..<4 where !app.buttons["Send feedback"].isHittable { app.swipeUp() }
+        see("Rate the app")
+        tap("Send feedback"); see("What should we fix or add?")
+        XCTAssertFalse(app.buttons["Copy message"].isEnabled, "Copy with nothing typed")
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("More cards")
+        XCTAssertTrue(app.buttons["Copy message"].isEnabled, "Copy stayed off")
+        tap("Copy message"); see("Copied")
+        tap("Copy address")
+        tap("Close"); gone("What should we fix or add?")
+    }
+
     func testSettingsButtons() {
         open("settings")
         tap("edit Mom"); see("Edit Mom")
@@ -339,5 +354,13 @@ final class ButtonTests: XCTestCase {
         tap("Save"); see("Your people")
         tap("Your setup answers"); tap("Back"); see("Your people")
         tap("Save a copy of everything"); dismissShareSheet()
+    }
+}
+
+extension XCTestCase {
+    /// Next on the first card page slides in a moment after the flip.
+    func waitToTap(_ button: XCUIElement) {
+        let ready = expectation(for: NSPredicate(format: "exists == true AND hittable == true"), evaluatedWith: button)
+        wait(for: [ready], timeout: 8)
     }
 }

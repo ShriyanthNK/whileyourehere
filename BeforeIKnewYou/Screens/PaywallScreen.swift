@@ -16,6 +16,7 @@ struct PaywallScreen: View {
     @State private var opened: Set<Int> = []
     @State private var working = false
     @State private var message: String?
+    @State private var failed = false
     @State private var pictureHeight: CGFloat?
 
     var body: some View {
@@ -128,7 +129,7 @@ struct PaywallScreen: View {
         return layout {
             ForEach(offers) { offer in
                 let selected = offer.kind == chosen?.kind
-                Button { picked = offer.kind; message = nil } label: {
+                Button { picked = offer.kind; message = nil; failed = false } label: {
                     VStack(spacing: 2) {
                         Text(offer.kind == .yearly ? "Yearly" : "Monthly").font(.body(16, heavy: true))
                         Text(offer.displayPrice).font(.head(30, world)).minimumScaleFactor(0.6).lineLimit(1)
@@ -251,6 +252,8 @@ struct PaywallScreen: View {
                 BodyText(text: "Prices didn’t load. Check your connection.", heavy: true, centered: true)
                 BigButton(title: "Try again", height: 54) { Task { await model.plan.load() } }
                 LinkButton(title: "Restore purchase") { restore() }
+                TellUsLink()
+                    .onAppear { model.somethingFailed() }
             }
         }
         .padding(.top, 6)
@@ -260,7 +263,10 @@ struct PaywallScreen: View {
 
     private func footer(_ world: World) -> some View {
         VStack(spacing: 0) {
-            if let message { BodyText(text: message, heavy: true, centered: true).padding(.bottom, 8) }
+            if let message {
+                BodyText(text: message, heavy: true, centered: true).padding(.bottom, failed ? 0 : 8)
+                if failed { TellUsLink() }
+            }
             if let offer = chosen {
                 let trial = trialDays != nil
                 let per = offer.kind == .yearly ? "a year" : "a month"
@@ -285,11 +291,15 @@ struct PaywallScreen: View {
     private func buy(_ offer: Offer, trial: Bool) {
         working = true
         message = nil
+        failed = false
         Task {
             switch await model.plan.buy(offer) {
             case .bought: model.planStarted(trial: trial)
             case .waiting: message = "Waiting for approval. It opens as soon as it’s approved."
-            case .failed: message = "That didn’t go through. Nothing was charged."
+            case .failed:
+                message = "That didn’t go through. Nothing was charged."
+                failed = true
+                model.somethingFailed()
             case .cancelled: break
             }
             working = false
@@ -298,11 +308,14 @@ struct PaywallScreen: View {
 
     private func restore() {
         working = true
+        failed = false
         Task {
             if await model.plan.restore() {
                 model.planStarted(trial: false)
             } else {
                 message = "No purchase found on this Apple Account."
+                failed = true
+                model.somethingFailed()
             }
             working = false
         }
@@ -337,11 +350,16 @@ struct PlanRows: View {
                 button("See plans", "Open") { model.showPaywall(.locked) }
             }
             button("Restore purchase", "Restore") {
-                Task { message = await model.plan.restore() ? "Restored." : "No purchase found on this Apple Account." }
+                Task {
+                    let found = await model.plan.restore()
+                    message = found ? "Restored." : "No purchase found on this Apple Account."
+                    if !found { model.somethingFailed() }
+                }
             }
             button("Redeem a code", "Enter") { redeeming = true }
             if let message {
                 BodyText(text: message).padding(.horizontal, 14).padding(.bottom, 10)
+                if message != "Restored." { TellUsLink() }
             }
         }
         .manageSubscriptionsSheet(isPresented: $managing)

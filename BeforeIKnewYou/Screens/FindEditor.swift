@@ -167,6 +167,7 @@ struct FindFields: View {
 struct MediaNotice: View {
     let problem: FindFields.MediaProblem
     @Environment(\.openURL) private var openURL
+    @Environment(AppModel.self) private var model
 
     private var message: String {
         switch problem {
@@ -179,7 +180,10 @@ struct MediaNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             BodyText(text: message, heavy: true)
-            if problem != .photo {
+            if problem == .photo {
+                TellUsLink()
+                    .onAppear { model.somethingFailed() }
+            } else {
                 LinkButton(title: "Open iOS Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
@@ -219,10 +223,14 @@ struct FindPhoto: View {
             .padding(.horizontal, 6).padding(.vertical, 10)
             .frame(maxWidth: .infinity)
         } else {
-            BodyText(text: "This photo couldn’t be loaded.", heavy: true, centered: true)
-                .foregroundStyle(Color.ink)
-                .padding(20)
-                .background(.white, in: .rect(cornerRadius: 20))
+            VStack(spacing: 4) {
+                BodyText(text: "This photo couldn’t be loaded.", heavy: true, centered: true)
+                TellUsLink()
+            }
+            .foregroundStyle(Color.ink)
+            .padding(20)
+            .background(.white, in: .rect(cornerRadius: 20))
+            .onAppear { model.somethingFailed() }
         }
     }
 }
@@ -237,7 +245,10 @@ struct VoicePlayer: View {
     var body: some View {
         HStack(spacing: 16) {
             Button {
-                if voice.isPlaying { voice.stopPlaying() } else { Task { failed = await !voice.play(model.media.url(file)) } }
+                if voice.isPlaying { voice.stopPlaying() } else { Task {
+                    failed = await !voice.play(model.media.url(file))
+                    if failed { model.somethingFailed() }
+                } }
             } label: {
                 Image(systemName: voice.isPlaying ? "stop.fill" : "play.fill")
                     .font(.title3.weight(.black))
@@ -259,6 +270,7 @@ struct VoicePlayer: View {
         .padding(.horizontal, 18).padding(.vertical, 14)
         .background(.white, in: .rect(cornerRadius: 24))
         .onDisappear { voice.stopPlaying() }
+        if failed { TellUsLink() }
     }
 }
 
@@ -303,7 +315,10 @@ struct RecorderSheet: View {
             }
             BodyText(text: "Ask if it’s okay first. Up to 5 minutes.", centered: true)
             Text(VoiceClips.clock(voice.seconds)).font(.head(56)).monospacedDigit()
-            if failed { BodyText(text: "Recording couldn’t start. Try again.", heavy: true, centered: true) }
+            if failed {
+                BodyText(text: "Recording couldn’t start. Try again.", heavy: true, centered: true)
+                TellUsLink()
+            }
             Spacer(minLength: 0)
             if voice.isRecording {
                 BigButton(title: "Stop and keep it") { keep() }
@@ -315,7 +330,10 @@ struct RecorderSheet: View {
                     guard name.isEmpty || failed else { return }
                     name = model.media.newName("m4a")
                     failed = false
-                    Task { failed = await !voice.record(to: model.media.url(name)) }
+                    Task {
+                        failed = await !voice.record(to: model.media.url(name))
+                        if failed { model.somethingFailed() }
+                    }
                 }
             }
         }

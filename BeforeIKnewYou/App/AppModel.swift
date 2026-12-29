@@ -50,6 +50,8 @@ final class AppModel {
     var paywall: PaywallVisit?
     /// Set once the paywall has shown, so nothing else asks for anything until the app is left.
     @ObservationIgnored var paywallThisVisit = false
+    /// Set when something went wrong, so no review is asked for until the app is left.
+    @ObservationIgnored var failedThisVisit = false
     var notificationsOff = false
 
     var state: GameState { game.state }
@@ -248,7 +250,7 @@ final class AppModel {
     func landedOnHome() {
         // Never right after the paywall.
         guard !paywallThisVisit else { return }
-        if change({ $0.takeReviewChance() }) {
+        if !failedThisVisit, change({ $0.takeReviewChance() }) {
             askForReviewSoon()
         } else {
             offerRemindersAgain()
@@ -262,10 +264,16 @@ final class AppModel {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             TouchWatcher.stop()
-            guard state.route == .tabs, tab == .home, overlay == nil, sheet == nil else { return }
+            guard state.route == .tabs, tab == .home, overlay == nil, sheet == nil, paywall == nil,
+                  !failedThisVisit else { return }
             change { $0.recordReviewAsk() }
             shouldAskReview = true
         }
+    }
+
+    func somethingFailed() {
+        failedThisVisit = true
+        cancelReviewWait()
     }
 
     func cancelReviewWait() {

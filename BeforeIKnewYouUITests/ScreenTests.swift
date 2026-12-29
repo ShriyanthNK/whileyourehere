@@ -19,6 +19,7 @@ final class ScreenTests: XCTestCase {
         app.launch()
         tap("Let’s go")
         tap("sample card")
+        waitToTap(app.buttons["Next"])
         tap("Next")
         tap("Skip")
         tap("Skip")

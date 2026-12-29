@@ -59,6 +59,7 @@ final class AskTests: XCTestCase {
         launch("2026-12-27", reset: true)
         tap("Let’s go")
         tap("sample card")
+        waitToTap(app.buttons["Next"])
         tap("Next")
         tap("Skip")
         tap("Skip")

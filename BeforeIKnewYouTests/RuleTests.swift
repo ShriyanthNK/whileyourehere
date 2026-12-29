@@ -358,21 +358,21 @@ struct ReminderTests {
 }
 
 struct ReviewTests {
-    func moment(finds: Int = 2, skipped: Bool = false, late: Bool = false, deep: Bool = false,
-                ended: Bool = false, lastAskDaysAgo: Int? = nil, reminderToday: Bool = false,
+    func moment(saved: Int = 2, skipped: Bool = false, late: Bool = false, deep: Bool = false,
+                lastVersion: String? = nil, reminderToday: Bool = false,
                 secondReminderToday: Bool = false) -> Bool {
         let today = LocalDay(year: 2027, month: 3, day: 1)
         return ReviewPolicy.shouldAsk(.init(
-            finds: finds, cardWasSkipped: skipped, cardWasLate: late, cardWasDeep: deep, endedSeason: ended,
+            saved: saved, cardWasSkipped: skipped, cardWasLate: late, cardWasDeep: deep,
             today: today, reminderScreenDay: reminderToday ? today : nil,
             secondReminderAskDay: secondReminderToday ? today : nil,
-            lastAsk: lastAskDaysAgo.map { today.adding(-$0) }))
+            version: "1.1", lastAskedVersion: lastVersion))
     }
 
-    @Test func firstAskIsAfterTheSecondFind() {
-        #expect(moment(finds: 1) == false)
-        #expect(moment(finds: 2))
-        #expect(moment(finds: 3), "A bad second find waits for the next good one")
+    @Test func firstAskIsAfterTheSecondSavedAnswer() {
+        #expect(moment(saved: 1) == false)
+        #expect(moment(saved: 2))
+        #expect(moment(saved: 3), "A bad second find waits for the next good one")
     }
 
     @Test func neverAfterASkippedLateOrDeepCard() {
@@ -386,10 +386,14 @@ struct ReviewTests {
         #expect(moment(secondReminderToday: true) == false)
     }
 
-    @Test func laterOnlyAtSeasonEndAndSixtyDaysApart() {
-        #expect(moment(lastAskDaysAgo: 90) == false)
-        #expect(moment(ended: true, lastAskDaysAgo: 59) == false)
-        #expect(moment(ended: true, lastAskDaysAgo: 60))
+    @Test func onceForEachVersionOfTheApp() {
+        #expect(moment(lastVersion: "1.1") == false)
+        #expect(moment(lastVersion: "1.0"))
+    }
+
+    @Test func feedbackCarriesOnlyTheirWordsAndTheVersions() {
+        #expect(AppInfo.feedbackBody("  More cards  ", appVersion: "1.0 (1)", iosVersion: "27.0")
+            == "More cards\n\nApp version: 1.0 (1)\niOS version: 27.0")
     }
 }
 

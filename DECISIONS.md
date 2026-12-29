@@ -65,8 +65,8 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Pink cheeks show during the wink (an added touch; Opening.blush = 0 removes them).
 - Entrance animations on the page underneath are skipped during the opening, so the page is complete when it shows.
 - A reminder tap goes to the open card, or Home if none is picked.
-- Reviews: first ask after the 2nd find, after two untouched seconds on Home; never on either reminder-ask day. Later only at a season's end, 60 days apart.
-- "Tell us what you think" and "Rate the app" stay hidden until AppInfo has an email and an App Store ID.
+- Reviews: Apple's pop-up only, after the second saved answer, after two untouched seconds on Home, at most once per app version. Never after a blank, late or Deep card, on either reminder-ask day, after the paywall, or after something failed.
+- "Send feedback" and "Rate the app" sit together in Settings for everyone. Feedback is an email with the typed words and the app and iOS versions; with no Mail set up, the words and address can be copied. Failures offer "Tell us what happened", which opens the same screen.
 - Shared season picture: "my mom", "my dad" or "someone close to me", pictures only unless chosen, no Deep words, no blank notes, no photos or clips, parent names swapped out of chosen words.
 - One button stands out per screen; other choices are flat outlines (Mission, pace offer, season done) or plain text (Done on the it's-up screen until sent).
 - Decks are hidden until the first find, and pop in the first time they can be picked.
