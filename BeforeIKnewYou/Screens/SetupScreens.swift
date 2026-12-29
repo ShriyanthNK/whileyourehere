@@ -213,11 +213,13 @@ struct SetupFlow: View {
         switch step {
         case .welcome, .done:
             WelcomeScreen()
+        case .card:
+            FirstCardScreen()
         case .age:
             QuestionScreen(step: 1, background: .yellow, title: "How old are you?",
                            subtitle: "So your cards fit where you are in life.",
                            options: AgeGroup.allCases.map { ($0, $0.title, $0.art) }, selected: draft.age,
-                           back: { move(.welcome) },
+                           back: { move(.card) },
                            choose: { value in model.change { $0.state.setup.age = value; $0.state.setup.step = .living } }) {
                 Art(name: "cake", width: 150, height: 134)
             }

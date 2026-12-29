@@ -54,9 +54,11 @@ final class ButtonTests: XCTestCase {
         app.launchArguments = ["-noOpening", "-reset", "-paid"]
         app.launch()
         tap("Let’s go")
-        see("How old are you?")
         tap("Back"); see("Let’s go")
         tap("Let’s go")
+        tap("sample card"); tap("Next")
+        see("How old are you?")
+        tap("Back"); tap("sample card"); tap("Next")
         for age in ["13 to 17", "18 to 22", "23 to 29", "30 or older"] {
             tap(age); see("Do you live with them?"); tap("Back"); see("How old are you?")
         }

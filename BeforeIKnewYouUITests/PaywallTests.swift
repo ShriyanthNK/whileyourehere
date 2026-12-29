@@ -25,8 +25,9 @@ final class PaywallTests: XCTestCase {
     }
 
     private func toFirstCard() {
-        tap("sample card")
         tap("Let’s go")
+        tap("sample card")
+        tap("Next")
         tap("23 to 29")
         tap("Nope")
         tap("Mom")

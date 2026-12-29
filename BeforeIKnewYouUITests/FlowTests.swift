@@ -41,6 +41,9 @@ final class FlowTests: XCTestCase {
 
         stop(app.buttons["Let’s go"])
         tap("Let’s go")
+        stop(app.buttons["sample card"])
+        tap("sample card")
+        tap("Next")
         stop(app.buttons["23 to 29"])
         tap("23 to 29")
         stop(app.buttons["Nope"])

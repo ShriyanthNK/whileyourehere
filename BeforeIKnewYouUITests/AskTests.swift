@@ -58,6 +58,8 @@ final class AskTests: XCTestCase {
     private func firstFind() throws {
         launch("2026-12-27", reset: true)
         tap("Let’s go")
+        tap("sample card")
+        tap("Next")
         tap("Skip")
         tap("Skip")
         tap("Mom")

@@ -18,6 +18,8 @@ final class ScreenTests: XCTestCase {
         app.launchArguments = ["-noOpening", "-reset", "-paid"]
         app.launch()
         tap("Let’s go")
+        tap("sample card")
+        tap("Next")
         tap("Skip")
         tap("Skip")
         tap(who)
@@ -77,7 +79,7 @@ final class ScreenTests: XCTestCase {
 
     /// VoiceOver descriptions and touch target sizes, screen by screen.
     func testAccessibilityAudit() throws {
-        let screens = ["welcome", "setup1", "setup3", "setup4", "ready", "home-empty", "pick", "mission", "help",
+        let screens = ["welcome", "card", "setup1", "setup3", "setup4", "ready", "home-empty", "pick", "mission", "help",
                        "sent", "save", "itsup", "remind", "home-mom", "home-dad", "switch", "home-open", "coll-mom",
                        "coll-dad", "onefind", "season-done", "settings", "edit-person", "pace-offer"]
         var problems: [String] = []

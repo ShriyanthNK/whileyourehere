@@ -244,7 +244,7 @@ struct Streak: Codable, Hashable {
     var missedInRow = 0
 }
 
-enum SetupStep: String, Codable, CaseIterable { case welcome, age, living, who, obstacle, ready, done }
+enum SetupStep: String, Codable, CaseIterable { case welcome, card, age, living, who, obstacle, ready, done }
 
 struct SetupDraft: Codable, Hashable {
     var step: SetupStep = .welcome

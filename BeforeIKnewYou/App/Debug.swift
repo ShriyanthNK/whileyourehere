@@ -221,6 +221,7 @@ struct Examples {
         var after: () -> Void = {}
         switch name {
         case "welcome": state = setupState(.welcome)
+        case "card": state = setupState(.card)
         case "setup1": state = setupState(.age)
         case "setup2": state = setupState(.living)
         case "setup3": state = setupState(.who)

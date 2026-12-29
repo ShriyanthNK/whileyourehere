@@ -7,7 +7,7 @@ struct WelcomeScreen: View {
     var body: some View {
         Page(background: .softPink) {
             Spacer().frame(minHeight: 4, maxHeight: 48)
-            SampleCard()
+            CardPile()
             Spacer().frame(minHeight: 12, maxHeight: 48)
             Heading(text: "You know them as mom and dad.", size: short ? 32 : 41, centered: true)
                 .popIn(0.35, rise: 26)
@@ -16,7 +16,7 @@ struct WelcomeScreen: View {
                 .popIn(0.55)
             Spacer(minLength: 16)
         } footer: {
-            BigButton(title: "Let’s go") { model.change { $0.state.setup.step = .age } }
+            BigButton(title: "Let’s go") { model.change { $0.state.setup.step = .card } }
                 .popIn(0.7, rise: 30)
             BodyText(text: "Four quick taps. No account. It all stays on your phone.", centered: true)
                 .padding(.top, 16)
@@ -24,18 +24,70 @@ struct WelcomeScreen: View {
     }
 }
 
+/// The two card backs on the first page. Just the picture; the tapping is on the next one.
+private struct CardPile: View {
+    @Environment(\.shortScreen) private var short
+
+    var body: some View {
+        let width: CGFloat = short ? 146 : 184
+        let height: CGFloat = short ? 178 : 232
+        ZStack {
+            CardBack(world: .garage, width: width, height: height)
+                .rotationEffect(.degrees(10))
+                .offset(x: 30)
+            CardBack(world: .fridge, width: width, height: height)
+                .rotationEffect(.degrees(-7))
+                .offset(x: -18)
+        }
+        .frame(height: height + 24)
+        .popIn(0.1, from: .deal)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A page to itself for the first flip, so nobody goes past it.
+struct FirstCardScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.shortScreen) private var short
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turned = false
+
+    var body: some View {
+        Page(background: .softPink) {
+            HStack {
+                CircleButton(kind: .back, label: "Back") { model.change { $0.state.setup.step = .welcome } }
+                Spacer()
+            }
+            Heading(text: "Here’s one to ask.", size: short ? 32 : 40, centered: true)
+                .padding(.top, short ? 4 : 16)
+            Spacer(minLength: 12)
+            SampleCard(turned: $turned)
+                .popIn(0.15, from: .deal)
+            Spacer(minLength: 12)
+        } footer: {
+            // Holds its space, so nothing jumps when it arrives.
+            BigButton(title: "Next") { model.change { $0.state.setup.step = .age } }
+                .opacity(turned ? 1 : 0)
+                .offset(y: turned || reduceMotion ? 0 : 24)
+                .disabled(!turned)
+                .accessibilityHidden(!turned)
+                .animation(.spring(duration: 0.45, bounce: 0.35).delay(reduceMotion ? 0 : 0.9), value: turned)
+        }
+    }
+}
+
 /// Something to do before anything is asked of them: one tap turns a card over.
 /// It's only a sample, so it saves nothing and isn't their free card.
 struct SampleCard: View {
+    @Binding var turned: Bool
     @Environment(\.shortScreen) private var short
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openingDone) private var openingDone
-    @State private var turned = false
     /// The card starts to turn and falls back, to say it can be tapped.
     @State private var peek = false
 
-    private var width: CGFloat { short ? 170 : 208 }
-    private var height: CGFloat { short ? 206 : 262 }
+    private var width: CGFloat { short ? 208 : 262 }
+    private var height: CGFloat { short ? 262 : 344 }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -48,7 +100,7 @@ struct SampleCard: View {
                 ZStack {
                     CardBack(world: .garage, width: width * 0.86, height: height * 0.86)
                         .rotationEffect(.degrees(turned ? 16 : 9))
-                        .offset(x: 46)
+                        .offset(x: 30)
                     ZStack {
                         CardBack(world: .fridge, width: width, height: height)
                             .opacity(turned ? 0 : 1)
@@ -91,10 +143,10 @@ struct SampleCard: View {
 
     private var front: some View {
         VStack(spacing: 10) {
-            Text("Ask mom or dad").font(.body(15, heavy: true))
+            Text("Ask mom or dad").font(.body(17, heavy: true))
             Art(name: "house", width: width * 0.5, height: height * 0.3)
             Text("When you were\nmy age, how did\nyou think your\nlife would go?")
-                .font(.head(short ? 16 : 18, .fridge))
+                .font(.head(short ? 20 : 25, .fridge))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
         }
