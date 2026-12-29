@@ -125,7 +125,8 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - Adding someone who isn’t Mom or Dad asks “Who are they to you?”. Parents get every card; grandparents, aunts and uncles skip parent-only ones; brothers, sisters and friends get only cards anyone can answer. Older saves are guessed from the name.
 - No more than the last two decks used are locked, so most of the nine stay open.
 - The App Store name is “While You’re Here: Family”, because the shorter one was taken. The name on the phone stays While You’re Here.
-- Every deck holds 19 cards (171 total).
+- Every deck holds 25 cards (225 total).
+- Redraw stays in the deck until all its cards have been shown, then moves to a deck with a new one.
 - Phones under 700 points tall (iPhone SE) get tighter sizes; two notes on Home instead of three, no drawing on a warm-up card.
 - Subscription in V1: one free card in total; $39.99 a year with a 2-week trial, $7.99 a month; StoreKit 2 only; Family Sharing off.
 - The first card has a link "I'll ask in person or later", which shows the first paywall and then goes Home.

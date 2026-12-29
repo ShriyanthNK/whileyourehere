@@ -43,10 +43,10 @@ struct DealingTests {
             time.advance(days: 1)
         }
         #expect(Set(seen).count == seen.count)
-        #expect(seen.count == 171)
+        #expect(seen.count == 225)
         #expect(game.isOut(game.first))
         let dad = game.state.activePeople[1]
-        #expect(game.dealer.unused(dad, game.state).count == 171)
+        #expect(game.dealer.unused(dad, game.state).count == 225)
     }
 }
 

@@ -4,10 +4,10 @@ import UIKit
 
 struct CardTests {
     @Test func cardsAreUnique() {
-        #expect(cards.count == 171)
-        #expect(Set(cards.map(\.id)).count == 171)
-        #expect(Set(cards.map(\.mission)).count == 171)
-        #expect(Set(cards.map(\.opener)).count == 171)
+        #expect(cards.count == 225)
+        #expect(Set(cards.map(\.id)).count == 225)
+        #expect(Set(cards.map(\.mission)).count == 225)
+        #expect(Set(cards.map(\.opener)).count == 225)
     }
 
     @Test(arguments: Deck.allCases)

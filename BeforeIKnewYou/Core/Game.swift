@@ -378,7 +378,15 @@ struct Game {
         returnRedrawnCards()
         state.pendingRedraw = PendingRedraw(personID: id, deck: deck)
         let decks = dealer.openDecks(state.people[i], state)
-        if !decks.contains(deck), let other = random.pick(decks) { state.pendingRedraw?.deck = other }
+        // Once every card in their deck has been shown, move to a deck that still has a new one.
+        let shown = Set(state.people[i].deals.map(\.cardID))
+        let fresh = Set(dealer.unused(state.people[i], state)
+            .filter { $0.level != .deep && !shown.contains($0.id) }.map(\.deck))
+        if !decks.contains(deck) || !fresh.contains(deck) {
+            let new = decks.filter { fresh.contains($0) }
+            // Nothing new anywhere: stay put if the deck is open, and let cards come round again.
+            if let other = random.pick(new.isEmpty && !decks.contains(deck) ? decks : new) { state.pendingRedraw?.deck = other }
+        }
         return state.pendingRedraw
     }
 
