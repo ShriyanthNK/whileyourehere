@@ -47,8 +47,12 @@ func card(_ cg: CGContext, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ deg: CGFl
     let edge = NSBezierPath(roundedRect: r.insetBy(dx: w*0.045, dy: w*0.045), xRadius: w*0.08, yRadius: w*0.08)
     edge.lineWidth = w*0.022; rgb(front ? yellow : 0xFFFFFF).setStroke(); edge.stroke()
     if front {
-        text("Find out what Mom\nwanted to be before\nbecoming your mom.", w*0.088, NSRect(x: -w/2, y: -w*0.25, width: w, height: w*0.7), ink, .center)
-        dot(0, -h*0.3, w*0.07, rgb(pink))
+        // The guitar is cut from the real card screen, so it matches the screenshots.
+        let shot = NSImage(contentsOfFile: "\(raw)/mission.png")!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+        let guitar = NSImage(cgImage: shot.cropping(to: CGRect(x: 540, y: 575, width: 240, height: 420))!, size: NSSize(width: 240, height: 420))
+        let gh = w*0.62, gw = gh * 240 / 420
+        guitar.draw(in: NSRect(x: -gw/2, y: -h*0.45, width: gw, height: gh), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        text("Find out what Mom\nwanted to be before\nbecoming your mom.", w*0.088, NSRect(x: -w/2, y: w*0.08, width: w, height: w*0.55), ink, .center)
     } else {
         dot(0, 0, w*0.27, rgb(0xFFFFFF))
         dot(-w*0.09, -w*0.05, w*0.033, rgb(ink)); dot(w*0.09, -w*0.05, w*0.033, rgb(ink))
