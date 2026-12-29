@@ -229,7 +229,7 @@ After writing them, reread the whole set as a 25-year-old who feels awkward abou
 
 1. Read this file, `PRD.md`, and look at every picture in `designs/`.
 2. Check the tools with `xcodebuild -version` and `xcrun simctl list devices`. If Xcode is missing, say so clearly and stop. That's the one thing you can't work around.
-3. `git init` and commit after each step below. Never push anywhere.
+3. `git init` and commit after each step below. Push every commit to GitHub.
 4. Project, fonts, colors, art and shared pieces: buttons, cards, notes, dots, tab bar, sheets.
 5. Rules with unit tests, before any screen uses them.
 6. The 30 cards, with a test that checks every count and field above.

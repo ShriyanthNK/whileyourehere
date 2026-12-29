@@ -11,5 +11,6 @@ Read `BUILD_PROMPT.md` for the full job. These are the rules that must hold in e
 - The person picks the parent and the deck. The app picks the card.
 - "We talked" counts right away, on the honor system.
 - All dates go through the injected clock, never `Date()` directly.
+- Commit and push every change to GitHub.
 - After every change: build, run the tests, and look at a simulator screenshot of any screen you touched.
 - Write any choice the files don't cover in `DECISIONS.md`, one line each.
