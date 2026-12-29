@@ -37,3 +37,6 @@ Private by design. No account, no ads, no tracking. What you save stays on your 
 **Support URL:** https://shriyanthnk.github.io/whileyourehere-site/
 **Privacy Policy URL:** https://shriyanthnk.github.io/whileyourehere-site/privacy.html
 **Marketing URL:** optional
+
+**Spanish (Mexico) localization** (same English text, extra search words):
+`grandparents,mama,papa,bond,reconnect,connect,deep,icebreaker,game,history,legacy,record,voice`
