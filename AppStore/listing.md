@@ -6,7 +6,7 @@ Paste into [App Store Connect](https://appstoreconnect.apple.com).
 **Subtitle** (30 max): Questions to ask your family
 **Primary category:** Lifestyle  **Secondary:** Entertainment
 **Price:** Free, with a subscription (in-app purchase)
-**Copyright:** 2026 [YOUR NAME]
+**Copyright:** 2026 Nanda Subramani
 **Keywords** (100 max, no spaces):
 `parents,mother,father,grandma,grandpa,conversation,cards,stories,memories,journal,keepsake,talk`
 
