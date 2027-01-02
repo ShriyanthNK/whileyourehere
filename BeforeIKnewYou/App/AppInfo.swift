@@ -5,6 +5,8 @@ enum AppInfo {
     static let name = "While You’re Here"
     /// For "Rate the app", which opens the review page on the App Store.
     static let appStoreID = "6852844959"
+    /// Everything is unlocked and nothing is sold. Set to false to bring the paywall and plans back.
+    static let freeForEveryone = true
     /// Where feedback goes.
     static let feedbackEmail = "shriyanthnandakumar@gmail.com"
     static var feedbackSubject: String { "\(name) feedback" }

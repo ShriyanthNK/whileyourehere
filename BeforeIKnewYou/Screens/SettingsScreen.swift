@@ -61,7 +61,9 @@ struct SettingsScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Day we usually talk")
                     }
-                    section(world: world, "Your plan") { PlanRows() }
+                    if !model.plan.everyoneFree {
+                        section(world: world, "Your plan") { PlanRows() }
+                    }
                     section(world: world, "Cards and memories") {
                         if both {
                             SwitchRow(title: CoupleTitle.text(

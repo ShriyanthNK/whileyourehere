@@ -1,8 +1,8 @@
 # While You’re Here: Privacy Policy
 
-Effective date: December 27, 2026
+Effective date: January 2, 2027
 
-While You’re Here does not collect your information. There is no account, no server of ours, no analytics and no ads. The app only goes online to talk to Apple about subscriptions.
+While You’re Here does not collect your information. There is no account, no server of ours, no analytics and no ads. The app itself never goes online.
 
 ## What the app keeps, and where
 
@@ -16,10 +16,6 @@ Everything you put in stays on your iPhone:
 We cannot see, read or recover any of it.
 
 If you use iCloud Backup or back up your iPhone to a computer, Apple may include the app’s data in that backup. That is between you and Apple, under [Apple’s privacy policy](https://www.apple.com/legal/privacy/). You can turn it off for this app in your iPhone’s settings.
-
-## Subscriptions
-
-Subscriptions are bought through Apple. Apple handles your payment; we never see your card or your name, and the app sends us nothing about what you bought. The app asks Apple which plan you have, on your iPhone. Apple’s handling of purchases is covered by [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
 
 ## Permissions
 

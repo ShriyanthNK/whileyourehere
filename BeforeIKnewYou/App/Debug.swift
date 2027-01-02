@@ -49,7 +49,8 @@ enum DebugLaunch {
         let status = screen == "trial-notice" ? PlanStatus(kind: .yearly, trial: true,
                                                            expires: now().addingTimeInterval(86_400),
                                                            renewPrice: "$39.99") : nil
-        return Subscriptions(override: screen == "trial-notice" ? true : override, fixedOffers: offers,
+        return Subscriptions(override: screen == "trial-notice" ? true : override,
+                             everyoneFree: AppInfo.freeForEveryone, fixedOffers: offers,
                              status: status, now: now)
     }
 

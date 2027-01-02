@@ -25,22 +25,26 @@ final class Subscriptions {
     @ObservationIgnored private let now: () -> Date
     private static let cacheKey = "plan"
 
-    var entitled: Bool { override ?? (status != nil) }
+    /// Nothing is for sale: everyone has everything, and StoreKit is never asked.
+    let everyoneFree: Bool
 
-    init(override: Bool? = nil, fixedOffers: [Offer]? = nil, status: PlanStatus? = nil,
+    var entitled: Bool { override ?? (everyoneFree || status != nil) }
+
+    init(override: Bool? = nil, everyoneFree: Bool = false, fixedOffers: [Offer]? = nil, status: PlanStatus? = nil,
          defaults: UserDefaults = .standard, now: @escaping () -> Date) {
         self.override = override
+        self.everyoneFree = everyoneFree
         self.fixedOffers = fixedOffers
         self.defaults = defaults
         self.now = now
         // Start from what was true last time, so a paid plan is there before Apple answers.
-        self.status = status ?? (override == nil ? PlanStatus.resolve(live: nil, answered: false, cached: cached(), now: now()) : nil)
+        self.status = status ?? (override == nil && !everyoneFree ? PlanStatus.resolve(live: nil, answered: false, cached: cached(), now: now()) : nil)
         if let fixedOffers { offers = fixedOffers }
     }
 
     /// Watches for renewals, cancellations, refunds and purchases made elsewhere.
     func start() {
-        guard override == nil, listeners.isEmpty else { return }
+        guard override == nil, !everyoneFree, listeners.isEmpty else { return }
         listeners = [
             Task { [weak self] in
                 for await result in Transaction.updates {
@@ -63,7 +67,7 @@ final class Subscriptions {
     // MARK: Prices
 
     func load() async {
-        guard fixedOffers == nil, !loading else { return }
+        guard fixedOffers == nil, !everyoneFree, !loading else { return }
         loading = true
         defer { loading = false }
         let found = (try? await Product.products(for: [Self.yearlyID, Self.monthlyID])) ?? []
@@ -105,7 +109,7 @@ final class Subscriptions {
     // MARK: What they have
 
     func refresh() async {
-        guard override == nil else { return }
+        guard override == nil, !everyoneFree else { return }
         var live: PlanStatus?
         // Includes plans in Apple's billing grace period.
         for await result in Transaction.currentEntitlements {

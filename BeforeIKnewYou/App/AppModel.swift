@@ -58,7 +58,7 @@ final class AppModel {
 
     init(store: Store, clock: AppClock = .system, random: RandomSource = RandomSource(), plan: Subscriptions? = nil) {
         self.store = store
-        self.plan = plan ?? Subscriptions(now: clock.now)
+        self.plan = plan ?? Subscriptions(everyoneFree: AppInfo.freeForEveryone, now: clock.now)
         game = Game(state: store.load(), cards: CardLibrary.load(), clock: clock, random: random)
         self.plan.changed = { [weak self] in self?.planChanged() }
         wake()

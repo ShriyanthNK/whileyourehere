@@ -12,7 +12,7 @@ No violence, sexual content, profanity, drugs, gambling, contests, web browsing,
 Already answered in the app (`ITSAppUsesNonExemptEncryption` = false).
 
 ## Notes for App Review (paste in)
-No account or sign-in is needed. The first card is free. New cards and adding people need the auto-renewing subscription (yearly with a 2-week trial, or monthly), bought with Apple's in-app purchase. The paywall appears after the first card is texted (or "I'll ask in person or later"), after the first answer is saved, and on locked items; Restore, Terms and Privacy are on it, and Manage/Restore/Redeem are in Settings. Open the app, answer the short setup (or tap Skip), tap "Flip my first card", pick a card, tap "We talked", type a few words and put it up. Everything is stored on the device; the only network use is Apple's StoreKit. Camera and microphone are asked only when adding a photo or voice clip. Notifications are optional.
+No account or sign-in is needed. The app is completely free: no purchases and no subscription. Open the app, answer the short setup (or tap Skip), tap "Flip my first card", pick a card, tap "We talked", type a few words and put it up. Everything is stored on the device and the app makes no network calls. Camera and microphone are asked only when adding a photo or voice clip. Notifications are optional.
 
 ## EU trader status
 You must declare this even if you skip the EU ([Apple's help page](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)). If you declare as a trader, your address and phone are shown publicly. Read it before choosing.
@@ -28,3 +28,7 @@ Upload one 6.9-inch iPhone set ([sizes](https://developer.apple.com/help/app-sto
 - [ ] Age rating, App Privacy, EU trader status
 - [ ] Upload build from Xcode, try it in TestFlight on your phone
 - [ ] Ask a parent or friend to try it with no help from you
+
+## Review notes saved for when it is paid again
+
+No account or sign-in is needed. The first card is free. New cards and adding people need the auto-renewing subscription (yearly with a 2-week trial, or monthly), bought with Apple's in-app purchase. The paywall appears after the first card is texted (or "I'll ask in person or later"), after the first answer is saved, and on locked items; Restore, Terms and Privacy are on it, and Manage/Restore/Redeem are in Settings. Open the app, answer the short setup (or tap Skip), tap "Flip my first card", pick a card, tap "We talked", type a few words and put it up. Everything is stored on the device; the only network use is Apple's StoreKit. Camera and microphone are asked only when adding a photo or voice clip. Notifications are optional.

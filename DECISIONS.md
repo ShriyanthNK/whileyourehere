@@ -159,3 +159,4 @@ Choices the project files didn't cover, or where I departed from them. One line 
 - The sample card asks "When you were my age, how did you think your life would go?" (user asked for the best question).
 - A redraw puts the deck locks back as they were before the flip, so the card sent back doesn't use up its deck.
 - The nudge page shows what they just found (or the waiting card), the real next reminders with when they land, and the talk day. Pace lives only in Settings.
+- Launches completely free: one switch (AppInfo.freeForEveryone) unlocks everything, hides the plan rows and never calls StoreKit. The paid code and its tests stay for later.
